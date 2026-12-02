@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SnapEdit · Edvault</title>
-<meta name="theme-color" content="#1c2869">
+<meta name="theme-color" content="#1e1e1e">
+<link rel="manifest" href="snap-editor.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Фото">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icons/snap-editor.ico" sizes="32x32">
 <link rel="icon" href="icons/snap-editor.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/snap-editor-180.png">
@@ -14,6 +19,7 @@
       var t = localStorage.getItem('edvault-theme') || 'auto';
       var dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#1e1e1e' : '#1c2869';
     } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
   })();
 </script>
@@ -283,6 +289,72 @@ input{font-family:inherit;font-size:inherit;color:inherit}
 
 :root[data-theme="dark"] #canvas{box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04)}
 :root[data-theme="dark"] .overlay{background:rgba(0,0,0,.55)}
+
+/* ════════════ Телефон: полотно на весь екран, інструменти знизу, меню шторкою ════════════ */
+.ph-top{display:none}
+#phBack,#phSheet{display:none}
+body.phone{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+body.phone .ribbon,body.phone .objs,body.phone .statusbar,body.phone .brand-mark,body.phone .doc-meta,body.phone #btnCopy,body.phone .topbar .split .hide-sm{display:none!important}
+body.phone .topbar{height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;gap:4px}
+body.phone .topbar .doc-name{font-size:14px}
+body.phone .ph-top{display:inline-flex;width:44px;height:44px}
+body.phone .topbar .btn{min-height:44px}
+body.phone .topbar .split .btn{min-width:44px}
+body.phone .main{display:contents}
+body.phone #viewport{order:1;flex:1;min-height:0}
+body.phone .propbar{order:2;height:60px;padding:0 10px;gap:8px;border-top:1px solid var(--border);border-bottom:0}
+body.phone .propbar .sw{width:34px;height:34px}
+body.phone .propbar .sw-custom input{min-width:34px}
+body.phone .seg button{min-height:40px;min-width:40px}
+body.phone .pb-btn{min-height:44px;padding:0 12px}
+body.phone .propbar input[type=range]{min-height:36px}
+body.phone .rail{order:3;display:flex;flex-direction:row;align-items:stretch;gap:2px;width:auto;height:calc(66px + env(safe-area-inset-bottom));padding:4px 6px env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--border);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body.phone .rail::-webkit-scrollbar{display:none}
+body.phone .rail-sep{width:1px;height:auto;margin:8px 4px}
+body.phone .rail .tool{flex:0 0 62px;width:62px;height:58px;flex-direction:column;gap:3px;border-radius:10px}
+body.phone .rail .tool .key{display:none}
+body.phone .rail .tool .ico{width:22px;height:22px}
+body.phone .rail .ph-l{font-style:normal;font-size:11px;font-weight:500;line-height:1}
+body.phone .tool.on,body.phone .rail .tool.on{background:var(--accent-light);color:var(--accent)}
+body.phone #viewport{touch-action:none}
+body.phone button,body.phone .btn,body.phone [role=button],body.phone label,body.phone select{touch-action:manipulation}
+.pwa-bar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:var(--surface);color:var(--text);border:1px solid var(--border2);font-size:13px;font-weight:500;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.pwa-bar .btn{min-height:36px}
+body.phone .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+body.offline .doc-name::after{content:' · без мережі';color:var(--muted);font-weight:400}
+/* шторка меню */
+body.phone #phBack{position:fixed;inset:0;z-index:940;background:rgba(0,0,0,.55)}
+body.phone #phBack:not([hidden]){display:block}
+body.phone #phSheet:not([hidden]){display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:950;max-height:calc(100dvh - 40px);background:var(--surface);border-radius:18px 18px 0 0;border-top:1px solid var(--border2);box-shadow:0 -12px 32px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+.ph-grab{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px 18px;border-bottom:1px solid var(--border)}
+.ph-grab b{font-size:15px}.ph-grab .btn{min-height:40px}
+.ph-body{overflow-y:auto;padding:4px 10px 14px}
+.ph-h{padding:14px 8px 6px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ph-it{display:flex;align-items:center;width:100%;min-height:48px;padding:0 12px;border-radius:10px;font-size:15px;text-align:left;color:var(--text)}
+.ph-it:active{background:var(--surface3)}
+.ph-tips{list-style:none;margin:0;padding:12px 18px 18px;display:grid;gap:12px;font-size:14px;line-height:1.5;color:var(--text2);overflow-y:auto}
+.ph-tips b{color:var(--text)}
+/* вікна на телефоні виїжджають знизу */
+body.phone .overlay{align-items:flex-end;padding:0}
+body.phone .modal{max-width:none;width:100%;border-radius:18px 18px 0 0;max-height:calc(100dvh - 16px);overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body.phone .modal .btn{min-height:44px}
+body.phone .modal input{min-height:44px;font-size:16px}
+body.phone .modal .preset{min-height:56px}
+body.phone input,body.phone select,body.phone textarea{font-size:16px}
+/* горизонтально: інструменти ліворуч стовпчиком */
+@media(orientation:landscape){
+  body.phone.land .main{display:flex;flex-direction:row;order:1;flex:1;min-height:0}
+  body.phone.land .rail{order:0;flex-direction:column;width:calc(68px + env(safe-area-inset-left));height:auto;padding:6px 4px;border-top:0;border-right:1px solid var(--border);overflow-x:hidden;overflow-y:auto}
+  body.phone.land .rail .tool{flex:0 0 58px;width:60px}
+  body.phone.land .rail-sep{width:auto;height:1px;margin:4px 8px}
+  body.phone.land #viewport{order:1}
+  body.phone.land .propbar{order:2;height:52px}
+  body.phone.land .topbar{height:calc(44px + env(safe-area-inset-top))}
+  body.phone.land .toast{bottom:80px}
+  body.phone.land #phSheet:not([hidden]){left:auto;width:min(440px,62vw);top:0;max-height:none;border-radius:18px 0 0 18px}
+  body.phone.land .overlay{align-items:center;padding:8px}
+  body.phone.land .modal{max-width:560px;border-radius:16px}
+}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -1811,6 +1883,7 @@ function syncObjPanel() {
 function applyTheme(t) {
   try { localStorage.setItem('edvault-theme', t); } catch (e) { /* ignore */ }
   document.documentElement.setAttribute('data-theme', t);
+  try { const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = (t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) ? '#1e1e1e' : '#1c2869'; } catch (e) { /* ignore */ }
   $('#themeIco').innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
   render();
 }
@@ -2002,10 +2075,12 @@ async function init() {
   if (restored) toast('Відновлено вашу попередню роботу', 'ok', { action: 'Почати заново', onAction: async () => { await clearSession(); location.reload(); } });
   window.addEventListener('beforeunload', () => { if (S.doc) saveSession(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.doc) saveSession(); });
-  window.SnapEdit = { S, commit, undo, redo, render: renderNow, exportCanvas, setTool, applyCrop, saveSession, setFrame, deleteSelected };
+  window.SnapEdit = { S, commit, undo, redo, render: renderNow, exportCanvas, setTool, applyCrop, saveSession, setFrame, deleteSelected, openImage, toast };
 }
 init();
 })();
 </script>
+<script src="snap-pwa.js"></script>
+<script src="snap-phone.js"></script>
 </body>
 </html>
