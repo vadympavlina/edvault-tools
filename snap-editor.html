@@ -355,6 +355,61 @@ body.phone input,body.phone select,body.phone textarea{font-size:16px}
   body.phone.land .overlay{align-items:center;padding:8px}
   body.phone.land .modal{max-width:560px;border-radius:16px}
 }
+
+/* ════════════ Корекція фото: вкладки стрічки (ПК) і нижня панель (телефон) ════════════ */
+.rb-panel{min-height:114px}
+.ad-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,24px);column-gap:18px;align-content:center;padding:0 6px;height:100%}
+.ad-row{display:flex;align-items:center;gap:8px;height:24px;font-size:12px;cursor:default}
+.ad-l{width:104px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-row input[type=range]{width:116px;height:20px;accent-color:var(--accent);margin:0}
+.ad-row output{width:30px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ad-row.mod .ad-l{color:var(--text);font-weight:600}.ad-row.mod output{color:var(--accent);font-weight:700}
+.ad-row input:disabled{opacity:.45}
+input.hue::-webkit-slider-runnable-track{background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 52%),hsl(120 70% 45%),hsl(180 75% 48%),hsl(240 80% 62%),hsl(300 75% 56%),hsl(360 80% 55%));height:5px;border-radius:3px}
+input.hue::-moz-range-track{background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 52%),hsl(120 70% 45%),hsl(180 75% 48%),hsl(240 80% 62%),hsl(300 75% 56%),hsl(360 80% 55%));height:5px;border-radius:3px}
+.ad-filters-g .rg-body{align-items:stretch}
+.ad-filters{display:flex;gap:6px;max-width:min(62vw,760px);overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}
+.ad-f{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px;border-radius:8px;font-size:11.5px;color:var(--text2)}
+.ad-f canvas{width:70px;height:52px;object-fit:cover;border-radius:6px;background:var(--surface3);display:block}
+.ad-f:hover:not(:disabled){background:var(--accent-light)}
+.ad-f.on{background:var(--accent-light);color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.ad-f:disabled{opacity:.5}
+.ad-amt{width:230px}
+.rb-big[data-adj].on{background:var(--accent-light);color:var(--accent)}
+.ph-only,#adjPanel,#adjCats{display:none}
+/* телефон: режим «Корекція» */
+body.phone .ph-only{display:flex}
+body.phone.adj-mode #propbar,body.phone.adj-mode #rail{display:none!important}
+body.phone.adj-mode #adjPanel{display:flex;flex-direction:column;order:2;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
+body.phone.adj-mode #adjCats{display:flex;order:3;flex-direction:row;align-items:stretch;gap:2px;height:calc(66px + env(safe-area-inset-bottom));padding:4px 6px env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--border);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-shrink:0}
+#adjCats::-webkit-scrollbar,.ap-chips::-webkit-scrollbar{display:none}
+.ap-cat{flex:0 0 64px;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;color:var(--text2);font-size:11px;font-weight:500}
+.ap-cat i{font-style:normal;line-height:1}.ap-cat .ico{width:22px;height:22px}
+.ap-cat.on{background:var(--accent-light);color:var(--accent)}
+.ap-cat:disabled{opacity:.4}
+.ap-exit{color:var(--accent);font-weight:600}
+.ap-slider{display:flex;align-items:center;gap:8px;height:56px;padding:0 10px 0 14px}
+.ap-name{flex:0 0 auto;max-width:34%;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-slider input[type=range]{flex:1;min-width:0;height:40px;margin:0;accent-color:var(--accent)}
+.ap-slider output{flex:0 0 36px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+.ap-b{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--text2)}
+.ap-b .ico{width:20px;height:20px}.ap-b:active,.ap-b.on{background:var(--accent-light);color:var(--accent)}
+.ap-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 10px 8px;scrollbar-width:none;min-height:48px;align-items:stretch}
+.ap-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;height:44px;padding:0 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);font-size:12px;color:var(--text2);gap:1px}
+.ap-chip b{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ap-chip.mod b{color:var(--accent)}
+.ap-chip.on{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:600}
+.ap-filters{padding-top:6px;min-height:82px}
+.ap-filter{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--text2)}
+.ap-filter canvas{width:64px;height:50px;border-radius:8px;background:var(--surface3);object-fit:cover}
+.ap-filter.on{color:var(--accent);font-weight:600}.ap-filter.on canvas{box-shadow:0 0 0 2px var(--accent)}
+body.phone.adj-mode .toast{bottom:calc(230px + env(safe-area-inset-bottom))}
+@media(orientation:landscape){
+  body.phone.land.adj-mode .toast{bottom:130px}
+  body.phone.land.adj-mode #adjCats{flex-direction:column;order:0;width:calc(68px + env(safe-area-inset-left));height:auto;padding:6px 4px;border-top:0;border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden}
+  body.phone.land.adj-mode .ap-cat{flex:0 0 58px;width:60px}
+  body.phone.land.adj-mode #adjPanel{order:2}
+}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -436,6 +491,12 @@ body.phone input,body.phone select,body.phone textarea{font-size:16px}
       <button class="rb-big" data-tool="crop" data-tip="Обрізати" data-kbd="C"><span data-icon="crop"></span><span>Обрізати</span></button>
       <button class="rb-big" data-act="frame" data-tip="Рамка: поля, тло, заокруглення й тінь"><span data-icon="frame"></span><span>Поля й тінь</span></button>
     </div><div class="rg-cap">Зображення</div></div>
+    <div class="rg"><div class="rg-body">
+      <button class="rb-big" data-act="rotL" data-tip="Повернути на 90° проти годинникової"><span data-icon="rotL"></span><span>Повернути ліворуч</span></button>
+      <button class="rb-big" data-act="rotR" data-tip="Повернути на 90° за годинниковою"><span data-icon="rotR"></span><span>Повернути праворуч</span></button>
+      <button class="rb-big" data-act="flipH" data-tip="Віддзеркалити зліва направо"><span data-icon="flipH"></span><span>Віддзеркалити</span></button>
+      <button class="rb-big" data-act="flipV" data-tip="Віддзеркалити зверху вниз"><span data-icon="flipV"></span><span>Перевернути</span></button>
+    </div><div class="rg-cap">Поворот</div></div>
     <p class="rb-hint">«Поля й тінь» додають навколо скріншота біле чи кольорове поле, заокруглення й тінь — так він має охайний вигляд у презентації чи інструкції.</p>
   </div>
   <div class="rb-panel" data-panel="view" role="tabpanel" hidden>
@@ -548,6 +609,7 @@ body.phone input,body.phone select,body.phone textarea{font-size:16px}
 <div class="toast" id="toast"></div>
 <div id="tip"></div>
 <input type="file" id="fileInput" accept="image/*" hidden>
+<script src="snap-adjust.js"></script>
 <script>
 (function () {
 'use strict';
@@ -604,6 +666,10 @@ const I = {
   spot: '<rect x="2" y="2" width="20" height="20" rx="2" opacity=".35"/><rect x="7" y="7" width="10" height="10" rx="1.5"/>',
   frame: '<rect x="2" y="2" width="20" height="20" rx="4"/><rect x="6.5" y="6.5" width="11" height="11" rx="1"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  rotL: '<path d="M3 4v6h6"/><path d="M3.5 10A9 9 0 1 1 5 17.3"/>',
+  rotR: '<path d="M21 4v6h-6"/><path d="M20.5 10A9 9 0 1 0 19 17.3"/>',
+  flipH: '<path d="M12 3v18" stroke-dasharray="2 3"/><path d="M8 7 3 12l5 5Z"/><path d="m16 7 5 5-5 5Z"/>',
+  flipV: '<path d="M3 12h18" stroke-dasharray="2 3"/><path d="M7 8l5-5 5 5Z"/><path d="m7 16 5 5 5-5Z"/>',
 };
 const icon = n => '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[n] || '') + '</svg>';
 function fillIcons(root) {
@@ -648,6 +714,8 @@ const S = {
   editing: null,      // текст, що редагується
   space: false,
   frame: Object.assign({}, DEFAULT_FRAME),
+  adj: SnapAdjust.fresh(), // неруйнівна корекція фото: світло, колір, зерно, фільтр…
+  compare: false,         // «до/після»: поки true, малюємо оригінал
 };
 function loadStyles() {
   const st = JSON.parse(JSON.stringify(DEFAULT_STYLES));
@@ -873,7 +941,11 @@ function renderInto(c, withUi) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, d.w, d.h);
   const base = S.bases.get(d.baseId);
-  if (base) c.drawImage(base, 0, 0);
+  if (base) {
+    // фото з корекцією (шейдер), а анотації нижче лишаються як є
+    const ad = S.compare ? null : SnapAdjust.apply(base, S.adj);
+    c.drawImage(ad || base, 0, 0);
+  }
   // спершу мозаїка, потім затемнення навколо підсвічених ділянок, зверху — позначки
   S.objects.forEach(o => { if (o.type === 'blur') drawObject(c, o); });
   drawSpots(c);
@@ -1042,12 +1114,12 @@ function drawHandle(c, x, y, accent, z) {
 }
 
 /* ═══════════ ІСТОРІЯ ═══════════ */
-function snapshot() { return { objects: JSON.stringify(S.objects), baseId: S.doc.baseId, w: S.doc.w, h: S.doc.h, frame: JSON.stringify(S.frame) }; }
+function snapshot() { return { objects: JSON.stringify(S.objects), baseId: S.doc.baseId, w: S.doc.w, h: S.doc.h, frame: JSON.stringify(S.frame), adj: JSON.stringify(S.adj) }; }
 function commit() {
   if (!S.doc) return;
   const s = snapshot();
   const cur = S.hist[S.hidx];
-  if (cur && cur.objects === s.objects && cur.baseId === s.baseId && cur.frame === s.frame) return;
+  if (cur && cur.objects === s.objects && cur.baseId === s.baseId && cur.frame === s.frame && cur.adj === s.adj) return;
   S.hist.length = S.hidx + 1;
   S.hist.push(s);
   if (S.hist.length > 150) S.hist.shift();
@@ -1057,6 +1129,7 @@ function commit() {
 function restore(s) {
   S.objects = JSON.parse(s.objects);
   S.frame = s.frame ? JSON.parse(s.frame) : Object.assign({}, DEFAULT_FRAME);
+  S.adj = SnapAdjust.clean(s.adj ? JSON.parse(s.adj) : null);
   S.doc = { w: s.w, h: s.h, baseId: s.baseId };
   applyFramePreview();
   if (canvas.width !== s.w || canvas.height !== s.h) { canvas.width = s.w; canvas.height = s.h; }
@@ -1066,12 +1139,22 @@ function restore(s) {
 }
 function undo() { finishText(); if (S.op) return; if (S.hidx <= 0) { toast('Немає що скасовувати'); return; } S.hidx--; restore(S.hist[S.hidx]); }
 function redo() { finishText(); if (S.op) return; if (S.hidx >= S.hist.length - 1) return; S.hidx++; restore(S.hist[S.hidx]); }
+// корекція фото: live — лише перемалювати (повзунок тягнуть), commit — записати крок в історію
+function setAdj(patch, opts) {
+  if (!S.doc) return;
+  S.adj = SnapAdjust.clean(Object.assign({}, S.adj, patch));
+  render();
+  if (opts && opts.commit) commit();
+  document.dispatchEvent(new CustomEvent('snap-adj'));
+}
+function setCompare(on) { if (S.compare === !!on) return; S.compare = !!on; renderNow(); }
 function afterChange() {
   $('#btnUndo').disabled = S.hidx <= 0;
   $('#btnRedo').disabled = S.hidx >= S.hist.length - 1;
   updateStatus();
   renderProps();
   scheduleSave();
+  document.dispatchEvent(new CustomEvent('snap-adj'));
 }
 
 /* ═══════════ ДОКУМЕНТ ═══════════ */
@@ -1085,6 +1168,7 @@ function newDoc(cv) {
   canvas.width = cv.width; canvas.height = cv.height;
   S.objects = []; S.selId = null; S.crop = null;
   S.frame = Object.assign({}, DEFAULT_FRAME);
+  S.adj = SnapAdjust.fresh(); S.compare = false;
   S.hist = []; S.hidx = -1;
   applyFramePreview();
   $('#empty').classList.add('hidden');
@@ -1420,6 +1504,38 @@ function applyCrop() {
   toast('Обрізано до ' + w + ' × ' + h, 'ok', { action: 'Скасувати', onAction: undo });
 }
 
+// Поворот і віддзеркалення: фото й усі позначки перераховуються разом, корекція лишається
+function transformDoc(kind) {
+  if (!S.doc) { toast('Спочатку відкрийте зображення', 'err'); return; }
+  finishText();
+  const W = S.doc.w, H = S.doc.h, turn = kind === 'rotL' || kind === 'rotR';
+  const nw = turn ? H : W, nh = turn ? W : H;
+  const T = ([x, y]) => kind === 'rotR' ? [H - y, x] : kind === 'rotL' ? [y, W - x] : kind === 'flipH' ? [W - x, y] : [x, H - y];
+  const src = S.bases.get(S.doc.baseId), cv = document.createElement('canvas');
+  cv.width = nw; cv.height = nh;
+  const c = cv.getContext('2d');
+  c.imageSmoothingQuality = 'high';
+  if (kind === 'rotR') c.setTransform(0, 1, -1, 0, H, 0);
+  else if (kind === 'rotL') c.setTransform(0, -1, 1, 0, 0, W);
+  else if (kind === 'flipH') c.setTransform(-1, 0, 0, 1, W, 0);
+  else c.setTransform(1, 0, 0, -1, 0, H);
+  c.drawImage(src, 0, 0);
+  S.objects.forEach(o => {
+    if (o.points) o.points = o.points.map(T);
+    else if ('x1' in o) { [o.x1, o.y1] = T([o.x1, o.y1]); [o.x2, o.y2] = T([o.x2, o.y2]); }
+    else if (o.type === 'text') { const m = textMetrics(o, ctx), [cx, cy] = T([o.x + m.bw / 2, o.y + m.bh / 2]); o.x = cx - m.bw / 2; o.y = cy - m.bh / 2; }
+    else if ('w' in o) { const a = T([o.x, o.y]), b = T([o.x + o.w, o.y + o.h]); o.x = a[0]; o.y = a[1]; o.w = b[0] - a[0]; o.h = b[1] - a[1]; }
+    else if ('x' in o) { [o.x, o.y] = T([o.x, o.y]); }
+  });
+  S.doc = { w: nw, h: nh, baseId: addBase(cv) };
+  canvas.width = nw; canvas.height = nh;
+  S.crop = null;
+  if (S.tool === 'crop') setTool('arrow');
+  commit();
+  if (turn) fit();
+  render();
+}
+
 /* ═══════════ ТЕКСТ ═══════════ */
 function startTextEdit(o, isNew) {
   finishText();
@@ -1740,7 +1856,7 @@ async function saveSession() {
       await kv('readwrite', st => st.put(blob, 'base'));
       savedBaseId = S.doc.baseId;
     }
-    await kv('readwrite', st => st.put({ w: S.doc.w, h: S.doc.h, objects: S.objects, styles: S.styles, frame: S.frame, t: Date.now() }, 'meta'));
+    await kv('readwrite', st => st.put({ w: S.doc.w, h: S.doc.h, objects: S.objects, styles: S.styles, frame: S.frame, adj: S.adj, t: Date.now() }, 'meta'));
   } catch (e) { console.warn('SnapEdit: autosave failed', e); }
 }
 async function clearSession() { try { await kv('readwrite', st => { st.delete('meta'); return st.delete('base'); }); } catch (e) { /* ignore */ } }
@@ -1755,6 +1871,7 @@ async function restoreSession() {
     newDoc(cv);
     S.objects = Array.isArray(meta.objects) ? meta.objects : [];
     if (meta.frame && typeof meta.frame === 'object') S.frame = Object.assign({}, DEFAULT_FRAME, meta.frame);
+    S.adj = SnapAdjust.clean(meta.adj);
     applyFramePreview();
     S.hist = []; S.hidx = -1;
     commit();
@@ -1918,6 +2035,7 @@ function act(a, el) {
   switch (a) {
     case 'open': $('#fileInput').click(); break;
     case 'new': openNewModal(); break;
+    case 'rotL': case 'rotR': case 'flipH': case 'flipV': transformDoc(a); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;
     case 'zoomIn': zoomBy(1.25); break;
@@ -2075,11 +2193,12 @@ async function init() {
   if (restored) toast('Відновлено вашу попередню роботу', 'ok', { action: 'Почати заново', onAction: async () => { await clearSession(); location.reload(); } });
   window.addEventListener('beforeunload', () => { if (S.doc) saveSession(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.doc) saveSession(); });
-  window.SnapEdit = { S, commit, undo, redo, render: renderNow, exportCanvas, setTool, applyCrop, saveSession, setFrame, deleteSelected, openImage, toast };
+  window.SnapEdit = { S, commit, undo, redo, render: renderNow, exportCanvas, setTool, applyCrop, saveSession, setFrame, deleteSelected, openImage, toast, setAdj, setCompare, getBaseCanvas: () => S.bases.get(S.doc.baseId) };
 }
 init();
 })();
 </script>
+<script src="snap-adjust-ui.js"></script>
 <script src="snap-pwa.js"></script>
 <script src="snap-phone.js"></script>
 </body>

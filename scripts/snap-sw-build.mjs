@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname;
-const files = new Set(['snap-editor.html', 'snap-editor.webmanifest', 'snap-pwa.js', 'snap-phone.js', 'textcraft/fonts.css']);
+const files = new Set(['snap-editor.html', 'snap-editor.webmanifest', 'snap-pwa.js', 'snap-phone.js', 'snap-adjust.js', 'snap-adjust-ui.js', 'textcraft/fonts.css']);
 for (const n of readdirSync(resolve(ROOT, 'icons'))) if (/^snap-editor.*\.(png|svg|ico)$/.test(n)) files.add('icons/' + n);
 for (const m of readFileSync(resolve(ROOT, 'textcraft/fonts.css'), 'utf8').matchAll(/url\(\s*['"]?([^)'"]+)['"]?\s*\)/g)) files.add('textcraft/' + m[1].replace(/^\.\//, ''));
 const list = [...files].filter(f => { try { statSync(resolve(ROOT, f)); return true; } catch { console.error('немає файлу з переліку:', f); process.exitCode = 1; return false; } }).sort();

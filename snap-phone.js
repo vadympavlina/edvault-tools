@@ -12,7 +12,7 @@
   // пункти меню: [підпис, селектор справжньої кнопки у стрічці, піктограма (необов'язково)]
   var GROUPS = [
     ['Файл', [['Відкрити зображення', '.ribbon [data-act="open"]'], ['Нове полотно', '.ribbon [data-act="new"]'], ['Зберегти PNG', '.ribbon [data-act="download"]'], ['Інший формат (PNG, JPG)', '.ribbon [data-act="saveMenu"]'], ['Копіювати в буфер', '.ribbon [data-act="copy"]']]],
-    ['Зображення', [['Обрізати', '.ribbon [data-panel="image"] [data-tool="crop"]'], ['Поля й тінь', '.ribbon [data-panel="image"] [data-act="frame"]']]],
+    ['Зображення', [['Обрізати', '.ribbon [data-panel="image"] [data-tool="crop"]'], ['Поля й тінь', '.ribbon [data-panel="image"] [data-act="frame"]'], ['Повернути ліворуч', '.ribbon [data-act="rotL"]'], ['Повернути праворуч', '.ribbon [data-act="rotR"]'], ['Віддзеркалити', '.ribbon [data-act="flipH"]'], ['Перевернути', '.ribbon [data-act="flipV"]']]],
     ['Вигляд', [['Зменшити', '.ribbon [data-act="zoomOut"]'], ['Збільшити', '.ribbon [data-act="zoomIn"]'], ['Масштаб…', '.ribbon [data-act="zoomMenu"]'], ['Світла чи темна тема', '.ribbon [data-act="theme"]']]]
   ];
 
