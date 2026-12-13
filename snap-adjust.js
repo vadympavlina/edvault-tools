@@ -48,6 +48,9 @@
     { id: 'cine', t: 'Кіно', a: { contrast: 0.14, saturation: -0.06, shadows: -0.1, toneShAmt: 0.42, toneShHue: 192, toneHiAmt: 0.36, toneHiHue: 28, vignette: 0.18, clarity: 0.12 } },
     { id: 'drama', t: 'Драма', a: { contrast: 0.3, clarity: 0.5, saturation: -0.16, shadows: -0.22, highlights: -0.18, vignette: 0.3 } },
     { id: 'soft', t: 'М’який', a: { clarity: -0.42, fade: 0.1, brightness: 0.06, contrast: -0.08, saturation: -0.04 } },
+    { id: 'sunset', t: 'Захід', a: { temp: 0.24, tint: 0.09, toneHiAmt: 0.28, toneHiHue: 34, toneShAmt: 0.16, toneShHue: 260, highlights: -0.18, vibrance: 0.16 } },
+    { id: 'alpine', t: 'Гори', a: { temp: -0.14, contrast: 0.12, shadows: 0.22, highlights: -0.28, clarity: 0.28, vibrance: 0.25 } },
+    { id: 'pastel', t: 'Пастель', a: { brightness: 0.08, fade: 0.18, saturation: -0.18, contrast: -0.1, tint: 0.07, highlights: -0.16 } },
     { id: 'bw', t: 'Ч/Б', a: { mono: 1, contrast: 0.16, clarity: 0.12 } },
     { id: 'noir', t: 'Нуар', a: { mono: 1, contrast: 0.38, blacks: -0.1, grain: 0.5, grainSize: 0.5, grainRough: 0.7, vignette: 0.4, clarity: 0.22 } },
     { id: 'sepia', t: 'Сепія', a: { mono: 0.85, toneShAmt: 0.45, toneShHue: 28, toneHiAmt: 0.5, toneHiHue: 42, fade: 0.12, contrast: 0.05 } },
@@ -222,11 +225,90 @@ void main(){
   let main = null, mainTried = false, thumbEng = null;
   const supported = () => { if (!mainTried) { mainTried = true; main = makeEngine(); } return !!main; };
 
-  // фото після корекції для малювання на полотні (або null, якщо корекції немає чи WebGL недоступний)
+  // Резерв для браузерів без WebGL і знімків, більших за текстуру GPU.
+  // Повторне малювання позначок використовує вже скориговане зображення.
+  let cached = null;
+  function software(src, adj, thumbnail = false) {
+    if (!thumbnail && cached?.src === src && cached.ver === src.__ver && same(cached.adj, adj)) return cached.out;
+    const e = eff(adj), w = src.width, h = src.height;
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const ctx = out.getContext('2d');
+    ctx.drawImage(src,0,0);
+    const image = ctx.getImageData(0,0,w,h), d = image.data;
+    const original = e.sharpen || e.clarity ? d.slice() : null;
+    const unit = n => clamp(n,0,1);
+    const smooth = n => n*n*(3-2*n);
+    const luminance = (r,g,b) => .2126*r + .7152*g + .0722*b;
+    const hue = angle => [0,4,2].map(i => unit(Math.abs((angle/60+i)%6-3)-1));
+    const low = hue(e.toneShHue), high = hue(e.toneHiHue);
+    const exposure = 2**(e.exposure/1.1)/255;
+    const gain = [1+.28*e.temp,1-.2*e.tint,1-.28*e.temp].map(v => exposure*v);
+    const k = 1+1.15*e.contrast, black = .14*e.blacks, span = 1-.18*e.whites+black;
+    const cs = Math.cos(e.hue*Math.PI), sn = Math.sin(e.hue*Math.PI);
+    const side = Math.max(w,h), radius = Math.max(1,Math.round(side/190));
+    const grain = Math.max(1,(.6+e.grainSize*3.2)*side/1400);
+    const noise = (x,y) => {
+      let a = Math.imul(x+59,374761393) + Math.imul(y+71,668265263);
+      a = Math.imul(a ^ (a >>> 13),1274126177);
+      return ((a ^ (a >>> 16)) >>> 0)/4294967296-.5;
+    };
+    const c = [0,0,0];
+    for (let y=0,i=0; y<h; y++) for (let x=0; x<w; x++,i+=4) {
+      for (let j=0; j<3; j++) {
+        const p = i+j;
+        let n = d[p];
+        if (original) {
+          for (let pass=0;pass<2;pass++) {
+            const amount = pass ? e.clarity : e.sharpen;
+            if (!amount) continue;
+            const r = pass ? radius : 1;
+            const avg = (original[p-4*Math.min(x,r)] + original[p+4*Math.min(w-x-1,r)] +
+              original[p-4*w*Math.min(y,r)] + original[p+4*w*Math.min(h-y-1,r)])*.25;
+            n += (original[p]-avg)*amount*1.3;
+          }
+        }
+        c[j] = (Math.max(n,0)*gain[j]+black)/span;
+      }
+      let l = unit(luminance(c[0],c[1],c[2]));
+      for (let j=0;j<3;j++) {
+        let n = c[j];
+        n += e.shadows*.5*(1-l)**2*(1-n*.5);
+        n += e.highlights*.4*l*l*(n+.2);
+        n = (n+e.brightness*.28-.5)*k+.5;
+        c[j] = e.contrast>0 ? n+(smooth(unit(n))-n)*.35*e.contrast : n;
+      }
+      l = luminance(c[0],c[1],c[2]);
+      const chroma = Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]);
+      const sat = (1+e.saturation)*(1+e.vibrance*(1-unit(chroma*1.4)));
+      for (let j=0;j<3;j++) c[j] = l+(c[j]-l)*sat;
+      if (e.hue) {
+        const r=c[0],g=c[1],b=c[2], gray=.299*r+.587*g+.114*b;
+        c[0]=unit(gray+(r-gray)*cs+(.168*r+.330*g-.497*b)*sn);
+        c[1]=unit(gray+(g-gray)*cs+(-.328*r+.035*g+.292*b)*sn);
+        c[2]=unit(gray+(b-gray)*cs+(1.25*r-1.05*g-.203*b)*sn);
+      }
+      l = luminance(c[0],c[1],c[2]);
+      const mix = smooth(unit(l));
+      const edge = e.vignette ? smooth(unit((Math.sqrt(((2*x/w-1)**2+(2*y/h-1)**2)/2)-.7*e.vignetteSize)/.6))*e.vignette : 0;
+      const grit = e.grain ? e.grain*.48*(noise(Math.floor(x/grain),Math.floor(y/grain))*(.6+.4*e.grainRough)+noise(x,y)*.4*(1-e.grainRough)) : 0;
+      for (let j=0;j<3;j++) {
+        let n = c[j]+(l-c[j])*e.mono;
+        n += (1.25*l*low[j]-.65*n)*e.toneShAmt*(1-mix)*.9;
+        n += (1.25*l*high[j]-.65*n)*e.toneHiAmt*mix*.9;
+        n += (.16-.28*n)*e.fade**2;
+        n -= edge*(edge>0 ? .95*n : .85*(1-n));
+        d[i+j] = (n+grit)*255;
+      }
+    }
+    ctx.putImageData(image,0,0);
+    if (!thumbnail) cached = {src,ver:src.__ver,adj:clean(adj),out};
+    return out;
+  }
   function apply(src, adj) {
-    if (!src || isNeutral(adj) || !supported()) return null;
+    if (!src || isNeutral(adj)) { cached = null; return null; }
     if (src.__ver == null) src.__ver = 0;
-    return main.draw(src, adj);
+    return (supported() && main.draw(src, adj)) || software(src, adj);
   }
   // позначити, що вміст src змінився (рідко: основа фото незмінна, але про всяк випадок)
   function touch(src) { if (src) src.__ver = (src.__ver || 0) + 1; }
@@ -240,11 +322,11 @@ void main(){
   }
   // мініатюра: малює фільтр (без власних налаштувань) на маленькому canvas
   function thumb(small, filterId, out) {
-    if (!thumbEng) thumbEng = makeEngine();
+    if (!thumbEng && supported()) thumbEng = makeEngine();
     const a = Object.assign(fresh(), { fid: filterId, famt: 1 }), g = out.getContext('2d');
     out.width = small.width; out.height = small.height;
-    if (!thumbEng || filterId === 'none') { g.drawImage(small, 0, 0); return; }
-    const r = thumbEng.draw(small, a);
+    if (filterId === 'none') { g.drawImage(small, 0, 0); return; }
+    const r = thumbEng?.draw(small, a) || software(small,a,true);
     if (r) g.drawImage(r, 0, 0); else g.drawImage(small, 0, 0);
   }
 

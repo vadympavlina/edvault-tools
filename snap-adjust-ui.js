@@ -140,7 +140,7 @@
   });
   document.addEventListener('click', e => {
     const f = e.target.closest('.ad-f, .ap-filter');
-    if (f && hasDoc()) { const id = f.dataset.f; E().setAdj({ fid: id, famt: id === 'none' ? 1 : (cur().fid === id ? cur().famt : 1) }, { commit: true }); return; }
+    if (f && hasDoc()) { f.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); const id = f.dataset.f; E().setAdj({ fid: id, famt: id === 'none' ? 1 : (cur().fid !== 'none' ? cur().famt : 1) }, { commit: true }); return; }
     const b = e.target.closest('[data-adj]'); if (!b) return;
     if (b.dataset.adj === 'compare') return; // «до/після» працює на натискання
     doAction(b.dataset.adj);
@@ -211,9 +211,9 @@
     $$('.ap-cat[data-adj="paste"]').forEach(b => { b.disabled = !doc || !clip; });
     $$('.ap-cat[data-adj]').forEach(b => { if (b.dataset.adj !== 'paste') b.disabled = !doc; });
     if (apCat === 'filters') {
-      $('#apName').textContent = 'Сила фільтра'; rng.min = 0; rng.max = 100; rng.className = '';
+      $('#apName').textContent = a.fid === 'none' ? 'Виберіть фільтр' : 'Сила фільтра'; rng.min = 0; rng.max = 100; rng.className = '';
       if (document.activeElement !== rng) rng.value = Math.round((a.famt == null ? 1 : a.famt) * 100);
-      $('#apOut').textContent = rng.value; rng.disabled = !doc || a.fid === 'none';
+      $('#apOut').textContent = rng.value + '%'; rng.disabled = !doc || a.fid === 'none';
       $$('.ap-filter').forEach(b => b.classList.toggle('on', b.dataset.f === a.fid));
       return;
     }
@@ -250,9 +250,22 @@
 
   /* ── запуск ── */
   buildDesktop(); addRailButton();
-  if (!A.supported()) { /* без WebGL корекція не працює: вкладки лишаються, але повідомляємо при першій спробі */
-    document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.ad-row, #apRange') && !window.__snapAdjWarned) { window.__snapAdjWarned = true; E().toast('Ваш браузер не підтримує WebGL: корекція фото недоступна', 'err'); } }, true);
+  const strip = $('#adFilters');
+  function pageButton(direction, label) {
+    const b = document.createElement('button');
+    b.className = 'ad-scroll'; b.setAttribute('aria-label',label);
+    b.textContent = direction < 0 ? '‹' : '›';
+    b.onclick = () => strip.scrollBy({left:direction * Math.max(100,strip.clientWidth-82),behavior:'smooth'});
+    return b;
   }
+  const prev = pageButton(-1,'Попередні фільтри'), next = pageButton(1,'Наступні фільтри');
+  strip.before(prev); strip.after(next);
+  function syncPages() {
+    prev.disabled = strip.scrollLeft < 1;
+    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth-1;
+  }
+  strip.addEventListener('scroll',syncPages,{passive:true});
+  new ResizeObserver(syncPages).observe(strip);
   $$('[data-adj="compare"]').forEach(holdCompare);
   document.addEventListener('snap-adj', () => { sync(); if (document.body.classList.contains('adj-mode') && apCat === 'filters') { /* мініатюри не залежать від налаштувань */ } });
   // нове фото або обрізання змінюють основу: мініатюри оновлюємо

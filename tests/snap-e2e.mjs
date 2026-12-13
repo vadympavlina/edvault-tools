@@ -133,6 +133,16 @@ await step('обрізання зсуває позначки', async () => {
 await step('телефон: без горизонтальної прокрутки, інструменти внизу', async () => {
   const q = await newPage(await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), errors);
   await q.goto(server.url + '/snap-editor');
+  await q.waitForSelector('#empty .empty-actions [data-act="open"]');
+  assert.ok(await q.locator('#rail').isHidden());
+  await q.evaluate(() => {
+    const dt = new DataTransfer();
+    const c = document.createElement('canvas');
+    c.toBlob(blob => {
+      dt.items.add(new File([blob], 'photo.png', { type:'image/png' }));
+      document.dispatchEvent(new DragEvent('drop', {dataTransfer:dt}));
+    });
+  });
   await q.waitForSelector('#rail');
   assert.equal(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   const r = await q.locator('#rail').boundingBox();

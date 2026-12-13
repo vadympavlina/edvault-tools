@@ -100,7 +100,7 @@ await step('віньєтка затемнює краї, центр лишаєт�
 });
 await step('фільтр «Плівка»: мініатюри намальовано, вибір застосовується, сила його послаблює', async () => {
   await p.click('.rb-tab[data-rtab="filters"]');
-  await p.waitForFunction(() => document.querySelectorAll('.ad-f canvas').length === 12 && [...document.querySelectorAll('.ad-f canvas')].every(c => c.width > 10));
+  await p.waitForFunction(() => document.querySelectorAll('.ad-f canvas').length === 15 && [...document.querySelectorAll('.ad-f canvas')].every(c => c.width > 10));
   await p.click('.ad-f[data-f="film"]');
   assert.equal((await adj(p)).fid, 'film');
   assert.equal(await p.locator('.ad-f[data-f="film"]').getAttribute('aria-selected'), 'true');
@@ -202,7 +202,7 @@ await step('телефон: категорія «Зерно» і її повзу
 });
 await step('телефон: фільтри з мініатюрами; сила фільтра повзунком', async () => {
   await m.tap('.ap-cat[data-cat="filters"]');
-  await m.waitForFunction(() => document.querySelectorAll('.ap-filter canvas').length === 12 && [...document.querySelectorAll('.ap-filter canvas')].every(c => c.width > 10));
+  await m.waitForFunction(() => document.querySelectorAll('.ap-filter canvas').length === 15 && [...document.querySelectorAll('.ap-filter canvas')].every(c => c.width > 10));
   await m.tap('.ap-filter[data-f="cine"]');
   assert.equal((await adj(m)).fid, 'cine');
   assert.equal(await m.locator('#apName').innerText(), 'Сила фільтра');
