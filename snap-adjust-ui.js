@@ -172,12 +172,25 @@
     panel = document.createElement('div'); panel.id = 'adjPanel';
     panel.innerHTML = `<div class="ap-slider"><span class="ap-name" id="apName"></span><input type="range" id="apRange" min="-100" max="100" step="1" value="0" aria-label="Значення"><output id="apOut">0</output>` +
       `<button type="button" class="ap-b" data-ap="reset" aria-label="Скинути параметр">${IC.reset}</button><button type="button" class="ap-b" id="apCompare" aria-label="До і після (тримайте)">${IC.compare}</button></div><div class="ap-chips" id="apChips"></div>`;
+    const slider = $('#apRange',panel);
+    for (const dir of [-1,1]) {
+      const b = document.createElement('button');
+      b.className = 'ap-b ap-step'; b.textContent = dir < 0 ? '−' : '+';
+      b.setAttribute('aria-label',dir < 0 ? 'Зменшити на один крок' : 'Збільшити на один крок');
+      b.onclick = () => {
+        if (slider.disabled) return;
+        const old = slider.value;
+        slider.stepUp(dir);
+        if (old !== slider.value) slider.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      slider.parentNode.append(b);
+    }
     document.body.append(panel, cats);
     cats.innerHTML = `<button type="button" class="ap-cat ap-exit" data-ap="exit">${IC.back}<i>Готово</i></button>` + CATS.map(c => `<button type="button" class="ap-cat" data-cat="${c[0]}">${IC[c[2]]}<i>${c[1]}</i></button>`).join('') +
       `<button type="button" class="ap-cat" data-adj="auto">${IC.auto}<i>Авто</i></button><button type="button" class="ap-cat" data-adj="reset">${IC.reset}<i>Скинути</i></button><button type="button" class="ap-cat" data-adj="copy">${IC.copy}<i>Копіювати</i></button><button type="button" class="ap-cat" data-adj="paste">${IC.paste}<i>Вставити</i></button>`;
     holdCompare($('#apCompare'));
     cats.addEventListener('click', e => {
-      const c = e.target.closest('[data-cat]'); if (c) { setCat(c.dataset.cat); return; }
+      const c = e.target.closest('[data-cat]'); if (c) { setCat(c.dataset.cat); c.scrollIntoView({block:'nearest',inline:'nearest'}); return; }
       if (e.target.closest('[data-ap="exit"]')) setMode(false);
     });
     panel.addEventListener('click', e => {
@@ -192,6 +205,8 @@
     if (cat[3] && !cat[3].includes(apKey)) apKey = cat[3][0];
     if (c === 'filters') apKey = 'famt';
     phoneRenderChips(); phoneSync();
+    $('#apChips').scrollLeft = 0;
+    $('#apChips .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   function phoneRenderChips() {
     const box = $('#apChips'), cat = CATS.find(x => x[0] === apCat);
@@ -223,11 +238,14 @@
     $('#apOut').textContent = toUi(apKey, a[apKey]);
     $$('.ap-chip').forEach(ch => { const k = ch.dataset.k, v = toUi(k, a[k]); $('b', ch).textContent = v; ch.classList.toggle('on', k === apKey); ch.classList.toggle('mod', Math.abs(a[k] - P[k].def) > 1e-4); });
   }
+  let returnTool = 'select';
   function setMode(on) {
     if (on && !document.body.classList.contains('phone')) return;
     if (on && !hasDoc()) { E() && E().toast('Спочатку відкрийте зображення', 'err'); return; }
     buildPhone();
+    if (on && !document.body.classList.contains('adj-mode')) returnTool = E().S.tool === 'crop' ? 'select' : E().S.tool;
     document.body.classList.toggle('adj-mode', on);
+    if (!on && hasDoc()) E().setTool(returnTool);
     if (on) { E().setTool('select'); thumbKey = ''; if (apCat === 'filters') phoneRenderChips(); place(); }
     phoneSync();
     window.dispatchEvent(new Event('resize'));

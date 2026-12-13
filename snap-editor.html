@@ -521,6 +521,90 @@ body.phone #exportModal .modal-actions .btn{flex:1;padding:0 5px}
 .ad-amt{width:172px;display:grid;grid-template-columns:1fr auto;height:auto}
 .ad-amt input[type=range]{grid-row:2;grid-column:span 2;width:100%}
 .ad-amt output:after{content:'%'}
+/* Телефон: фіксовані команди й останній інструмент позначок. */
+body.phone #rail .rail-sep,body.phone #rail [data-tool]:not([data-tool="crop"]):not(.recent){display:none}
+body.phone #rail .tool{order:4;min-width:0;flex:1 1 0;width:auto;position:static;box-shadow:none;padding:0}
+body.phone #railAll.tool{order:0}
+body.phone #railAdj.tool{order:1}
+body.phone #railFilters.tool{order:2}
+body.phone #rail [data-tool="crop"]{order:3}
+body.phone #rail #railPan{order:5}
+body.phone #rail .ph-l{font-size:clamp(10px,2.85vw,12px)}
+body.phone #rail{padding-inline:4px;box-shadow:0 -3px 12px #10193908}
+body.phone.land #rail .tool{flex:1 0 44px;min-height:44px}
+body.phone #railPan[aria-pressed=true]{background:var(--accent-light);color:var(--accent)}
+body.phone.pan-photo #rail .tool.on{background:none;color:var(--text2)}
+body.phone.pan-photo #propbar>*{display:none}
+body.phone.pan-photo #propbar:after{content:'Тягніть фото · Подвійний дотик змінює масштаб';margin:auto;color:var(--text2);font-size:12px}
+body.phone #toolGrid{gap:7px}
+#toolGrid h4{grid-column:1/-1;margin:6px 0 1px;color:var(--text2);font-size:12px;font-weight:600}
+body.phone #toolsModal .modal{padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#toolsModal .modal-head{position:sticky;top:-14px;padding:6px 0;z-index:1;background:var(--surface);margin-bottom:0}
+body.phone #toolGrid button{min-height:56px;gap:4px;padding:6px 2px}
+body.phone #toolGrid button.on{color:var(--accent);font-weight:600}
+body.phone #toolGrid .markRow{grid-column:1/-1;flex-direction:row;justify-content:flex-start;min-height:44px;text-align:left;padding:8px 12px;gap:10px;overflow-wrap:anywhere}
+.markRow b{margin-left:auto;color:var(--muted)}
+body.phone #propbar .moreProps{position:sticky;left:0;z-index:2;background:var(--accent-light);color:var(--accent);box-shadow:0 0 0 5px var(--surface);border-radius:12px;flex:none;display:grid;place-items:center;width:44px;height:44px}
+body.phone #propbar:has(.moreProps){padding-inline:8px;scroll-padding-inline-start:58px;gap:9px}
+body.phone #propbar .moreProps .ico{width:22px;height:22px}
+body.phone #propbar.expanded{flex-wrap:wrap!important;justify-content:center!important;gap:9px;height:auto;max-height:38dvh!important;padding:8px;overflow:auto}
+body.phone #propbar.expanded .moreProps{position:static;box-shadow:none;background:var(--accent);color:var(--on-accent)}
+body.phone #propbar.expanded :is(.sep,.grow){display:none}
+body.phone #propbar.expanded .pb-group:has(.sw){order:-1;max-width:100%;flex-wrap:wrap;justify-content:center;gap:5px}
+body.phone #propbar.expanded .pb-group:has(.seg){max-width:100%;flex-wrap:wrap;justify-content:center}
+body.phone #propbar.expanded .pb-btn:not(.moreProps){background:var(--surface2)}
+body.phone #propbar.expanded .seg button{min-height:44px}
+body.phone #propbar.expanded .sw{width:39px;height:39px}
+body.phone #propbar .pb-hint:only-child{white-space:normal;font-size:12px}
+body.phone #propbar:has(.moreProps):not(.expanded) .pb-group:has(.sw){padding:5px 0}
+body.phone #propbar:has(.moreProps):not(.expanded) .moreProps{background:var(--surface2)}
+body.phone #propbar:has(.moreProps) .sep{display:none}
+body.phone #propbar:has([data-p="opacity"]) .pb-group:has(.sw){justify-content:safe center}
+body.phone #adjCats .ap-exit{position:sticky;left:0;top:0;z-index:1;background:var(--surface);box-shadow:3px 0 6px var(--surface)}
+body.phone #adjCats{scroll-padding-inline-start:70px}
+body.phone:not(.land) .ap-slider{display:grid;grid-template-columns:44px minmax(0,1fr) 50px 44px 44px;grid-template-rows:42px 46px;height:auto;gap:0 4px;padding:3px 10px}
+body.phone:not(.land) .ap-name{grid-column:1/3;max-width:none;padding-left:6px;font-size:14px}
+body.phone:not(.land) #apOut{grid-column:3;text-align:center;border-radius:10px;background:var(--accent-light);padding:5px 0}
+body.phone:not(.land) #apRange{grid-row:2;grid-column:2/5;width:100%;height:44px}
+.ap-step{background:var(--surface2);font-size:22px;color:var(--accent)}
+body.phone:not(.land) .ap-step{grid-row:2}
+body.phone.land .ap-step{display:none}
+body.phone .ap-b{touch-action:none}
+body.phone #apRange{touch-action:pan-y}
+body.phone .ap-chips{padding:6px 12px 10px;scroll-snap-type:x proximity}
+body.phone .ap-chip,body.phone .ap-filter{scroll-snap-align:center}
+body.phone .ap-chip{min-width:82px;height:49px}
+body.phone .ap-filter canvas{width:74px;height:56px}
+body.phone .ap-filter{flex-basis:78px}
+body.phone.land .ap-slider{height:46px}
+body.phone.land .ap-chips{padding:4px 10px}
+#fingerLens{position:absolute;pointer-events:none;z-index:6;width:96px;height:96px;top:12px;left:12px;border-radius:50%;border:3px solid white;box-shadow:0 2px 14px #0004;background:var(--canvas-bg)}
+#fingerLens.right{left:auto;right:12px}
+body.phone.land #fingerLens{height:74px;width:74px}
+#captionModal.open{align-items:flex-start;padding:env(safe-area-inset-top) 0 0;background:#0002}
+#captionModal .modal{padding:6px 12px;border-radius:0 0 18px 18px}
+#captionModal .modal-head{margin-bottom:6px}
+#captionInput{display:block;width:100%;border-radius:10px;padding:9px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);line-height:1.3;font-family:inherit;font-size:17px;resize:none}
+#captionModal label{display:flex;gap:12px;align-items:center;font-size:13px}
+#captionSize{flex:1;min-width:0;accent-color:var(--accent)}
+#captionValue{font-weight:600;color:var(--accent);min-width:48px}
+#captionWarning{color:var(--danger)}
+body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .pb-group:has(.sw){max-width:none;gap:clamp(4px,1.4vw,8px)}
+body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw:nth-child(2):not(.on),
+body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw:nth-child(6):not(.on),
+body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw:nth-child(7):not(.on){display:none}
+body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw{height:clamp(29px,9.3vw,40px);width:clamp(29px,9.3vw,40px)}
+body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .pb-group:has(.sw){min-width:calc(100% - 53px);justify-content:space-evenly}
+body.phone:not(.land) #propbar.expanded .pb-group:has(.sw){display:grid;grid-template-columns:repeat(5,1fr);gap:7px 12px;flex-basis:100%;justify-items:center}
+body.phone:not(.land) #propbar.expanded .moreProps{order:-2;width:100%;display:flex;justify-content:center;gap:6px;min-height:44px}
+body.phone:not(.land) #propbar.expanded .moreProps:after{content:'Готово';font-weight:600}
+body.phone:not(.land) #propbar.expanded{max-height:44dvh!important}
+body.phone #propbar.expanded{align-content:flex-start}
+body.phone #propbar.expanded .pb-btn[data-p="dup"]:after{content:'Копія'}
+body.phone #propbar.expanded .pb-btn[data-p="front"]:after{content:'Вище'}
+body.phone #propbar.expanded .pb-btn[data-p="back"]:after{content:'Нижче'}
+body.phone #propbar.expanded .pb-btn[data-p="del"]{color:var(--danger)}
+body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid button:active{background:var(--accent-light);color:var(--accent)}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -634,6 +718,8 @@ body.phone #exportModal .modal-actions .btn{flex:1;padding:0 5px}
 
 <div class="main">
   <aside class="rail" id="rail">
+    <button class="tool ph-only" id="railFilters"><span data-icon="filters"></span><i class="ph-l">Фільтри</i></button>
+    <button class="tool ph-only" id="railPan" aria-pressed="false"><span data-icon="pan"></span><i class="ph-l">Рух</i></button>
     <button class="tool ph-only" id="railAll" aria-label="Усі інструменти"><span data-icon="grid"></span><i class="ph-l">Усі</i></button>
     <button class="tool" data-tool="select" data-tip="Вибрати й перемістити" data-kbd="V"><span data-icon="cursor"></span><span class="key">V</span></button>
     <button class="tool" data-tool="crop" data-tip="Обрізати" data-kbd="C"><span data-icon="crop"></span><span class="key">C</span></button>
@@ -652,6 +738,7 @@ body.phone #exportModal .modal-actions .btn{flex:1;padding:0 5px}
     <button class="tool" data-tool="eraser" data-tip="Гумка — видаляє позначки, не зачіпаючи скріншот" data-kbd="X"><span data-icon="eraser"></span><span class="key">X</span></button>
   </aside>
   <div id="viewport" data-cursor="crosshair">
+    <canvas hidden id="fingerLens" width="192" height="192" aria-hidden="true"></canvas>
     <div id="scene"><div id="framePrev" aria-hidden="true"></div><canvas id="canvas" width="0" height="0"></canvas></div>
     <div class="empty" id="empty">
       <div class="empty-card">
@@ -738,10 +825,22 @@ body.phone #exportModal .modal-actions .btn{flex:1;padding:0 5px}
 <div class="toast" id="toast"></div>
 <div id="tip"></div>
 <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<div class="overlay" id="captionModal">
+  <div class="modal" role="dialog" aria-labelledby="captionTitle">
+    <div class="modal-head">
+      <button class="btn" data-close>Скасувати</button>
+      <strong id="captionTitle">Текст</strong>
+      <button class="btn btn-primary" id="captionDone">Готово</button>
+    </div>
+    <textarea id="captionInput" rows="2" placeholder="Введіть підпис" aria-label="Текст на фото"></textarea>
+    <label>Розмір<input type="range" min="10" id="captionSize"><output id="captionValue"></output></label>
+    <small id="captionWarning" hidden>Текст не вміщується. Зменште розмір або перенесіть слова на новий рядок.</small>
+  </div>
+</div>
 <div class="overlay" id="toolsModal">
   <div class="modal" role="dialog" aria-labelledby="toolsTitle">
     <div class="modal-head"><h3 id="toolsTitle">Усі інструменти</h3><button class="btn btn-icon" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
-    <span id="filterIcon" hidden><span data-icon="filters"></span></span><div id="toolGrid"></div>
+    <div id="toolGrid"></div>
   </div>
 </div>
 <div class="overlay" id="exportModal">
@@ -797,6 +896,8 @@ const I = {
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   filters: '<circle cx="9" cy="9" r="6"/><circle cx="15" cy="9" r="6"/><circle cx="12" cy="15" r="6"/>',
+  pan: '<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',
+  tune: '<path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
   camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
   grid: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
@@ -1129,8 +1230,12 @@ function renderInto(c, withUi) {
   // спершу мозаїка, потім затемнення навколо підсвічених ділянок, зверху — позначки
   S.objects.forEach(o => { if (o.type === 'blur') drawObject(c, o); });
   drawSpots(c);
-  S.objects.forEach(o => { if (o.type !== 'blur' && o.type !== 'spot') drawObject(c, o); });
-  if (withUi) drawUi(c);
+  const editing = withUi && caption;
+  S.objects.forEach(o => {
+    if (o.type !== 'blur' && o.type !== 'spot') drawObject(c, editing && o === editing.original ? editing.draft : o);
+  });
+  if (editing && editing.isNew && editing.draft.text) drawObject(c,editing.draft);
+  if (withUi && !editing) drawUi(c);
   c.restore();
 }
 let renderQueued = false;
@@ -1195,7 +1300,7 @@ function hit(o, p, tol) {
   return false;
 }
 function hitTest(p) {
-  const tol = 6 / S.view.z;
+  const tol = (onPhone() ? 13 : 6) / S.view.z;
   for (let i = S.objects.length - 1; i >= 0; i--) if (hit(S.objects[i], p, tol)) return S.objects[i];
   return null;
 }
@@ -1213,8 +1318,20 @@ function handlesOf(o) {
   return [];
 }
 function hitHandle(o, p) {
-  const r = 9 / S.view.z;
-  return handlesOf(o).find(h => Math.abs(h.x - p.x) <= r && Math.abs(h.y - p.y) <= r) || null;
+  if (!onPhone()) {
+    const r = 9/S.view.z;
+    return handlesOf(o).find(h => Math.abs(h.x-p.x)<=r && Math.abs(h.y-p.y)<=r) || null;
+  }
+  let radius = 19 / S.view.z, closest = null;
+  if (o.type !== 'crop') {
+    const b = bounds(o);
+    if (b && Math.hypot(p.x-b.x-b.w/2,p.y-b.y-b.h/2) < 7/S.view.z) return null;
+  }
+  for (const h of handlesOf(o)) {
+    const d = Math.hypot(h.x-p.x,h.y-p.y);
+    if (d <= radius) { closest = h; radius = d; }
+  }
+  return closest;
 }
 function moveObj(o, dx, dy) {
   if (o.points) o.points.forEach(pt => { pt[0] += dx; pt[1] += dy; });
@@ -1290,7 +1407,10 @@ function drawUi(c) {
 function drawHandle(c, x, y, accent, z) {
   const s = 9 / z;
   c.fillStyle = '#fff'; c.strokeStyle = accent; c.lineWidth = 1.8 / z;
-  c.beginPath(); c.rect(x - s / 2, y - s / 2, s, s); c.fill(); c.stroke();
+  c.beginPath();
+  if (onPhone()) c.arc(x,y,6.5/z,0,Math.PI*2);
+  else c.rect(x-s/2,y-s/2,s,s);
+  c.fill(); c.stroke();
 }
 
 /* ═══════════ ІСТОРІЯ ═══════════ */
@@ -1400,6 +1520,9 @@ async function openImage(blob, source) {
 function setTool(t) {
   finishText();
   if (S.tool === 'crop' && t !== 'crop') S.crop = null;
+  panMode(false);
+  $('#propbar').classList.remove('expanded');
+  if (t !== 'crop' && !document.body.classList.contains('adj-mode')) $$('#rail [data-tool]').forEach(el => el.classList.toggle('recent',el.dataset.tool === t));
   S.tool = t; cropRatio = 0; $('#propbar').scrollLeft = 0; $('#propbar').scrollTop = 0;
   if (t === 'crop' && S.doc) { S.selId = null; S.crop = { x: 0, y: 0, w: S.doc.w, h: S.doc.h }; }
   if (t !== 'select') { const o = selObj(); if (o && !(o.type === t || (t === 'arrow' && o.type === 'arrow'))) S.selId = null; }
@@ -1430,6 +1553,42 @@ function updateCursor(p) {
 }
 function nextStep() { return S.objects.filter(o => o.type === 'step').reduce((m, o) => Math.max(m, o.n), 0) + 1; }
 
+const onPhone = () => document.body.classList.contains('phone');
+const lens = $('#fingerLens');
+let lensFrame = 0, lastTap = null;
+function hideLens() {
+  cancelAnimationFrame(lensFrame);
+  lens.hidden = true;
+}
+function showLens(e,p) {
+  if (e.pointerType !== 'touch' || !onPhone() || !S.op || !['draw','move','resize','crop-new','crop-resize','crop-move','erase'].includes(S.op.kind)) return;
+  cancelAnimationFrame(lensFrame);
+  lensFrame = requestAnimationFrame(() => {
+    const g = lens.getContext('2d'), side = lens.width;
+    const r = viewport.getBoundingClientRect();
+    lens.classList.toggle('right',e.clientX-r.left < 130 && e.clientY-r.top < 175);
+    lens.hidden = false;
+    const sample = lens.clientWidth / (S.view.z * 2.4);
+    g.clearRect(0,0,side,side);
+    g.drawImage(canvas,p.x-sample/2,p.y-sample/2,sample,sample,0,0,side,side);
+    g.beginPath();
+    for (const d of [-1,1]) {
+      g.moveTo(side/2+d*7,side/2); g.lineTo(side/2+d*28,side/2);
+      g.moveTo(side/2,side/2+d*7); g.lineTo(side/2,side/2+d*28);
+    }
+    g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
+    g.strokeStyle = '#182253'; g.lineWidth = 3; g.stroke();
+  });
+}
+function panMode(on) {
+  document.body.classList.toggle('pan-photo',on);
+  $('#railPan').setAttribute('aria-pressed',on);
+  lastTap = null;
+}
+$('#railPan').onclick = () => {
+  finishText();
+  panMode(!document.body.classList.contains('pan-photo'));
+};
 const pointers = new Map();
 let pinch = null;
 viewport.addEventListener('contextmenu', e => e.preventDefault());
@@ -1441,23 +1600,35 @@ viewport.addEventListener('pointerdown', e => {
   viewport.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
+    hideLens(); lastTap = null;
     // другий палець — скасовуємо поточне малювання і починаємо жест масштабування
     if (S.op && S.op.kind !== 'pan') cancelOp();
     const [a, b] = Array.from(pointers.values());
-    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: S.view.z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, vx: S.view.x, vy: S.view.y };
+    pinch = { d: Math.max(1,Math.hypot(a.x - b.x, a.y - b.y)), z: S.view.z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, vx: S.view.x, vy: S.view.y };
     S.op = null;
     return;
   }
   if (pointers.size > 2) return;
   if (!S.doc) return;
-  if (e.button === 1 || S.space) {
+  const hand = onPhone() && (document.body.classList.contains('pan-photo') || document.body.classList.contains('adj-mode'));
+  if (e.button === 1 || S.space || hand) {
     e.preventDefault();
-    S.op = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y };
+    S.op = { kind: 'pan', hand, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y };
     updateCursor();
     return;
   }
   finishText();
-  toolDown(toDoc(e.clientX, e.clientY), e);
+  const p = toDoc(e.clientX,e.clientY);
+  // Дотик може стати першим пальцем жесту, тому текст і новий номер чекають відпускання.
+  const target = e.pointerType === 'touch' && S.tool === 'step' ? hitTest(p) : null;
+  if (e.pointerType === 'touch' && (S.tool === 'text' || (S.tool === 'step' && target?.type !== 'step'))) {
+    // Прибираємо синтетичний mousedown, що закрив би щойно відкритий підпис.
+    e.preventDefault();
+    S.op = {kind:'tap',p}; return;
+  }
+  const cropBefore = S.crop;
+  toolDown(p,e);
+  if (S.op?.kind.startsWith('crop')) S.op.before = cropBefore;
 });
 viewport.addEventListener('pointermove', e => {
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1482,17 +1653,40 @@ viewport.addEventListener('pointermove', e => {
     return;
   }
   const p = toDoc(e.clientX, e.clientY);
-  if (S.op) toolMove(p, e); else updateCursor(p);
+  if (S.op) {
+    if (S.op.kind === 'tap') { S.op.p = p; return; }
+    toolMove(p,e);
+    showLens(e,p);
+  } else updateCursor(p);
 });
 const endPointer = e => {
+  hideLens();
   pointers.delete(e.pointerId);
   if (pinch) { if (pointers.size < 2) pinch = null; return; }
   if (!S.op) return;
-  if (S.op.kind === 'pan') { S.op = null; updateCursor(); return; }
+  if (S.op.kind === 'tap') {
+    const p = S.op.p; S.op = null;
+    toolDown(p,e);
+    if (S.op) toolUp(p);
+    return;
+  }
+  if (S.op.kind === 'pan') {
+    const op = S.op; S.op = null; updateCursor();
+    if (op.hand && Math.hypot(e.clientX-op.sx,e.clientY-op.sy) < 8) {
+      const now = performance.now();
+      if (lastTap && now-lastTap.time < 330 && Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<30) {
+        const r = viewport.getBoundingClientRect(), z = fitScale(r.width,r.height);
+        if (S.view.z > z*1.05) fit();
+        else zoomAt(e.clientX-r.left,e.clientY-r.top,z*2.5);
+        lastTap = null;
+      } else lastTap = {time:now,x:e.clientX,y:e.clientY};
+    } else lastTap = null;
+    return;
+  }
   toolUp(toDoc(e.clientX, e.clientY), e);
 };
 viewport.addEventListener('pointerup', endPointer);
-viewport.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); if (pinch && pointers.size < 2) pinch = null; if (S.op && S.op.kind !== 'pan') cancelOp(); S.op = null; });
+viewport.addEventListener('pointercancel', e => { hideLens(); pointers.delete(e.pointerId); if (pinch && pointers.size < 2) pinch = null; if (S.op && S.op.kind !== 'pan') cancelOp(); S.op = null; });
 viewport.addEventListener('wheel', e => {
   if (!S.doc) return;
   e.preventDefault();
@@ -1511,7 +1705,8 @@ viewport.addEventListener('wheel', e => {
 
 function cancelOp() {
   if (!S.op) return;
-  if (S.op.snapshot) restore(S.op.snapshot);
+  if (S.op.kind.startsWith('crop')) { S.crop = S.op.before; renderProps(); }
+  else if (S.op.snapshot) restore(S.op.snapshot);
   else if (S.op.obj) { S.objects = S.objects.filter(o => o !== S.op.obj); }
   S.op = null;
   render();
@@ -1545,7 +1740,7 @@ function toolDown(p, e) {
     return;
   }
   if (t === 'eraser') {
-    S.op = { kind: 'erase', removed: 0 };
+    S.op = { kind: 'erase', removed: 0, snapshot:startOpSnapshot() };
     eraseAt(p);
     return;
   }
@@ -1726,8 +1921,44 @@ function transformDoc(kind) {
 }
 
 /* ═══════════ ТЕКСТ ═══════════ */
+// На телефоні клавіатура не повинна перекривати поле, навіть для маленького підпису.
+let caption = null;
+function openCaption(obj,isNew) {
+  const ta = $('#captionInput'), size = $('#captionSize');
+  caption = {original:obj, draft:{...obj}, isNew};
+  ta.value = obj.text || '';
+  size.max = Math.max(96,Math.min(500,Math.round(S.doc.w/6)),obj.size);
+  size.value = isNew ? Math.max(obj.size,Math.min(size.max,Math.round(S.doc.w/24))) : obj.size;
+  openModal('captionModal');
+  previewCaption();
+  ta.focus({preventScroll:true});
+  if (!isNew) ta.select();
+}
+function previewCaption() {
+  if (!caption) return;
+  const {draft,original} = caption;
+  draft.text = $('#captionInput').value.trimEnd();
+  draft.size = +$('#captionSize').value;
+  $('#captionValue').textContent = draft.size+' px';
+  const m = textMetrics(draft);
+  draft.x = clamp(original.x,0,Math.max(0,S.doc.w-m.bw));
+  draft.y = clamp(original.y,0,Math.max(0,S.doc.h-m.bh));
+  $('#captionDone').disabled = !draft.text.trim();
+  $('#captionWarning').hidden = m.bw <= S.doc.w && m.bh <= S.doc.h;
+  render();
+}
+$('#captionInput').oninput = $('#captionSize').oninput = previewCaption;
+$('#captionDone').onclick = () => {
+  const {original,draft,isNew} = caption;
+  if (isNew) S.objects.push(draft);
+  else Object.assign(original,draft);
+  S.selId = draft.id;
+  closeModal('captionModal');
+  commit(); render();
+};
 function startTextEdit(o, isNew) {
   finishText();
+  if (onPhone()) return openCaption(o,isNew);
   const ta = document.createElement('textarea');
   ta.className = 'text-edit';
   ta.value = o.text || '';
@@ -1810,6 +2041,12 @@ function renderProps(onlyCrop) {
   const cur = o || S.styles[type] || {};
   const parts = [];
   const title = o ? 'Вибрано: ' + TOOL_NAMES[type].toLowerCase() : TOOL_NAMES[S.tool];
+  const canExpand = S.tool !== 'crop' && !['select','eraser','highlighter','spot','blur'].includes(type);
+  if (!canExpand) pb.classList.remove('expanded');
+  if (canExpand) {
+    const expanded = pb.classList.contains('expanded');
+    parts.push('<button class="ph-only moreProps" aria-label="Параметри інструмента" aria-expanded="'+expanded+'" data-p="expand">'+icon(expanded?'check':'tune')+'</button>');
+  }
   parts.push('<span class="pb-title">' + icon(o ? toolIcon(type) : toolIcon(S.tool)) + esc(title) + '</span>');
   if (S.tool === 'crop') {
     if (onlyCrop && $('#cropSize')) { const b = norm(S.crop); $('#cropSize').textContent = Math.round(b.w)+' × '+Math.round(b.h); return; }
@@ -1824,7 +2061,13 @@ function renderProps(onlyCrop) {
     return;
   }
   if (onlyCrop) return;
+  if (S.tool === 'eraser' && !o && onPhone()) {
+    pb.innerHTML = '<span class="pb-hint">Проведіть пальцем по позначці, щоб стерти її</span>'; return;
+  }
   if (S.tool === 'eraser' && !o) { parts.push('<span class="pb-hint">Проведіть по позначці, щоб її видалити. Сам скріншот не змінюється.</span>'); pb.innerHTML = parts.join(''); return; }
+  if (S.tool === 'select' && !o && onPhone()) {
+    pb.innerHTML = '<span class="pb-hint">Торкніться позначки або виберіть її у списку «Усі»</span>'; return;
+  }
   if (S.tool === 'select' && !o) { parts.push('<span class="pb-hint">Клікніть на позначку, щоб вибрати, перемістити чи змінити її · Delete — видалити</span>'); pb.innerHTML = parts.join(''); return; }
   const colorRow = () => '<span class="pb-group">' + COLORS.map(c => '<button class="sw' + (String(cur.color).toLowerCase() === c ? ' on' : '') + '" data-p="color" data-v="' + c + '" style="background:' + c + '" aria-label="' + (COLOR_NAMES[c] || 'Колір') + '" data-tip="' + (COLOR_NAMES[c] || '') + '"></button>').join('') +
     '<label class="sw sw-custom' + (COLORS.includes(String(cur.color).toLowerCase()) ? '' : ' on') + '" data-tip="Свій колір"><input type="color" data-p="colorCustom" value="' + esc(cur.color || '#ef4444') + '"></label></span><span class="sep"></span>';
@@ -1876,6 +2119,13 @@ $('#propbar').addEventListener('click', e => {
   const p = b.dataset.p, v = b.dataset.v;
   const o = selObj();
   switch (p) {
+    case 'expand': {
+      const expanded = $('#propbar').classList.toggle('expanded');
+      b.setAttribute('aria-expanded',expanded);
+      b.innerHTML = icon(expanded?'check':'tune');
+      $('#propbar').scrollLeft = 0; $('#propbar').scrollTop = 0;
+      break;
+    }
     case 'color': setProp('color', v); break;
     case 'width': setProp('width', +v); break;
     case 'size': setProp('size', +v); break;
@@ -2017,27 +2267,56 @@ $('#focusBtn').onclick = e => {
   e.currentTarget.setAttribute('aria-pressed', on);
   fit();
 };
+$('#railFilters').onclick = () => {
+  $('#railAdj').click();
+  $('.ap-cat[data-cat="filters"]').click();
+};
 $('#railAll').onclick = () => {
   const grid = $('#toolGrid');
   grid.replaceChildren();
-  const add = (source, title, after) => {
-    if (!source) return;
+  const group = title => {
+    const h = document.createElement('h4'); h.textContent = title; grid.append(h);
+  };
+  const add = (source, title) => {
     const b = document.createElement('button');
     b.append(source.querySelector('svg').cloneNode(true), title);
     b.classList.toggle('on', source.classList.contains('on'));
-    b.onclick = () => { closeModal('toolsModal'); if (after) after(); else source.click(); };
+    b.onclick = () => { closeModal('toolsModal'); source.click(); };
     grid.append(b);
   };
-  add($('#railAdj'), 'Корекція');
-  add($('#filterIcon'), 'Фільтри', () => {
-    $('#railAdj').click();
-    $('.ap-cat[data-cat="filters"]').click();
+  const tools = ids => ids.forEach(id => {
+    const el = $('#rail [data-tool="'+id+'"]');
+    add(el, el.querySelector('.ph-l')?.textContent || TOOL_NAMES[id]);
   });
-  add($('#btnFrame'), 'Поля й тінь');
-  $$('#rail [data-tool]').forEach(b => add(b, b.querySelector('.ph-l')?.textContent || TOOL_NAMES[b.dataset.tool]));
-  add($('.ribbon [data-act="rotR"]'), 'Повернути');
-  add($('.ribbon [data-act="flipH"]'), 'Дзеркало');
+  group('Фото');
+  add($('#railAdj'),'Корекція');
+  add($('#railFilters'),'Фільтри');
+  tools(['crop']);
+  add($('.ribbon [data-act="rotR"]'),'Повернути');
+  add($('.ribbon [data-act="flipH"]'),'Дзеркало');
+  add($('#btnFrame'),'Поля й тінь');
+  group('Позначки');
+  tools(['select','arrow','text','rect','ellipse','line','pen','highlighter','step']);
+  group('Області зображення');
+  tools(['blur','spot','eraser']);
+  if (S.objects.length) {
+    group('На фото · '+S.objects.length);
+    S.objects.slice().reverse().forEach((o,i) => {
+      const b = document.createElement('button');
+      b.className = 'markRow';
+      b.classList.toggle('on',o.id === S.selId);
+      const num = document.createElement('b'); num.textContent = S.objects.length-i;
+      b.append($('#rail [data-tool="'+o.type+'"] svg').cloneNode(true),o.text?.slice(0,42) || TOOL_NAMES[o.type],num);
+      b.onclick = () => {
+        closeModal('toolsModal');
+        setTool('select'); S.selId = o.id;
+        renderProps(); render();
+      };
+      grid.append(b);
+    });
+  }
   openModal('toolsModal');
+  $('#toolsModal .modal').scrollTop = 0;
 };
 let cropRatio = 0;
 function presetCrop(value) {
@@ -2233,6 +2512,7 @@ function toast(msg, type, opts) {
 let confirmResolve = null;
 function openModal(id) { $('#toast').classList.remove('show'); $('#' + id).classList.add('open'); }
 function closeModal(id) {
+  if (id === 'captionModal') { caption = null; render(); }
   if (id === 'exportModal') { clearExport(); $('#exportBtn').focus({preventScroll:true}); }
   $('#' + id).classList.remove('open');
   if (id === 'confirmModal' && confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
@@ -2251,7 +2531,7 @@ function confirmDialog(title, msg, ok) {
 $('#confirmOk').addEventListener('click', () => { const r = confirmResolve; confirmResolve = null; closeModal('confirmModal'); if (r) r(true); });
 $('#confirmCancel').addEventListener('click', () => closeModal('confirmModal'));
 $$('.overlay').forEach(ov => {
-  ov.addEventListener('mousedown', e => { if (e.target === ov) closeModal(ov.id); });
+  ov.addEventListener('pointerdown', e => { if (e.target === ov) closeModal(ov.id); });
   $$('[data-close]', ov).forEach(b => b.addEventListener('click', () => closeModal(ov.id)));
 });
 const tip = $('#tip');

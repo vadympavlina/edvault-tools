@@ -116,6 +116,79 @@ await step('підказки для телефона', async () => {
   await p.tap('#phSheet [data-close]');
   await p.waitForSelector('#phSheet', { state: 'hidden' });
 });
+const chooseTool = async label => {
+  await p.tap('#railAll');
+  await p.locator('#toolGrid button').filter({hasText:label}).first().tap();
+};
+await step('шість команд без гортання, розгорнута палітра й повернення до фото',async () => {
+  assert.equal(await p.locator('#rail .tool:visible').count(),6);
+  assert.ok(await p.locator('#rail').evaluate(r => r.scrollWidth <= r.clientWidth));
+  await p.tap('.moreProps');
+  assert.equal(await p.locator('#propbar .sw:visible').count(),10);
+  await p.tap('.moreProps');
+  await p.tap('#zoomFit');
+});
+await step('рух одним пальцем і подвійний дотик не додають позначок',async () => {
+  await p.tap('#railPan');
+  const before = await objCount(p);
+  const view = () => p.evaluate(() => SnapEdit.S.view);
+  const initial = await view();
+  await p.touchscreen.tap(184,315); await p.touchscreen.tap(184,315);
+  assert.ok((await view()).z > initial.z*2);
+  const x = (await view()).x;
+  await touch(ctx,p,[[{x:124,y:340,id:1}],[{x:194,y:328,id:1}]]);
+  assert.ok((await view()).x > x+50);
+  assert.equal(await objCount(p),before);
+  await p.tap('#railPan'); await p.tap('#zoomFit');
+});
+await step('масштабування з інструментами тексту й нумерації не створює об’єкти',async () => {
+  const before = await objCount(p);
+  for (const name of ['Текст','Кроки']) {
+    await chooseTool(name);
+    const pair = d => [{x:195-d,y:340,id:1},{x:195+d,y:340,id:2}];
+    await touch(ctx,p,[pair(25),pair(44)]);
+    assert.equal(await objCount(p),before);
+    assert.ok(await p.locator('#captionModal').isHidden());
+    await p.tap('#zoomFit');
+  }
+});
+await step('введення підпису, вибір зі списку, скасування змін',async () => {
+  await chooseTool('Текст');
+  await p.touchscreen.tap(120,344);
+  await p.fill('#captionInput','Моє фото');
+  await p.tap('#captionDone');
+  await p.tap('#railAll');
+  await p.locator('.markRow').filter({hasText:'Моє фото'}).tap();
+  await p.tap('.moreProps');
+  await p.tap('[data-p=editText]');
+  await p.fill('#captionInput','Чернетка');
+  await p.tap('#captionModal [data-close]');
+  assert.equal(await p.evaluate(() => SnapEdit.S.objects.at(-1).text),'Моє фото');
+});
+await step('лупа під час руху й відновлення кадру після перерваного жесту',async () => {
+  await p.tap('#rail [data-tool=crop]');
+  await p.selectOption('#cropRatio','1:1');
+  const crop = () => p.evaluate(() => SnapEdit.S.crop);
+  const before = await crop();
+  const c = await ctx.newCDPSession(p);
+  const send = (type,touchPoints) => c.send('Input.dispatchTouchEvent',{type,touchPoints});
+  await send('touchStart',[{x:195,y:375,id:1}]);
+  await send('touchMove',[{x:235,y:375,id:1}]);
+  await p.waitForSelector('#fingerLens');
+  assert.ok((await crop()).x > before.x);
+  await send('touchStart',[{x:235,y:375,id:1},{x:145,y:375,id:2}]);
+  await send('touchEnd',[]);
+  assert.deepEqual(await crop(),before);
+  assert.ok(await p.locator('#fingerLens').isHidden());
+  await p.tap('[data-p=cropCancel]');
+});
+await step('фільтри з нижньої панелі і точний крок повзунка',async () => {
+  await p.tap('#railFilters');
+  await p.tap('.ap-filter[data-f=warm]');
+  await p.tap('.ap-step >> nth=0');
+  assert.equal(await p.evaluate(() => SnapEdit.S.adj.famt),.99);
+  await p.tap('[data-ap=exit]');
+});
 await ctx.close();
 
 ({ ctx, p } = await open({ width: 844, height: 390 }));
