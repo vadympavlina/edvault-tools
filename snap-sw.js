@@ -2,7 +2,7 @@
 // Керує лише сторінкою /snap-editor (область задає реєстрація), решту інструментів не чіпає.
 // Список файлів і версію пише scripts/snap-sw-build.mjs (між мітками нижче), руками не редагуйте.
 /* precache */
-const VERSION = 'be3ddae2104c';
+const VERSION = '59e3a60fcb70';
 const PRECACHE = ["icons/snap-editor-180.png","icons/snap-editor-192.png","icons/snap-editor-512.png","icons/snap-editor-maskable-192.png","icons/snap-editor-maskable-512.png","icons/snap-editor.ico","icons/snap-editor.svg","snap-adjust-ui.js","snap-adjust.js","snap-editor.html","snap-editor.webmanifest","snap-phone.js","snap-pwa.js","textcraft/fonts.css","textcraft/fonts/commissioner-cyrillic-wght-normal.woff2","textcraft/fonts/commissioner-latin-wght-normal.woff2","textcraft/fonts/ibm-plex-sans-cyrillic-400-normal.woff2","textcraft/fonts/ibm-plex-sans-cyrillic-500-normal.woff2","textcraft/fonts/ibm-plex-sans-cyrillic-600-normal.woff2","textcraft/fonts/ibm-plex-sans-cyrillic-700-normal.woff2","textcraft/fonts/ibm-plex-sans-latin-400-normal.woff2","textcraft/fonts/ibm-plex-sans-latin-500-normal.woff2","textcraft/fonts/ibm-plex-sans-latin-600-normal.woff2","textcraft/fonts/ibm-plex-sans-latin-700-normal.woff2","textcraft/fonts/jetbrains-mono-cyrillic-wght-normal.woff2","textcraft/fonts/jetbrains-mono-latin-wght-normal.woff2","textcraft/fonts/literata-cyrillic-wght-italic.woff2","textcraft/fonts/literata-cyrillic-wght-normal.woff2","textcraft/fonts/literata-latin-wght-italic.woff2","textcraft/fonts/literata-latin-wght-normal.woff2"];
 /* /precache */
 const CORE = 'snap-core-' + VERSION, SHARE = 'snap-share';

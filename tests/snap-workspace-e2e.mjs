@@ -261,5 +261,120 @@ try {
     assert.ok(corner>132); assert.equal(center,20);
   });
   await phone.context().close();
+  for (const mobile of [false,true]) {
+    const editor=await open(mobile?390:1280,mobile?844:800,mobile);
+    const mode=mobile?'Телефон':'ПК';
+    const click=selector=>mobile?editor.tap(selector):editor.click(selector);
+    const point=(x,y)=>editor.evaluate(([x,y])=>{
+      const r=document.querySelector('#canvas').getBoundingClientRect();
+      return [r.left+r.width*x/800,r.top+r.height*y/500];
+    },[x,y]);
+    const objects=()=>editor.evaluate(()=>SnapEdit.S.objects);
+    const tapAt=async(x,y)=> {
+      const pt=await point(x,y);
+      if (mobile) await editor.touchscreen.tap(...pt);
+      else await editor.mouse.click(...pt);
+    };
+    const drag=async(x,y,u,v)=>{
+      const a=await point(x,y), b=await point(u,v);
+      if (mobile) {
+        const session=await editor.context().newCDPSession(editor);
+        for (const [type,pt] of [['touchStart',a],['touchMove',b],['touchEnd',null]]) {
+          await session.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[{x:pt[0],y:pt[1],id:1}]:[]});
+        }
+        await session.detach();
+      } else {
+        await editor.mouse.move(...a); await editor.mouse.down();
+        await editor.mouse.move(...b,{steps:6}); await editor.mouse.up();
+      }
+      await settle(editor);
+    };
+    await step(mode+' · вибір двох об’єктів та вирівнювання без зміни третього',async()=>{
+      await editor.evaluate(()=>{
+        const E=SnapEdit;
+        for (const [i,x] of [100,350,600].entries()) E.S.objects.push({
+          type:'rect',id:'rect'+i,x,y:100+i*90,w:90,h:70,fill:'solid',color:'#ff4422',width:4
+        });
+        E.commit();E.render();
+      });
+      await click(mobile?'#rail [data-tool=select]':'#ribbon [data-tool=select]');
+      if (mobile) await click('#propbar [data-pick=multi]');
+      await tapAt(145,135);
+      if (!mobile) await editor.keyboard.down('Shift');
+      await tapAt(395,225);
+      if (!mobile) await editor.keyboard.up('Shift');
+      await click('#propbar [data-pick=align]');
+      await editor.locator('#alignGrid button').nth(3).click();
+      assert.deepEqual((await objects()).map(o=>o.y),[100,100,280]);
+      await fits(editor,'#propbar');
+    });
+    await step(mode+' · групування, перетягування, скасування та незалежна копія',async()=>{
+      const before=await editor.evaluate(()=>SnapEdit.exportCanvas().toDataURL());
+      if (mobile) await click('#propbar [data-pick=group]');
+      else await editor.keyboard.press('Control+g');
+      const [a,b,c]=await objects();
+      assert.ok(a.groupId && a.groupId===b.groupId && !c.groupId);
+      assert.equal(await editor.evaluate(()=>SnapEdit.exportCanvas().toDataURL()),before);
+      await drag(145,135,215,205);
+      const [d,e,f]=await objects();
+      assert.ok(d.x>a.x+50 && d.y>a.y+50);
+      assert.ok(Math.abs(d.x-a.x-(e.x-b.x))<.001 && d.y===e.y);
+      assert.deepEqual(f,c);
+      await editor.evaluate(()=>SnapEdit.undo());
+      assert.deepEqual(await objects(),[a,b,c]);
+      await click(mobile?'#markPad [data-mark=copy]':'#copyItem');
+      const copies=await objects();
+      assert.equal(copies.length,5);
+      assert.ok(copies[3].groupId!==a.groupId && copies[3].groupId===copies[4].groupId);
+      await click(mobile?'#markPad [data-mark=delete]':'#dropItem');
+      assert.deepEqual(await objects(),[a,b,c]);
+    });
+    await step(mode+' · відновлення групи, розгрупування і рамка вибору',async()=>{
+      await editor.evaluate(()=>SnapEdit.saveSession());
+      await editor.reload(); await editor.waitForFunction(()=>window.SnapEdit?.S.objects.length===3);
+      await click(mobile?'#rail [data-tool=select]':'#ribbon [data-tool=select]');
+      await tapAt(395,135);
+      await click('#propbar [data-pick=split]');
+      assert.ok((await objects()).every(o=>!o.groupId));
+      await drag(45,45,500,240);
+      await click('#propbar [data-pick=group]');
+      const [a,b,c]=await objects();
+      assert.ok(a.groupId && a.groupId===b.groupId && !c.groupId);
+    });
+    await step(mode+' · список виділяє всю групу та додає інші об’єкти',async()=>{
+      if (mobile) {
+        await click('[data-mark=done]');
+        await click('#propbar [data-pick=list]');
+        await editor.locator('#pickList button').last().tap();
+        assert.equal(await editor.locator('#pickList [aria-pressed=true]').count(),2);
+        await editor.locator('#pickList button').first().tap();
+        await click('#pickModal .pickFoot [data-close]');
+      } else {
+        await editor.keyboard.press('Escape');
+        await editor.click('[data-obj=rect0]');
+        await editor.click('[data-obj=rect2]',{modifiers:['Shift']});
+      }
+      assert.match(await editor.innerText('#propbar [data-pick=multi]'),/3/);
+      await click('#propbar [data-pick=align]');
+      await editor.locator('#alignGrid button').nth(0).click();
+      const [a,b,c]=await objects();
+      assert.equal(a.x,c.x);
+      assert.equal(b.x-a.x,250);
+      if (mobile) {
+        await click('#railAll');
+        await click('#toolJump button:nth-child(2)');
+        assert.ok(await editor.locator('#toolGrid').evaluate(el=>el.scrollTop>0));
+      } else {
+        for (const width of [768,990,1024,1200,1366]) {
+          await editor.setViewportSize({width,height:730});
+          await fits(editor,'.rb-tabs'); await fits(editor,'[data-panel=marks]');
+          await editor.click('[data-rtab=adjust]');
+          await fits(editor,'.rb-tabs');
+          await editor.click('[data-rtab=marks]');
+        }
+      }
+    });
+    await editor.context().close();
+  }
   await step('без помилок у консолі',async () => assert.deepEqual(errors,[]));
 } finally { await browser.close(); server.close(); }

@@ -893,6 +893,94 @@ body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport:active{cursor:grabbi
   #objs .itemTools button{font-size:11px}
   #objs .quickActions button{font-size:11px}
 }
+/* Постійні дії поруч із вкладками */
+.tabStrip{padding:4px 10px;gap:8px;align-items:center}
+.tabStrip .rg-hist{padding:0 8px 0 0}
+.tabStrip .rg-hist .rb-big{height:34px;min-width:34px;padding:0}
+.tabStrip .rg-hist .rb-big span:last-child,.tabStrip .rg-cap{display:none!important}
+.tabStrip .rg-hist .ico{width:18px;height:18px}
+.tabStrip .rb-tabs{padding:0;gap:3px}
+.tabStrip .rb-tab{height:34px;border:0;border-radius:9px;margin:0;font-size:13px}
+.tabStrip .rb-tab.on,#pickMany[aria-pressed=true],#railAll.tool{color:var(--accent);background:var(--accent-light)}
+.tabStrip .rb-tab:hover{background:var(--surface2);color:var(--accent)}
+body:not(.phone) [data-panel=marks] .rg:last-child{border:none}
+body:not(.phone) [data-panel=marks] .rb-big{border-radius:10px}
+body:not(.phone) [data-panel=marks] .rb-big.on{box-shadow:inset 0 0 0 1px var(--accent-border)}
+body:not(.phone) #pcPan span:last-child{display:block}
+body:not(.phone) #pcPan{width:auto}
+@media(max-width:1180px){
+  body:not(.phone) [data-panel=marks] .rb-big{min-width:35px;font-size:11px;padding-inline:3px}
+  .tabStrip .rb-tab{padding-inline:9px}
+}
+@media(max-width:990px){
+  body:not(.phone) [data-panel=marks] .rb-big span:last-child{display:none}
+  body:not(.phone) [data-panel=marks] .rb-big{height:40px}
+  .tabStrip{padding-inline:4px;gap:4px}
+  .tabStrip .rb-tab{padding-inline:7px;font-size:12px}
+  .tabStrip #photoSpace{padding-right:0!important}
+}
+@media(max-width:820px){
+  body:not(.phone) [data-panel=marks] .rg{padding-inline:2px}
+  body:not(.phone) [data-panel=marks] .rb-big{min-width:32px}
+  .tabStrip .rb-tab{padding-inline:5px}
+}
+.pickBar,.pickFoot,#toolJump{display:flex;align-items:center;gap:6px;width:100%}
+.pickBar button,.pickFoot button:not(.btn),#toolJump button,#alignGrid button,#pickList button{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface2);border-radius:9px;font-weight:500;font-size:13px;min-height:34px;padding:4px 12px}
+.pickBar button:hover,#alignGrid button:hover,#pickList button:hover{color:var(--accent)}
+.pickBar button[aria-pressed=true],#toolJump button.on,#pickList button[aria-pressed=true]{color:var(--accent);background:var(--accent-light);box-shadow:inset 0 0 0 1px var(--accent-border)}
+.pickBar [data-pick=group],.pickBar [data-pick=split]{background:var(--accent);color:var(--on-accent)}
+.pickBar [data-pick=group]:hover,.pickBar [data-pick=split]:hover{color:var(--on-accent);background:var(--accent-hover)}
+.pickBar .ico,#pickList .ico{width:17px;height:17px;flex:none}
+.pickHint{font-size:12px;color:var(--text2);flex:1;margin-inline:8px;white-space:normal}
+#alignGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#alignGrid button{flex-direction:column;font-size:12px;padding:10px 2px}
+#alignGrid svg{width:23px;height:23px;color:var(--accent)}
+#alignModal p{font-size:12px;color:var(--text2);margin:14px 0 0}
+#pickModal .modal{display:flex;flex-direction:column;overflow:hidden;max-height:88dvh}
+#pickList{overflow-y:auto;overscroll-behavior:contain}
+#pickList button{margin-bottom:5px;min-height:44px;width:100%;gap:10px}
+#pickList span{flex:1;text-align:left;overflow-wrap:anywhere}
+.pickFoot{margin-top:12px}
+.pickFoot button{flex:1;min-height:44px!important;padding-inline:4px!important}
+body.phone #propbar .pickBar{max-width:530px}
+body.phone .pickHint,body.phone .pcPick{display:none}
+body.phone .pickBar button:not(.pcPick){min-height:44px;flex:auto;padding:4px;white-space:nowrap;font-size:clamp(11px,3.2vw,13px)}
+body.phone #markPad .pad-main button{padding-inline:5px;font-size:10px;min-width:42px}
+body.phone #rail #railAll{background:var(--accent);color:var(--on-accent);border-radius:13px}
+body.phone #rail{gap:3px}
+body.phone #rail [data-tool=select]{order:1}
+body.phone #rail #railAdj{order:2}
+body.phone #rail #railFilters{order:3}
+body.phone #rail [data-tool=crop]{order:4}
+body.phone #rail [data-tool].recent{order:1}
+body.phone.has-marks #rail [data-tool=select]:not(.recent){display:flex}
+body.phone.has-marks #rail [data-tool].recent:not([data-tool=select]){display:none}
+body.phone #rail .tool .ph-l{font-size:clamp(10px,2.7vw,12px)}
+#toolJump{padding:7px 0;flex:none}
+#toolJump button{flex:auto;min-height:42px;font-size:12px;padding:3px;gap:4px}
+#toolJump button:last-child{color:var(--accent);background:var(--accent-light)}
+body.phone #toolGrid button{border-radius:12px}
+body.phone #toolGrid h4{margin:8px 0 2px}
+body.phone #toolGrid button.on{background:var(--accent-light)}
+body.phone #toolGrid .markRow.on{outline-offset:-1px}
+body.phone.land #rail .tool{flex:1 1 0;min-height:40px}
+@media(max-width:360px){
+  body.phone .pickBar .ico{display:none}
+  body.phone #markPad .pad-main button{min-width:40px;padding-inline:3px}
+  body.phone #rail{gap:1px}
+}
+
+.obj.on{box-shadow:inset 3px 0 var(--accent)}
+.obj + .obj{margin-top:3px}
+body:not(.phone) #propbar:has(.pickBar) .pickBar [data-pick=delete]{color:var(--danger)}
+@media(min-width:960px){
+  :root:not([data-objs=off]) body:not(.phone,.focused):not(:has(.ad-panel:not([hidden]))) #propbar .pcPick{display:none}
+}
+body.phone #toolGrid .markRow b{white-space:nowrap;flex:none}
+body.phone #pickList button,body.phone .pickFoot button{min-height:46px}
+body.phone.has-marks #propbar:not(.expanded) .moreProps{flex-direction:column;gap:2px;min-width:52px}
+body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-width:60px;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+@media(max-width:360px){body.phone.has-marks #propbar:not(.expanded) .moreProps{min-width:44px;max-width:44px;padding:0}}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -931,6 +1019,10 @@ body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport:active{cursor:grabbi
 <!-- ═══════ СТРІЧКА: вкладки й підписані кнопки, як у текстовому редакторі ═══════ -->
 <div class="ribbon" id="ribbon">
   <div class="tabStrip">
+    <div class="rg rg-hist"><div class="rg-body">
+      <button class="rb-big" data-act="undo" id="btnUndo" data-tip="Скасувати" data-kbd="Ctrl+Z"><span data-icon="undo"></span><span>Скасувати</span></button>
+      <button class="rb-big" data-act="redo" id="btnRedo" data-tip="Повторити" data-kbd="Ctrl+Shift+Z"><span data-icon="redo"></span><span>Повторити</span></button>
+    </div><div class="rg-cap">Дії</div></div>
   <div class="rb-tabs" role="tablist" aria-label="Розділи панелі">
     <button class="rb-tab" role="tab" data-rtab="file">Файл</button>
     <button class="rb-tab on" role="tab" data-rtab="marks" aria-selected="true">Позначки</button>
@@ -938,19 +1030,14 @@ body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport:active{cursor:grabbi
     <button class="rb-tab" role="tab" data-rtab="view">Вигляд</button>
   </div>
   <div id="photoSpace">
-    <button id="spaceUndo" aria-label="Скасувати"><span data-icon="undo"></span></button>
-    <button id="spaceRedo" aria-label="Повторити"><span data-icon="redo"></span></button>
     <button id="roomBtn" aria-pressed="false" title="Сховати інструменти малювання й переміщати фото мишею"><span data-icon="fit"></span><span>Більше місця</span></button>
   </div>
   </div>
   <div class="rb-panel on" data-panel="marks" role="tabpanel">
-    <div class="rg rg-hist"><div class="rg-body">
-      <button class="rb-big" data-act="undo" id="btnUndo" data-tip="Скасувати" data-kbd="Ctrl+Z"><span data-icon="undo"></span><span>Скасувати</span></button>
-      <button class="rb-big" data-act="redo" id="btnRedo" data-tip="Повторити" data-kbd="Ctrl+Shift+Z"><span data-icon="redo"></span><span>Повторити</span></button>
-    </div><div class="rg-cap">Дії</div></div>
     <div class="rg rg-tools"><div class="rg-body">
       <button class="rb-big" id="pcPan" aria-pressed="false" aria-label="Переміщати фото" data-tip="Переміщати фото" data-kbd="Пробіл"><span data-icon="pan"></span><span>Рух</span></button>
       <button class="tool rb-big" data-tool="select" data-tip="Вибрати й перемістити" data-kbd="V"><span data-icon="cursor"></span><span>Вибрати</span></button>
+      <button class="rb-big" id="pickMany" data-pick="multi" data-tip="Вибрати кілька позначок" data-kbd="Shift"><span data-icon="multi"></span><span>Кілька</span></button>
       <button class="tool rb-big" data-tool="crop" data-tip="Обрізати" data-kbd="C"><span data-icon="crop"></span><span>Обрізати</span></button>
     </div><div class="rg-cap">Вибір</div></div>
     <div class="rg rg-tools"><div class="rg-body">
@@ -1037,6 +1124,7 @@ body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport:active{cursor:grabbi
   <div id="viewport" data-cursor="crosshair">
     <div id="markPad" hidden role="group" aria-label="Дії з позначкою">
       <div class="pad-main">
+        <button data-pick="multi"><span data-icon="multi"></span>Кілька</button>
         <button data-mark="position"><span data-icon="pan"></span>Позиція</button>
         <button data-mark="edit"><span data-icon="text"></span>Текст</button>
         <button data-mark="copy"><span data-icon="duplicate"></span>Копія</button>
@@ -1203,9 +1291,26 @@ body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport:active{cursor:grabbi
     <small id="captionWarning" hidden>Текст не вміщується. Зменште розмір або перенесіть слова на новий рядок.</small>
   </div>
 </div>
+<div class="overlay" id="alignModal">
+  <div class="modal" role="dialog" aria-labelledby="alignTitle">
+    <div class="modal-head"><h3 id="alignTitle">Вирівняти між собою</h3><button data-close aria-label="Закрити" class="btn btn-icon"><span data-icon="close"></span></button></div>
+    <div id="alignGrid"></div>
+    <p>Відносно спільної рамки вибраних позначок</p>
+  </div>
+</div>
+<div class="overlay" id="pickModal">
+  <div class="modal" role="dialog" aria-labelledby="pickTitle">
+    <div class="modal-head"><h3 id="pickTitle">Вибрано</h3><button data-close aria-label="Закрити" class="btn btn-icon"><span data-icon="close"></span></button></div>
+    <div id="pickList"></div>
+    <div class="pickFoot"><button data-pick="all">Усі</button><button data-pick="clear">Зняти вибір</button><button class="btn btn-primary" data-close>Готово</button></div>
+  </div>
+</div>
 <div class="overlay" id="toolsModal">
   <div class="modal" role="dialog" aria-labelledby="toolsTitle">
     <div class="modal-head"><h3 id="toolsTitle">Усі інструменти</h3><button class="btn btn-icon" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
+    <nav id="toolJump" aria-label="Розділи інструментів">
+      <button>Позначки</button><button>Фото</button><button>Об’єкти</button><button id="gridMulti">Кілька</button>
+    </nav>
     <div id="toolGrid"></div>
   </div>
 </div>
@@ -1285,6 +1390,7 @@ const I = {
   blur: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  multi: '<rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 3"/><path d="m7 12 3 3 7-7"/>',
   duplicate: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
   front: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>',
   back2: '<rect x="4" y="4" width="12" height="12" rx="2"/><path d="M20 8v11a1 1 0 0 1-1 1H8"/>',
@@ -1328,11 +1434,13 @@ const DEFAULT_STYLES = {
   blur: { mode: 'pixel', strength: 12 },
   spot: { dim: 0.6 },
 };
+let picked = new Set(), multi = false;
 const S = {
   doc: null,          // { w, h, baseId }
   bases: new Map(),   // baseId → canvas
   objects: [],
-  selId: null,
+  get selId() { return picked.values().next().value ?? null; },
+  set selId(id) { selectIds(id==null?[]:[id]); },
   tool: 'arrow',
   styles: loadStyles(),
   view: { x: 0, y: 0, z: 1 },
@@ -1351,7 +1459,140 @@ function loadStyles() {
   return st;
 }
 function saveStyles() { try { localStorage.setItem('snapedit_styles', JSON.stringify(S.styles)); } catch (e) { /* ignore */ } }
-const selObj = () => S.objects.find(o => o.id === S.selId) || null;
+// Зберігаємо групу разом з об’єктом в історії та сесії, а вибір лише в інтерфейсі.
+function chosen() { return S.objects.filter(o=>picked.has(o.id)); }
+function selectIds(ids) {
+  const keys = new Set(ids);
+  const groups = new Set(S.objects.filter(o=>keys.has(o.id) && o.groupId).map(o=>o.groupId));
+  picked = new Set(S.objects.filter(o=>keys.has(o.id) || groups.has(o.groupId)).map(o=>o.id));
+}
+function toggleMark(o) {
+  if (!picked.has(o.id)) selectIds([...picked,o.id]);
+  else selectIds(chosen().filter(x=>x!==o && (!o.groupId || x.groupId!==o.groupId)).map(x=>x.id));
+}
+function selectionBox(items=chosen()) {
+  const boxes = items.map(bounds);
+  const x = Math.min(...boxes.map(b=>b.x)), y = Math.min(...boxes.map(b=>b.y));
+  return {x,y,w:Math.max(...boxes.map(b=>b.x+b.w))-x,h:Math.max(...boxes.map(b=>b.y+b.h))-y};
+}
+function movePicked(dx,dy) { chosen().forEach(o=>moveObj(o,dx,dy)); }
+function units() {
+  const map = new Map();
+  for (const o of chosen()) {
+    const key = o.groupId || o.id;
+    if (!map.has(key)) map.set(key,[]);
+    map.get(key).push(o);
+  }
+  return [...map.values()];
+}
+function alignSet(index) {
+  if (S.op || picked.size<2) return;
+  const box = selectionBox(), groups = units();
+  // Усередині однієї групи вирівнюємо її елементи. Кілька груп рухаються як цілі.
+  const parts = groups.length===1 ? chosen().map(o=>[o]) : groups;
+  const horiz = index<3, t = index%3/2;
+  for (const items of parts) {
+    const b = selectionBox(items);
+    const dx = horiz ? box.x-b.x+(box.w-b.w)*t : 0;
+    const dy = horiz ? 0 : box.y-b.y+(box.h-b.h)*t;
+    items.forEach(o=>moveObj(o,dx,dy));
+  }
+  commit(); render();
+}
+function changeGroup(split) {
+  if (S.op || picked.size<2) return;
+  if (split ? !chosen().some(o=>o.groupId) : units().length===1) return;
+  const id = uid();
+  for (const o of chosen()) {
+    if (split) delete o.groupId;
+    else o.groupId=id;
+  }
+  multi=false; commit(); render();
+}
+function pickMode(on) {
+  if (S.op) return;
+  setTool('select'); multi=on;
+  renderProps(); render();
+}
+function selectAllMarks() {
+  if (S.op) return;
+  setTool('select'); selectIds(S.objects.map(o=>o.id)); multi=true;
+  renderProps(); render();
+}
+function resetPick() {
+  picked.clear(); multi=false; renderProps(); render();
+}
+function drawPicked(c,z,accent) {
+  c.save();
+  c.lineWidth=1.5/z;
+  const outline = (b,pad) => c.strokeRect(b.x-pad,b.y-pad,b.w+2*pad,b.h+2*pad);
+  if (picked.size>1 || (multi && picked.size===1)) {
+    const items=chosen(), box=selectionBox(items);
+    c.strokeStyle='#fff'; outline(box,6/z);
+    c.strokeStyle=accent; outline(box,7/z);
+    c.setLineDash([4/z,3/z]);
+    for (const o of items) {
+      const b=bounds(o);
+      c.strokeStyle='#fff'; outline(b,2/z);
+      c.strokeStyle=accent; outline(b,3/z);
+    }
+  }
+  if (S.op?.kind==='marquee') {
+    const b=norm(S.op);
+    c.fillStyle='rgba(75,111,248,.14)'; c.fillRect(b.x,b.y,b.w,b.h);
+    c.strokeStyle=accent; c.setLineDash([5/z,3/z]); outline(b,0);
+  }
+  c.restore();
+}
+function selectionBar(pb) {
+  const count=picked.size;
+  const grouped=count>1 && units().length===1;
+  const label=grouped?'Розгрупувати':'Групувати';
+  const button=(act,title,attr='')=>'<button data-pick="'+act+'" '+attr+'>'+title+'</button>';
+  pb.innerHTML='<div class="pickBar">'+
+    button('multi',icon('multi')+'Кілька'+(count?' · '+count:''),'aria-pressed="'+multi+'"')+
+    (count>1 ? button(grouped?'split':'group',label)+button('align','Вирівняти') :
+      button('all','Вибрати всі')+button('list',icon('list')+'Список'))+
+    '<span class="pickHint">'+(count>1?'Перетягніть будь-який вибраний об’єкт':'Обведіть позначки рамкою або натискайте з Shift')+'</span>'+
+    (count>1?button('copy',icon('duplicate'),'aria-label="Дублювати вибране" class="pcPick"')+button('delete',icon('trash'),'aria-label="Видалити вибране" class="pcPick"'):'')+
+    '</div>';
+  renderObjList();
+}
+function groupLabels() {
+  const names=new Map();
+  for (const o of S.objects) if (o.groupId && !names.has(o.groupId)) names.set(o.groupId,'Група '+(names.size+1));
+  return names;
+}
+function pickList() {
+  const labels=groupLabels();
+  const list=$('#pickList');
+  list.replaceChildren();
+  $('#pickTitle').textContent='Вибрано · '+picked.size;
+  for (const o of S.objects.slice().reverse()) {
+    const b=document.createElement('button');
+    b.setAttribute('aria-pressed',picked.has(o.id));
+    b.innerHTML=icon(toolIcon(o.type))+'<span>'+esc((o.text || OBJ_NAMES[o.type] || o.type).slice(0,60))+(o.type==='step'?' '+o.n:'')+(o.groupId?' · '+labels.get(o.groupId):'')+'</span>'+icon(picked.has(o.id)?'check':'plus');
+    b.onclick=()=>{toggleMark(o); renderProps(); render(); pickList();};
+    list.append(b);
+  }
+  if (!S.objects.length) list.textContent='Спочатку додайте позначки на зображення.';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick]');
+  if (!b || S.op) return;
+  const action=b.dataset.pick;
+  if (action==='multi') pickMode(!multi);
+  if (action==='all') selectAllMarks();
+  if (action==='list') { pickMode(true); pickList(); openModal('pickModal'); $('#pickList').scrollTop=0; }
+  if (action==='split' || action==='group') changeGroup(action==='split');
+  if (action==='align') openModal('alignModal');
+  if (action==='copy') duplicateSelected();
+  if (action==='delete') deleteSelected();
+  if (action==='clear') { picked.clear(); renderProps(); render(); }
+  if ($('#pickModal').classList.contains('open') && action!=='list') pickList();
+});
+
+const selObj = () => S.objects.find(o => picked.has(o.id)) || null;
 
 /* ═══════════ ПЕРЕГЛЯД (зум / панорама) ═══════════ */
 // Розділений перегляд застосовується тільки до полотна, до малювання позначок.
@@ -1405,7 +1646,6 @@ function photoSpace(on) {
   render();
 }
 roomBtn.onclick = () => photoSpace(!roomy());
-$('#spaceUndo').onclick = undo; $('#spaceRedo').onclick = redo;
 $('#pcPan').onclick = () => {
   const enabled = document.body.classList.toggle('desktop-pan');
   $('#pcPan').setAttribute('aria-pressed',enabled);
@@ -1815,7 +2055,8 @@ function drawUi(c) {
   drawGuides(c,z);
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2337a8';
   const o = selObj();
-  if (o && S.tool !== 'crop' && (!S.editing || S.editing.id !== o.id)) {
+  drawPicked(c,z,accent);
+  if (picked.size===1 && !multi && o && S.tool !== 'crop' && (!S.editing || S.editing.id !== o.id)) {
     const b = bounds(o), pad = 4 / z;
     c.save();
     c.strokeStyle = accent; c.lineWidth = 1.5 / z; c.setLineDash([5 / z, 4 / z]);
@@ -1856,6 +2097,13 @@ function drawHandle(c, x, y, accent, z) {
 function snapshot() { return { objects: JSON.stringify(S.objects), baseId: S.doc.baseId, w: S.doc.w, h: S.doc.h, frame: JSON.stringify(S.frame), adj: JSON.stringify(S.adj) }; }
 function commit() {
   if (!S.doc) return;
+  const seen = new Set(), shared = new Set();
+  for (const {groupId} of S.objects) {
+    if (!groupId) continue;
+    if (seen.has(groupId)) shared.add(groupId);
+    seen.add(groupId);
+  }
+  for (const o of S.objects) if (o.groupId && !shared.has(o.groupId)) delete o.groupId;
   const s = snapshot();
   const cur = S.hist[S.hidx];
   if (cur && cur.objects === s.objects && cur.baseId === s.baseId && cur.frame === s.frame && cur.adj === s.adj) return;
@@ -1872,7 +2120,7 @@ function restore(s) {
   S.doc = { w: s.w, h: s.h, baseId: s.baseId };
   applyFramePreview();
   if (canvas.width !== s.w || canvas.height !== s.h) { canvas.width = s.w; canvas.height = s.h; }
-  if (S.selId && !selObj()) S.selId = null;
+  selectIds(picked);
   afterChange();
   render();
 }
@@ -1888,8 +2136,8 @@ function setAdj(patch, opts) {
 }
 function setCompare(on) { if (S.compare === !!on) return; S.compare = !!on; positionDivider(); renderNow(); }
 function afterChange() {
-  $('#spaceUndo').disabled = $('#btnUndo').disabled = S.hidx <= 0;
-  $('#spaceRedo').disabled = $('#btnRedo').disabled = S.hidx >= S.hist.length - 1;
+  $('#btnUndo').disabled = S.hidx <= 0;
+  $('#btnRedo').disabled = S.hidx >= S.hist.length - 1;
   updateStatus();
   renderProps();
   scheduleSave();
@@ -1908,7 +2156,7 @@ function newDoc(cv) {
   const id = addBase(cv);
   S.doc = { w: cv.width, h: cv.height, baseId: id };
   canvas.width = cv.width; canvas.height = cv.height;
-  S.objects = []; S.selId = null; S.crop = null;
+  S.objects = []; multi=false; S.selId = null; S.crop = null;
   S.frame = Object.assign({}, DEFAULT_FRAME);
   S.adj = SnapAdjust.fresh(); S.compare = false;
   S.hist = []; S.hidx = -1;
@@ -1967,6 +2215,7 @@ function setTool(t) {
   document.body.classList.remove('desktop-pan'); $('#pcPan').setAttribute('aria-pressed','false');
   collapseProps();
   if (t !== 'crop' && !document.body.classList.contains('adj-mode')) $$('#rail [data-tool]').forEach(el => el.classList.toggle('recent',el.dataset.tool === t));
+  if (t!=='select') { multi=false; if (picked.size>1) picked.clear(); }
   S.tool = t; cropRatio = 0; $('#propbar').scrollLeft = 0; $('#propbar').scrollTop = 0;
   if (t === 'crop' && S.doc) { S.selId = null; S.crop = { x: 0, y: 0, w: S.doc.w, h: S.doc.h }; }
   if (t !== 'select') { const o = selObj(); if (o && !(o.type === t || (t === 'arrow' && o.type === 'arrow'))) S.selId = null; }
@@ -1987,7 +2236,7 @@ function updateCursor(p) {
       if (h) cur = h.cur; else { const b = norm(S.crop); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) cur = 'move'; }
     } else if (S.tool !== 'eraser') {
       const o = selObj();
-      const h = o && hitHandle(o, p);
+      const h = !multi && picked.size===1 && o && hitHandle(o, p);
       if (h) cur = h.cur;
       else if (S.tool === 'select') { const t = hitTest(p); cur = t ? 'move' : 'default'; }
       else if (o && hit(o, p, 6 / S.view.z)) cur = 'move';
@@ -2040,19 +2289,21 @@ function positionPad() {
   const o = selObj();
   pad.hidden = !o || !S.doc || !onPhone() || !!S.op || !!pinch || S.tool === 'crop';
   if (pad.hidden) return;
-  if (pad.dataset.id !== o.id) {
-    pad.dataset.id = o.id;
+  pad.querySelector('[data-mark=edit]').hidden = o.type!=='text' || picked.size>1 || multi;
+  pad.querySelector('[data-pick=multi]').hidden = picked.size>1 || multi;
+  const key=o.id+'-'+picked.size;
+  if (pad.dataset.id !== key) {
+    pad.dataset.id = key;
     pad.classList.remove('moving');
-    pad.querySelector('[data-mark=edit]').hidden = o.type !== 'text';
   }
-  const b = bounds(o);
+  const b = selectionBox();
   const y = S.view.y + (b.y + b.h/2)*S.view.z;
   pad.classList.toggle('upper',y > viewport.clientHeight - 90);
 }
-function shiftMark(o,dx,dy) {
-  const b = bounds(o);
+function shiftMark(dx,dy) {
+  const b = selectionBox();
   const keep = (delta,start,size,max) => clamp(delta,Math.min(0,-start),Math.max(0,max-start-size));
-  moveObj(o,keep(dx,b.x,b.w,S.doc.w),keep(dy,b.y,b.h,S.doc.h));
+  movePicked(keep(dx,b.x,b.w,S.doc.w),keep(dy,b.y,b.h,S.doc.h));
   commit(); render();
 }
 pad.addEventListener('pointerdown',e => e.stopPropagation());
@@ -2061,7 +2312,7 @@ pad.addEventListener('click',e => {
   if (!btn || !o || S.op) return;
   if (btn.dataset.shift) {
     const [x,y] = btn.dataset.shift.split(',').map(Number);
-    shiftMark(o,x*moveStep,y*moveStep);
+    shiftMark(x*moveStep,y*moveStep);
     return;
   }
   switch (btn.dataset.mark) {
@@ -2071,11 +2322,11 @@ pad.addEventListener('click',e => {
       moveStep = moveStep === 1 ? 10 : 1;
       btn.textContent = moveStep+' px'; break;
     case 'center': {
-      const b = bounds(o);
-      moveObj(o,(S.doc.w-b.w)/2-b.x,(S.doc.h-b.h)/2-b.y);
+      const b = selectionBox();
+      movePicked((S.doc.w-b.w)/2-b.x,(S.doc.h-b.h)/2-b.y);
       commit(); render(); break;
     }
-    case 'done': S.selId = null; pad.classList.remove('moving'); renderProps(); render(); break;
+    case 'done': multi=false; S.selId = null; pad.classList.remove('moving'); renderProps(); render(); break;
     case 'edit': startTextEdit(o); break;
     case 'copy': duplicateSelected(); break;
     case 'delete': deleteSelected(); break;
@@ -2083,14 +2334,14 @@ pad.addEventListener('click',e => {
 });
 // Враховуємо зсув від притягання, щоб можна було плавно відірвати позначку від осі.
 function alignDrag(op,dx,dy) {
-  const b = bounds(op.obj);
+  const b = selectionBox();
   const offsetX = (S.doc.w-b.w)/2-b.x, offsetY = (S.doc.h-b.h)/2-b.y;
   dx -= op.snapX || 0; dy -= op.snapY || 0;
   op.guideX = Math.abs(offsetX-dx)*S.view.z <= 5;
   op.guideY = Math.abs(offsetY-dy)*S.view.z <= 5;
   op.snapX = op.guideX ? offsetX-dx : 0;
   op.snapY = op.guideY ? offsetY-dy : 0;
-  moveObj(op.obj,dx+op.snapX,dy+op.snapY);
+  movePicked(dx+op.snapX,dy+op.snapY);
 }
 function drawGuides(c,z) {
   const op = S.op;
@@ -2239,11 +2490,12 @@ viewport.addEventListener('wheel', e => {
 
 function cancelOp() {
   if (!S.op) return;
+  if (S.op.previous) selectIds(S.op.previous);
   if (S.op.kind.startsWith('crop')) { S.crop = S.op.before; renderProps(); }
   else if (S.op.snapshot) restore(S.op.snapshot);
   else if (S.op.obj) { S.objects = S.objects.filter(o => o !== S.op.obj); }
   S.op = null;
-  render();
+  renderProps(); render();
 }
 function startOpSnapshot() { return S.hist[S.hidx]; }
 function toolDown(p, e) {
@@ -2251,17 +2503,24 @@ function toolDown(p, e) {
   const st = S.styles[t];
   // Ручки виділеного об'єкта мають пріоритет для будь-якого інструмента, крім гумки/обрізання
   const sel = selObj();
-  if (t !== 'eraser' && t !== 'crop' && sel) {
+  if (sel && picked.size===1 && !multi && !sel.groupId && t !== 'eraser' && t !== 'crop' && !(e.shiftKey && t==='select')) {
     const h = hitHandle(sel, p);
     if (h) { S.op = { kind: 'resize', obj: sel, h, start: { b: bounds(sel), size: sel.size }, snapshot: startOpSnapshot() }; return; }
-    if (t !== 'select' && t !== 'text' && t !== 'step' && hit(sel,p,(onPhone()?12:6)/S.view.z)) { S.op = { kind: 'move', obj: sel, last: p, moved: false, snapshot: startOpSnapshot() }; return; }
+    if (!e.shiftKey && t !== 'select' && t !== 'text' && t !== 'step' && hit(sel,p,(onPhone()?12:6)/S.view.z)) { S.op = { kind: 'move', obj: sel, last: p, moved: false, snapshot: startOpSnapshot() }; return; }
   }
-  if (t === 'select') {
-    const o = hitTest(p);
-    S.selId = o ? o.id : null;
-    if (o) S.op = { kind: 'move', obj: o, last: p, moved: false, snapshot: startOpSnapshot() };
-    renderProps(); render();
-    return;
+  if (t === 'select' || (e.shiftKey && !['crop','eraser'].includes(t) && hitTest(p))) {
+    if (t!=='select') setTool('select');
+    const o = hitTest(p), additive = multi || e.shiftKey || e.ctrlKey || e.metaKey;
+    const previous = [...picked];
+    if (o) {
+      const active = picked.has(o.id);
+      if (!active) { if (additive) toggleMark(o); else S.selId=o.id; }
+      S.op={kind:'move',obj:o,last:p,moved:false,snapshot:startOpSnapshot(),previous,
+        toggle:active && additive, solo:active && !additive};
+    } else {
+      S.op={kind:'marquee',x:p.x,y:p.y,w:0,h:0,previous,additive};
+    }
+    render(); return;
   }
   if (t === 'crop') {
     const b = S.crop ? norm(S.crop) : null;
@@ -2309,12 +2568,22 @@ function toolDown(p, e) {
 }
 function toolMove(p, e) {
   const op = S.op;
+  if (op.kind==='marquee') {
+    op.w=p.x-op.x; op.h=p.y-op.y;
+    const b=norm(op);
+    const inside=S.objects.filter(o=>{
+      const a=bounds(o);
+      return a.x>=b.x && a.y>=b.y && a.x+a.w<=b.x+b.w && a.y+a.h<=b.y+b.h;
+    });
+    selectIds([...(op.additive?op.previous:[]),...inside.map(o=>o.id)]);
+    render(); return;
+  }
   if (op.kind === 'move') {
     const dx = p.x - op.last.x, dy = p.y - op.last.y;
     if (!op.moved && Math.hypot(dx, dy) * S.view.z < 2) return;
     op.moved = true;
     if (e.pointerType === 'touch' && onPhone()) alignDrag(op,dx,dy);
-    else moveObj(op.obj,dx,dy);
+    else movePicked(dx,dy);
     op.last = p;
     render();
     return;
@@ -2374,7 +2643,16 @@ function toolUp(p) {
   const op = S.op;
   S.op = null;
   if (!op) return;
-  if (op.kind === 'move') { if (op.moved) commit(); render(); renderProps(); return; }
+  if (op.kind==='marquee') {
+    if (!op.w && !op.h && !op.additive) picked.clear();
+    renderProps(); render(); return;
+  }
+  if (op.kind === 'move') {
+    if (op.moved) commit();
+    else if (op.toggle) toggleMark(op.obj);
+    else if (op.solo) S.selId=op.obj.id;
+    render(); renderProps(); return;
+  }
   if (op.kind === 'resize') { commit(); render(); return; }
   if (op.kind === 'erase') { if (op.removed) commit(); return; }
   if (op.kind.startsWith('crop')) {
@@ -2576,6 +2854,10 @@ function setProp(k, v) {
 function renderProps(onlyCrop) {
   const pb = $('#propbar');
   if (!S.doc) { pb.innerHTML = '<span class="pb-hint">Відкрийте або вставте зображення, щоб почати.</span>'; return; }
+  $('#pickMany').setAttribute('aria-pressed',multi);
+  if (picked.size>1 || multi || (S.tool==='select' && !selObj())) {
+    collapseProps(); selectionBar(pb); return;
+  }
   const { o, type } = styleTarget();
   const cur = o || S.styles[type] || {};
   const parts = [];
@@ -2604,10 +2886,7 @@ function renderProps(onlyCrop) {
     pb.innerHTML = '<span class="pb-hint">Проведіть пальцем по позначці, щоб стерти її</span>'; return;
   }
   if (S.tool === 'eraser' && !o) { parts.push('<span class="pb-hint">Проведіть по позначці, щоб її видалити. Сам скріншот не змінюється.</span>'); pb.innerHTML = parts.join(''); return; }
-  if (S.tool === 'select' && !o && onPhone()) {
-    pb.innerHTML = '<span class="pb-hint">Торкніться позначки або виберіть її у списку «Усі»</span>'; return;
-  }
-  if (S.tool === 'select' && !o) { parts.push('<span class="pb-hint">Клікніть на позначку, щоб вибрати, перемістити чи змінити її · Delete — видалити</span>'); pb.innerHTML = parts.join(''); return; }
+
   const colorRow = () => '<span class="pb-group">' + COLORS.map(c => '<button class="sw' + (String(cur.color).toLowerCase() === c ? ' on' : '') + '" data-p="color" data-v="' + c + '" style="background:' + c + '" aria-label="' + (COLOR_NAMES[c] || 'Колір') + '" data-tip="' + (COLOR_NAMES[c] || '') + '"></button>').join('') +
     '<label class="sw sw-custom' + (COLORS.includes(String(cur.color).toLowerCase()) ? '' : ' on') + '" data-tip="Свій колір"><input type="color" data-p="colorCustom" value="' + esc(cur.color || '#ef4444') + '"></label></span><span class="sep"></span>';
   const widthRow = (list) => '<span class="pb-group"><span class="pb-label">Товщина</span><span class="seg">' + list.map(w => '<button data-p="width" data-v="' + w + '" class="' + (cur.width === w ? 'on' : '') + '" data-tip="' + w + ' px"><span class="dotw" style="width:' + Math.min(16, 3 + w * 0.7) + 'px;height:' + Math.min(16, 3 + w * 0.7) + 'px"></span></button>').join('') + '</span></span>';
@@ -2715,23 +2994,27 @@ function renumberAfter(removed) {
   S.objects.forEach(x => { if (x.type === 'step' && x.n > removed.n) x.n--; });
 }
 function deleteSelected() {
-  const o = selObj();
-  if (!o) return;
-  S.objects = S.objects.filter(x => x !== o);
-  renumberAfter(o);
-  S.selId = null;
-  commit(); render();
+  if (!picked.size || S.op) return;
+  const removed=chosen();
+  S.objects=S.objects.filter(o=>!picked.has(o.id));
+  removed.sort((a,b)=>(b.n||0)-(a.n||0)).forEach(renumberAfter);
+  picked.clear(); commit(); render();
 }
 function duplicateSelected() {
-  const o = selObj();
-  if (!o) return;
-  const c = JSON.parse(JSON.stringify(o));
-  c.id = uid();
-  moveObj(c, 16 / S.view.z, 16 / S.view.z);
-  if (c.type === 'step') c.n = nextStep();
-  S.objects.push(c);
-  S.selId = c.id;
-  commit(); render();
+  if (!picked.size || S.op) return;
+  const groups=new Map(), copies=[];
+  for (const original of chosen()) {
+    const c=JSON.parse(JSON.stringify(original));
+    c.id=uid();
+    if (c.groupId) {
+      if (!groups.has(c.groupId)) groups.set(c.groupId,uid());
+      c.groupId=groups.get(c.groupId);
+    }
+    moveObj(c,16/S.view.z,16/S.view.z);
+    if (c.type==='step') c.n=nextStep();
+    S.objects.push(c); copies.push(c.id);
+  }
+  selectIds(copies); commit(); render();
 }
 
 /* ═══════════ ЕКСПОРТ ═══════════ */
@@ -2903,6 +3186,8 @@ $('#railAll').onclick = () => {
     const el = $('#rail [data-tool="'+id+'"]');
     add(el, el.querySelector('.ph-l')?.textContent || TOOL_NAMES[id]);
   });
+  group('Позначки');
+  tools(['select','arrow','text','rect','ellipse','line','pen','highlighter','step','blur','spot','eraser']);
   group('Фото');
   add($('#railAdj'),'Корекція');
   add($('#railFilters'),'Фільтри');
@@ -2913,28 +3198,38 @@ $('#railAll').onclick = () => {
   add($('#openLooks'),'Пресети');
   add($('.quickEdit [data-adj=auto]'),'Авто');
   add($('#focusBtn'),'Перегляд');
-  group('Позначки');
-  tools(['select','arrow','text','rect','ellipse','line','pen','highlighter','step']);
-  group('Області зображення');
-  tools(['blur','spot','eraser']);
+
   if (S.objects.length) {
+    const labels=groupLabels();
     group('На фото · '+S.objects.length);
     S.objects.slice().reverse().forEach((o,i) => {
       const b = document.createElement('button');
       b.className = 'markRow';
-      b.classList.toggle('on',o.id === S.selId);
-      const num = document.createElement('b'); num.textContent = S.objects.length-i;
+      b.classList.toggle('on',picked.has(o.id));
+      const num = document.createElement('b'); num.textContent = labels.get(o.groupId) || S.objects.length-i;
       b.append($('#rail [data-tool="'+o.type+'"] svg').cloneNode(true),o.text?.slice(0,42) || TOOL_NAMES[o.type],num);
       b.onclick = () => {
         closeModal('toolsModal');
-        setTool('select'); S.selId = o.id;
+        setTool('select'); if (multi) toggleMark(o); else S.selId = o.id;
         renderProps(); render();
       };
       grid.append(b);
     });
   }
   openModal('toolsModal');
-  $('#toolsModal .modal').scrollTop = 0;
+  const heads = $$('h4',grid), tabs=$$('#toolJump button');
+  tabs[2].disabled=!S.objects.length;
+  tabs[3].onclick=()=>{closeModal('toolsModal');pickMode(true);};
+  tabs.slice(0,3).forEach((b,i)=>b.onclick=()=>{
+    if (heads[i]) grid.scrollTop+=heads[i].getBoundingClientRect().top-grid.getBoundingClientRect().top-5;
+  });
+  grid.onscroll=()=>{
+    const edge=grid.getBoundingClientRect().top+16;
+    const last=grid.scrollTop>0 && grid.scrollHeight-grid.clientHeight-grid.scrollTop<2;
+    const index=last?heads.length-1:Math.max(0,heads.filter(h=>h.getBoundingClientRect().top<=edge).length-1);
+    tabs.forEach((b,i)=>b.classList.toggle('on',i===index));
+  };
+  grid.scrollTop=0; grid.onscroll();
 };
 let cropRatio = 0;
 function presetCrop(value) {
@@ -3239,6 +3534,7 @@ function updateStatus() {
   if (!S.doc) { $('#stSize').textContent = ''; $('#stObjs').textContent = ''; return; }
   $('#stSize').innerHTML = 'Розмір: <b>' + S.doc.w + ' × ' + S.doc.h + '</b> px';
   const n = S.objects.length;
+  document.body.classList.toggle('has-marks',n>0);
   $('#objCount').textContent = n;
   $('#stObjs').innerHTML = 'Позначок: <b>' + n + '</b>';
   $('#stMeta').textContent = S.doc.w + ' × ' + S.doc.h + ' · ' + plural(n, 'позначка', 'позначки', 'позначок');
@@ -3254,15 +3550,16 @@ function renderObjList() {
   if (!box || onPhone()) return;
   // перебудовуємо лише коли змінився склад, вибір або підписи — не на кожен рух мишею
   inspectMark();
-  const key = (S.doc?.baseId || '')+'|'+S.selId + '|' + S.objects.map(o => o.id + (o.type === 'text' ? ':' + o.text : '') + (o.n ? ':' + o.n : '') + ':' + o.color + ':' + o.mode).join(',');
+  const key = (S.doc?.baseId || '')+'|'+[...picked].join(',') + '|' + S.objects.map(o => o.id + (o.type === 'text' ? ':' + o.text : '') + (o.n ? ':' + o.n : '') + ':' + o.color + ':' + o.mode + ':' + o.groupId).join(',');
   if (key === objListKey) return;
   objListKey = key;
   if (!S.doc || !S.objects.length) { box.innerHTML = '<div class="objs-empty">' + (S.doc ? 'Позначок ще немає. Оберіть угорі стрілку, рамку чи текст і клацніть на зображенні.' : 'Тут з’являться стрілки, рамки й підписи, які ви додасте.') + '</div>'; return; }
+  const labels=groupLabels();
   box.innerHTML = S.objects.slice().reverse().map(o => {
     const c = o.color || 'var(--text2)';
     const ic = o.type === 'step' ? '<span class="oi n" style="--oc:' + esc(c) + '">' + o.n + '</span>' : '<span class="oi" style="--oc:' + esc(c) + '">' + icon(toolIcon(o.type)) + '</span>';
-    const d = o.type === 'text' ? (o.text || '').trim() : o.type === 'blur' ? (o.mode === 'cover' ? 'закрито' : o.mode === 'blur' ? 'розмиття' : 'мозаїка') : (COLOR_NAMES[String(o.color).toLowerCase()] || '').toLowerCase();
-    return '<button class="obj' + (o.id === S.selId ? ' on' : '') + '" data-obj="' + o.id + '">' + ic + '<span class="ot">' + (o.type === 'step' ? 'Крок ' + o.n : OBJ_NAMES[o.type] || o.type) + '</span>' + (d ? '<span class="od">' + esc(d) + '</span>' : '') + '</button>';
+    const d = labels.get(o.groupId) || (o.type === 'text' ? (o.text || '').trim() : o.type === 'blur' ? (o.mode === 'cover' ? 'закрито' : o.mode === 'blur' ? 'розмиття' : 'мозаїка') : (COLOR_NAMES[String(o.color).toLowerCase()] || '').toLowerCase());
+    return '<button class="obj' + (picked.has(o.id) ? ' on' : '') + '" data-obj="' + o.id + '">' + ic + '<span class="ot">' + (o.type === 'step' ? 'Крок ' + o.n : OBJ_NAMES[o.type] || o.type) + '</span>' + (d ? '<span class="od">' + esc(d) + '</span>' : '') + '</button>';
   }).join('');
 }
 $('#objList').addEventListener('click', e => {
@@ -3270,7 +3567,9 @@ $('#objList').addEventListener('click', e => {
   if (!b) return;
   finishText();
   setTool('select');
-  S.selId = b.dataset.obj;
+  const target=S.objects.find(o=>o.id===b.dataset.obj);
+  if (target && (multi || e.shiftKey || e.metaKey || e.ctrlKey)) toggleMark(target);
+  else S.selId=b.dataset.obj;
   render(); renderProps();
 });
 // Координати позначок завжди в пікселях оригіналу.
@@ -3280,14 +3579,17 @@ function inspectMark() {
   const o = selObj();
   inspector.hidden = !o || onPhone();
   if (inspector.hidden || S.op) return;
-  if (inspector.dataset.item !== String(o.id)) {
-    inspector.dataset.item = o.id;
-    $('#itemName').innerHTML = icon(toolIcon(o.type)) + esc(OBJ_NAMES[o.type] || 'Позначка');
+  const key=o.id+'-'+picked.size+'-'+o.groupId;
+  if (inspector.dataset.item !== key) {
+    inspector.dataset.item = key;
+    $('#itemName').innerHTML = picked.size>1 ? (units().length===1?'Група':'Вибрано')+' · '+picked.size : icon(toolIcon(o.type)) + esc(OBJ_NAMES[o.type] || 'Позначка');
     $('#objs').scrollTop = 0;
   }
-  $$('[data-order]').forEach(btn=>btn.disabled = o.type==='spot' || o.type==='blur' || S.objects.length<2);
-  const b = bounds(o);
-  const box = ['rect','ellipse','blur','spot'].includes(o.type);
+  const ordered=chosen().some(x=>x.type!=='spot' && x.type!=='blur');
+  $$('[data-order]').forEach(btn=>btn.disabled = !ordered || picked.size===S.objects.length);
+  $('.alignTools').setAttribute('aria-label',picked.size>1?'Вирівняти між собою':'Вирівняти відносно зображення');
+  const b = selectionBox();
+  const box = picked.size===1 && ['rect','ellipse','blur','spot'].includes(o.type);
   for (const input of axes) {
     const k = input.dataset.axis;
     input.disabled = !box && (k === 'w' || k === 'h');
@@ -3297,23 +3599,23 @@ function inspectMark() {
 for (const input of axes) {
   input.onfocus = () => input.select();
   input.onkeydown = e => {
-    if (e.key === 'Escape' && selObj()) { input.value = Math.round(bounds(selObj())[input.dataset.axis]); input.blur(); }
+    if (e.key === 'Escape' && selObj()) { input.value = Math.round(selectionBox()[input.dataset.axis]); input.blur(); }
     if (e.key === 'Enter') input.blur();
   };
   input.onchange = () => {
     const o = selObj();
     if (!o || S.op) return;
-    const b = bounds(o), k = input.dataset.axis;
+    const b = selectionBox(), k = input.dataset.axis;
     const v = Math.round(input.valueAsNumber);
     if (Number.isFinite(v)) {
-      if (k === 'x' || k === 'y') shiftMark(o,k==='x'?v-b.x:0,k==='y'?v-b.y:0);
+      if (k === 'x' || k === 'y') shiftMark(k==='x'?v-b.x:0,k==='y'?v-b.y:0);
       else {
         Object.assign(o,b);
         o[k] = clamp(v,1,Math.max(1,(k==='w'?S.doc.w-b.x:S.doc.h-b.y)));
         commit(); render();
       }
     }
-    input.value = Math.round(bounds(o)[k]);
+    input.value = Math.round(selectionBox()[k]);
   };
 }
 ['Ліворуч','По центру горизонталі','Праворуч','Угорі','По центру вертикалі','Унизу'].forEach((title,i) => {
@@ -3321,17 +3623,27 @@ for (const input of axes) {
   btn.title = title; btn.setAttribute('aria-label',title);
   const edge = [3,12,21][i%3];
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate('+(i<3?0:90)+' 12 12)" fill="currentColor"><path stroke="currentColor" stroke-width="2" d="M'+edge+' 2v20"/><rect x="'+(edge-i%3*7)+'" y="5" width="14" height="5" rx="1"/><rect x="'+(edge-i%3*4)+'" y="14" width="8" height="5" rx="1"/></g></svg>';
+  const option=btn.cloneNode(true);
+  option.append(['Ліворуч','По центру X','Праворуч','Угорі','По центру Y','Унизу'][i]);
+  option.onclick=()=>{ alignSet(i); closeModal('alignModal'); };
+  $('#alignGrid').append(option);
   btn.onclick = () => {
+    if (picked.size>1) return alignSet(i);
     const o = selObj(); if (!o || S.op) return;
-    const b = bounds(o), t = (i%3)/2;
+    const b = selectionBox(), t = (i%3)/2;
     moveObj(o,i<3?(S.doc.w-b.w)*t-b.x:0,i>=3?(S.doc.h-b.h)*t-b.y:0);
     commit(); render();
   };
   $('.alignTools').append(btn);
 });
-$('#leaveItem').onclick = () => { S.selId = null; renderProps(); render(); };
+$('#leaveItem').onclick = resetPick;
 $$('[data-order]').forEach(btn => {
-  btn.onclick = () => $('#propbar [data-p="'+btn.dataset.order+'"]')?.click();
+  btn.onclick = () => {
+    if (S.op || !picked.size) return;
+    const rest=S.objects.filter(o=>!picked.has(o.id)), active=chosen();
+    S.objects=btn.dataset.order==='front' ? rest.concat(active) : active.concat(rest);
+    commit(); render();
+  };
 });
 $('#copyItem').onclick = duplicateSelected;
 $('#dropItem').onclick = deleteSelected;
@@ -3347,7 +3659,7 @@ function centerView(x,y,z) {
 }
 $('#zoomItem').onclick = () => {
   const o = selObj(); if (!o) return;
-  const b = bounds(o);
+  const b = selectionBox();
   const z = .72*Math.min(viewport.clientWidth/Math.max(1,b.w),viewport.clientHeight/Math.max(1,b.h));
   centerView(b.x+b.w/2,b.y+b.h/2,clamp(z,.05,16));
 };
@@ -3451,6 +3763,8 @@ function renderHelp() {
     ['Зберегти PNG', k('Ctrl+S')],
     ['Відкрити файл', k('Ctrl+O')],
     ['Видалити / дублювати позначку', k('Delete') + ' ' + k('Ctrl+D')],
+    ['Вибрати кілька / усі', k('Shift') + ' + клік або рамка / '+k('Ctrl+A')],
+    ['Групувати / розгрупувати', k('Ctrl+G') + ' / ' + k('Ctrl+Shift+G')],
     ['Посунути позначку', k('←↑→↓') + ' (з ' + k('Shift') + ' — на 10 px)'],
     ['Застосувати обрізання', k('Enter')],
     ['grp', 'Перегляд'],
@@ -3497,7 +3811,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a) { act(a.dataset.act, a); return; }
   const t = e.target.closest('[data-tool]');
-  if (t) { if (!S.doc && t.dataset.tool !== S.tool) toast('Спочатку вставте або відкрийте зображення'); setTool(t.dataset.tool); }
+  if (t) { if (t.dataset.tool==='select') multi=false; if (!S.doc && t.dataset.tool !== S.tool) toast('Спочатку вставте або відкрийте зображення'); setTool(t.dataset.tool); }
 });
 $('#rail').addEventListener('mousedown', e => e.preventDefault());
 $('#ribbon').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
@@ -3575,6 +3889,11 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
   const c = e.code;
   if (mod) {
+    if (S.doc && !S.op && !roomy() && (c==='KeyG' || c==='KeyA')) {
+      e.preventDefault();
+      if (c==='KeyA') selectAllMarks(); else changeGroup(e.shiftKey);
+      return;
+    }
     if (c === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (c === 'KeyY') { e.preventDefault(); redo(); return; }
     if (c === 'KeyS') { e.preventDefault(); if (e.shiftKey) openExport(); else download(); return; }
@@ -3595,20 +3914,19 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (S.op) { cancelOp(); return; }
     if (S.tool === 'crop') { setTool('arrow'); return; }
-    if (S.selId) { S.selId = null; render(); renderProps(); }
+    if (S.selId || multi) resetPick();
     return;
   }
   if ((e.key === 'Delete' || e.key === 'Backspace') && S.selId) { e.preventDefault(); deleteSelected(); return; }
-  if (e.key.startsWith('Arrow') && S.selId) {
+  if (e.key.startsWith('Arrow') && S.selId && !S.op) {
     e.preventDefault();
     const d = e.shiftKey ? 10 : 1;
-    const o = selObj();
-    moveObj(o, e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0, e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0);
+    movePicked(e.key === 'ArrowLeft' ? -d : e.key === 'ArrowRight' ? d : 0, e.key === 'ArrowUp' ? -d : e.key === 'ArrowDown' ? d : 0);
     render();
     clearTimeout(nudgeTimer); nudgeTimer = setTimeout(commit, 400);
     return;
   }
-  if (e.key === 'Enter' && selObj() && selObj().type === 'text') { e.preventDefault(); startTextEdit(selObj()); return; }
+  if (!multi && picked.size===1 && e.key === 'Enter' && selObj() && selObj().type === 'text') { e.preventDefault(); startTextEdit(selObj()); return; }
   if (!e.altKey && TOOL_KEYS[c]) { setTool(TOOL_KEYS[c]); }
 });
 let nudgeTimer = null;
