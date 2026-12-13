@@ -942,6 +942,172 @@
   :root[data-theme="dark"] .modal-overlay { background: rgba(0,0,0,.55); }
   /* чорний кружечок кольору не зливається з темною панеллю */
   :root[data-theme="dark"] .swatch[data-color="#1a1d23"], :root[data-theme="dark"] .pt-color-dot { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+/* Майстерня дошки */
+#boardDialog{box-sizing:border-box;margin:auto;padding:0;border:1px solid var(--border);border-radius:22px;background:var(--surface);color:var(--text);width:min(660px,94vw);max-width:none;box-shadow:var(--shadow-lg);max-height:92dvh}
+#boardDialog::backdrop{background:#10183e66}
+#boardDialog section{display:flex;flex-direction:column;max-height:90dvh;padding:18px;gap:14px}
+#boardDialog header{display:flex;align-items:center;gap:8px}
+#boardDialog h2{flex:1;font-size:19px;margin:0;line-height:1.25}
+#studioInfo{font-size:13px;color:var(--text2);margin:0}
+#studioInfo:empty,#boardDialog:not([data-view=pages]) #studioAdd{display:none}
+#boardCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#boardCards button{font:inherit;font-weight:500;font-size:13px;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:9px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;cursor:pointer;border-radius:13px;min-height:44px}
+#boardCards button:is(:hover,[aria-pressed=true],[aria-current=true]){background:var(--accent-light);border-color:var(--accent-border);color:var(--accent)}
+#boardCards canvas{width:100%;border:1px solid var(--border);border-radius:7px;background:white}
+#boardCards article>button{width:100%}
+#boardCards article div{display:flex;gap:4px;margin-top:5px}
+#boardCards article div button{flex:1;padding:3px;font-size:14px;border-radius:9px}
+#boardCards button:disabled{opacity:.35;cursor:default}
+#boardCards svg{width:23px;height:23px;color:var(--accent)}
+#boardDialog[data-view=tools] #boardCards button{padding:10px 2px;font-size:12px}
+#boardDialog[data-view=align] canvas{width:52px}
+#boardDialog[data-view=align]{width:min(94vw,440px)}
+#boardDialog[data-view=align] button{padding-inline:4px}
+#studioClose{font-size:22px}
+#boardDialog header button{min-height:40px}
+.board-action svg,#handTool svg,#moreTools svg{width:19px;height:19px}
+#boardPages{color:var(--accent);background:var(--accent-light)}
+#boardPages b{font-size:12px}
+#boardPages span,.page-count-chip,#moreTools{display:none}
+#toolGrid .tool-btn span,.dockBtn span{display:block;font-weight:500;font-size:11px}
+#toolGrid .tool-btn,.dockBtn{gap:5px;width:clamp(53px,4.2vw,63px);height:52px}
+.dockBtn{flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:var(--text2);background:transparent;border:none;border-radius:10px}
+#handTool{display:flex}
+.dockBtn:hover{background:var(--surface2)}
+.dockBtn.active,#toolGrid .tool-btn.active{color:var(--accent);background:var(--accent-light);box-shadow:inset 0 0 0 1px var(--accent-border)}
+#toolGrid .rail-sep{margin-inline:3px}
+.tools-panel{height:66px}
+.tools-options-pop.propbar{bottom:88px;height:48px}
+.app:is([data-tool=laser],[data-tool=hand]) #toolsOptionsPop{display:none!important}
+.app{--fit-reserve-y:234px}
+.app:not(.presentation-mode) .canvas-viewport{scrollbar-width:none}
+.canvas-viewport::-webkit-scrollbar{display:none}
+.empty-state{gap:8px}
+.empty-state svg{width:48px;height:48px;opacity:1;color:var(--accent);background:var(--accent-light);padding:10px;border-radius:15px}
+.empty-state strong{font-size:18px;color:#263453;letter-spacing:-.3px}
+.empty-state p{margin:0;max-width:340px;padding-inline:12px;font-size:13px;color:#61708d}
+.app.presentation-mode .empty-state{display:none}
+.board-menu{max-height:calc(100dvh - 88px);overflow:auto}
+.board-menu>*{flex:none}
+.sel-toolbar:not(.group-mode) #alignMarks{display:none}
+#alignMarks{font-size:12px;width:auto;padding:0 8px}
+.sel-toolbar .sel-tb-btn{height:36px;min-width:34px}
+.sel-toolbar::after{display:none}
+@media(min-width:1240px){
+ .page-strip{top:auto;bottom:12px;max-width:calc(50% - min(34vw,460px) - 26px)}
+ .app:not(.presentation-mode) .zoom-controls{bottom:12px;top:auto}
+}
+@media(max-width:1239px){
+ .page-strip{bottom:auto;top:70px;max-width:calc(50% - 24px)}
+ .app:not(.presentation-mode) .zoom-controls{bottom:auto;top:70px}
+ .board-action span{display:none}
+ .board-action{padding:0 9px}
+}
+@media(max-width:850px),(max-height:510px){
+ .app:not(.presentation-mode){--isl-gap:8px;--fit-reserve-y:268px}
+ .app:not(.presentation-mode) .tools-panel{display:flex;left:50%;right:auto;transform:translateX(-50%);width:min(540px,calc(100% - 16px));max-width:none;overflow:hidden;height:68px;bottom:max(8px,env(safe-area-inset-bottom))}
+ .tools-panel #toolGrid{flex:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px}
+ #toolGrid .rail-sep,#toolGrid .tool-btn:not(:is([data-tool=select],[data-tool=pen],[data-tool=highlighter],[data-tool=eraser],[data-tool=text])),#handTool{display:none}
+ #toolGrid .tool-btn{width:100%;min-width:0}
+ #moreTools{display:flex;flex:1;color:var(--on-accent);background:var(--accent);min-width:0}
+ #toolGrid .tool-btn span,.dockBtn span{font-size:clamp(10px,2.7vw,11px)}
+ .app #toolsOptionsPop{bottom:calc(84px + max(0px,env(safe-area-inset-bottom) - 8px));width:min(540px,calc(100% - 16px));left:50%!important;right:auto;transform:translateX(-50%);padding:8px 12px;justify-content:center;gap:6px;flex-wrap:wrap;height:auto;min-height:48px;overflow:visible}
+ #toolsOptionsPop .prop-title,#toolsOptionsPop .size-preview{display:none}
+ #toolsOptionsPop .tp-section{border:0;padding:0;gap:8px;height:31px}
+ #toolsOptionsPop .swatch-grid{flex:1;justify-content:space-between;gap:2px}
+ #toolsOptionsPop #colorSection{width:100%}
+ #toolsOptionsPop .swatch,#toolsOptionsPop .color-custom-row{width:clamp(19px,5.6vw,29px);height:clamp(19px,5.6vw,29px)}
+ #toolsOptionsPop .swatch.active{box-shadow:0 0 0 1px var(--surface),0 0 0 3px var(--accent)!important}
+ #toolsOptionsPop #sizeSection{flex:1;min-width:130px}
+ #sizeSection .size-row{flex:1;min-width:0}
+ #toolsOptionsPop .size-row input[type=range]{flex:1;min-width:0;width:100%;height:30px}
+ #toolsOptionsPop #sizeLabel{display:block;white-space:nowrap;font-size:12px}
+ .app[data-tool=number] #toolsOptionsPop #sizeLabel{display:none}
+ #toolsOptionsPop .number-reset-row{font-size:11px;gap:4px}
+ #toolsOptionsPop .sticky-swatch{height:32px;width:32px}
+ .app:not(.presentation-mode) .zoom-controls{display:flex;top:62px;right:8px;height:44px;padding:2px;bottom:auto}
+ .zc-btn{width:34px}
+ .page-strip{top:62px;height:44px;max-width:calc(100% - 206px)}
+ .isl{height:46px;padding:3px}
+ .isl .btn,.isl .btn.btn-icon{width:40px;height:40px;padding:0}
+ .isl .brand-name,.isl .tb-sep,.isl .hide-sm{display:none}
+ .topbar{gap:3px}
+ .empty-state svg{width:38px;height:38px;padding:8px}
+ .empty-state strong{font-size:16px}
+ .empty-state p{font-size:12px}
+ .sel-toolbar{max-width:calc(100vw - 12px);padding:3px;gap:1px}
+ #selSizeRange{max-width:58px}
+ .sel-toolbar .sel-tb-btn{min-width:32px;height:40px}
+ .sel-tb-sep{display:none}
+ .toast{bottom:190px}
+}
+@media(max-width:640px){
+ #boardDialog{width:100%;max-height:94dvh;border-radius:22px 22px 0 0;margin:auto 0 0}
+ #boardDialog section{padding:14px 12px max(14px,env(safe-area-inset-bottom));gap:10px}
+ #boardCards{gap:7px}
+ #boardDialog:is([data-view=paper],[data-view=pages]) #boardCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .isl .btn,.isl .btn.btn-icon{width:clamp(36px,10vw,44px)}
+ .page-pill .pg-del{display:none}
+ .page-strip .page-pill{padding:2px 5px}
+ .page-strip{max-width:calc(100% - 190px)}
+ .page-strip .page-pill-thumb{display:none}
+ .page-strip .strip-add{position:sticky;right:0;background:var(--surface)}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .app:not(.presentation-mode){--fit-reserve-y:114px}
+ .app:not(.presentation-mode) .tools-panel{width:62px;height:calc(100% - 76px);left:8px;transform:none;flex-direction:column;padding:3px;bottom:8px}
+ .tools-panel #toolGrid{grid-template-columns:1fr;grid-template-rows:repeat(5,minmax(0,1fr));width:100%;min-height:0}
+ #toolGrid .tool-btn,#moreTools{height:100%;min-height:0;width:100%;gap:2px}
+ .page-strip,.app:not(.presentation-mode) .zoom-controls{display:none}
+ .app #toolsOptionsPop{width:clamp(140px,21vw,215px);right:8px;left:auto!important;transform:none;bottom:8px;padding:8px;max-height:calc(100% - 78px);overflow:auto}
+ #toolsOptionsPop #colorSection,#toolsOptionsPop #stickySwatchRow{flex-wrap:wrap}
+ #toolsOptionsPop .swatch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+ #toolsOptionsPop .color-custom-row{width:100%;height:20px;border-radius:5px}
+ #toolsOptionsPop #sizeLabel{display:none}
+ #toolsOptionsPop .swatch{width:21px;height:21px}
+ #toolsOptionsPop #sizeSection{min-width:105px}
+ #toolGrid .tool-btn span,.dockBtn span{font-size:10px}
+ .toast{bottom:50px}
+}
+
+@media(min-width:1240px){#boardPages span{display:inline}}
+@media(max-width:850px),(max-height:510px){
+ .app .topbar{padding:0;gap:3px}
+ .app .isl{gap:1px}
+ .app .isl .btn{width:clamp(32px,10.7vw,44px)}
+ .canvas-edit-box:not(.number-edit-box){font-size:16px!important;min-height:76px;min-width:150px;max-width:calc(100vw - 24px)}
+ .app:has(.canvas-edit-box) :is(.tools-panel,#toolsOptionsPop){visibility:hidden}
+ .app.presentation-mode .present-tools{left:8px;max-height:calc(100dvh - 110px);top:calc(50% - 30px)}
+ .board-menu{top:49px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .app #toolsOptionsPop .tp-section{height:auto;min-height:30px}
+ .app #toolsOptionsPop #colorSection{gap:5px}
+ .app #toolsOptionsPop .color-custom-row{height:17px;width:100%}
+ .app #toolsOptionsPop #stickySwatchRow{display:grid;grid-template-columns:repeat(3,1fr)}
+ .app #toolsOptionsPop .size-row{width:100%}
+}
+#sheetShape{display:none}
+#boardDialog[data-view=pages] #sheetShape{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--text2);font-size:13px}
+#sheetShape button{background:var(--surface2);min-height:40px;padding:6px 9px}
+#boardDialog[data-view=pages] .sheetPreview canvas{background:var(--canvas-bg)}
+#boardDialog[data-view=tools] #boardCards button{overflow-wrap:anywhere}
+
+#selectActions,.app[data-tool=select] #toolsOptionsPop .prop-title{display:none}
+.app[data-tool=select] #selectActions{display:flex;gap:5px;align-items:center;justify-content:center}
+#selectActions .btn{background:var(--surface2)}
+#selectActions [aria-pressed=true]{background:var(--accent-light);color:var(--accent)}
+#selectActions #joinMarks:not(:disabled){background:var(--accent);color:var(--on-accent)}
+@media(max-width:850px),(max-height:510px){
+ #selectActions .btn{font-size:12px;min-height:40px;padding:0 8px}
+ .sel-toolbar.group-mode #selTbCount{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){#selectActions{flex-direction:column}}
+
+#boardCards article{position:relative}
+#boardCards article .removeSheet{position:absolute;right:3px;top:3px;min-height:34px;width:34px;height:34px;border-radius:50%;font-size:20px;background:var(--surface);box-shadow:0 1px 5px #17224d18}
+#boardCards article .removeSheet:hover{background:var(--danger-light);color:var(--danger)}
+@media(max-width:920px) and (min-width:851px){#toolGrid .tool-btn,.dockBtn{width:51px}}
 </style>
 <meta name="description" content="Дошка для пояснень: олівець, фігури, стікери, нумерація, лазерна указка. Відкриває PDF і має режим презентації.">
 <!-- og -->
@@ -982,6 +1148,11 @@
     </div>
     <!-- острівець праворуч угорі: зберегти й показати -->
     <div class="isl isl-right">
+      <button class="btn board-action" id="boardPages" aria-label="Сторінки" title="Сторінки"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h6v7H4zM14 3h6v7h-6zM4 14h6v7H4zM14 14h6v7h-6z"/></svg><span>Сторінки</span></button>
+      <button class="btn board-action" id="boardPaper" aria-label="Аркуш" title="Аркуш"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18"/></svg><span>Аркуш</span></button>
+      <button class="btn board-action" id="boardPhoto" aria-label="Фото" title="Фото"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 8a1 1 0 1 0 .1 0"/></svg><span>Фото</span></button>
+      <input type="file" accept="image/*" id="boardImage" hidden>
+      <div class="tb-sep"></div>
       <button class="btn" id="btnExport" title="Зберегти дошку: PNG сторінки або PDF усіх сторінок">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
         <span class="hide-sm">Зберегти</span>
@@ -1063,15 +1234,22 @@
       </div>
     </div>
 
+    <div id="selectActions">
+      <button class="btn" id="pickMore" aria-pressed="false">Кілька</button>
+      <button class="btn" id="pickAll">Вибрати всі</button>
+      <button class="btn" id="joinMarks" disabled>Групувати</button>
+    </div>
     <span class="prop-hint" id="pbHint"></span>
   </div>
 
   <div class="main">
     <aside class="tools-panel">
+      <button class="dockBtn" id="moreTools" aria-label="Усі інструменти"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span id="moreLabel">Усі</span></button>
+      <button class="dockBtn" id="handTool" aria-label="Рух" title="Переміщати аркуш (Пробіл)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg><span>Рух</span></button>
       <div class="tool-grid" id="toolGrid">
           <button class="tool-btn" data-tool="select" data-key="V" title="Виділити / перемістити (V)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>
-            <span>Виділити</span>
+            <span>Вибір</span>
           </button>
           <div class="rail-sep"></div>
           <button class="tool-btn active" data-tool="pen" data-key="P" title="Олівець (P)">
@@ -1097,12 +1275,12 @@
           </button>
           <button class="tool-btn" data-tool="number" data-key="N" title="Нумерація (N)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><text x="12" y="16.3" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">1</text></svg>
-            <span>Нумерація</span>
+            <span>Номер</span>
           </button>
           <div class="rail-sep"></div>
           <button class="tool-btn" data-tool="rect" data-key="R" title="Прямокутник (R)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
-            <span>Прямокутник</span>
+            <span>Рамка</span>
           </button>
           <button class="tool-btn" data-tool="circle" data-key="C" title="Коло (C)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>
@@ -1119,7 +1297,7 @@
           <div class="rail-sep"></div>
           <button class="tool-btn" data-tool="laser" data-key="K" title="Лазерна указка (K)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
-            <span>Лазерна указка</span>
+            <span>Лазер</span>
           </button>
       </div>
       <!-- кнопка старого попапа «Стиль» лишається в DOM для сумісності, але прихована -->
@@ -1255,7 +1433,15 @@
   </div>
 </div>
 
+<dialog id="boardDialog" aria-labelledby="studioTitle"><section>
+  <header><h2 id="studioTitle"></h2><button class="btn btn-primary" id="studioAdd">+ Аркуш</button><button class="btn btn-icon" id="studioClose" aria-label="Закрити">×</button></header>
+  <div id="sheetShape"><span>Додати</span><button class="btn" id="portrait">Вертикальний</button><button class="btn" id="square">Квадрат</button></div>
+  <p id="studioInfo"></p>
+  <div id="boardCards"></div>
+</section></dialog>
 <div class="sel-toolbar" id="selToolbar">
+  <button class="sel-tb-btn" id="alignMarks">Вирівняти</button>
+  <button class="sel-tb-btn" id="copyMarks" title="Дублювати"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8h13v13H8zM4 16H3V3h13v1"/></svg></button>
   <span class="sel-tb-count" id="selTbCount"></span>
   <div class="sel-tb-color-wrap" id="selColorWrap">
     <button class="sel-tb-btn sel-tb-swatch" id="btnSelColor" title="Колір">
@@ -1446,7 +1632,7 @@
     bgCanvas.width = w; bgCanvas.height = h;
     const bgCtx = bgCanvas.getContext('2d');
     if (bgImage) { bgCtx.drawImage(bgImage, 0, 0, w, h); }
-    else { bgCtx.fillStyle = '#ffffff'; bgCtx.fillRect(0, 0, w, h); }
+    else paintPaper(bgCanvas,opts.paper || 'plain');
 
     const strokesCanvas = document.createElement('canvas');
     strokesCanvas.className = 'layer-strokes';
@@ -1478,7 +1664,8 @@
       emptyHintEl.className = 'empty-state show';
       emptyHintEl.innerHTML = `
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
-        <p>Порожня сторінка — обери інструмент унизу й почни малювати, або вставте зображення (Ctrl+V / перетягніть файл)</p>`;
+        <strong>З чого почнемо?</strong>
+        <p>Малюйте тут або виберіть «Аркуш», щоб додати клітинку, лінії чи шаблон.</p>`;
       stage.appendChild(emptyHintEl);
     }
 
@@ -1489,7 +1676,7 @@
       // саме ці операції (великий виграш продуктивності для Ctrl+Z на активному малюванні) (додано)
       strokesCtx: strokesCanvas.getContext('2d'),
       strokes: [],      // вільне малювання як вектор: { tool, color, w, pts:[x,y,x,y…] } — легкий undo і збереження
-      bgKey: opts.bgKey || null,
+      paper:opts.paper || 'plain', bgKey: opts.bgKey || null,
       objectsCtx: objectsCanvas.getContext('2d'),
       previewCtx: previewCanvas.getContext('2d'),
       objects: [],
@@ -1498,6 +1685,7 @@
       editingId: null,
       undoStack: [], redoStack: [],
     };
+    updateEmptyHint(page);
     state.pages.push(page);
     canvasWorldEl.appendChild(stage);
     bindPageEvents(page);
@@ -1511,10 +1699,17 @@
 
   function updateEmptyHint(page) {
     if (!page.emptyHintEl) return; // PDF-сторінка — підказки нема
-    const isEmpty = page.objects.length === 0 && !page.hasStrokes;
+    const isEmpty = page.paper==='plain' && page.objects.length === 0 && !page.hasStrokes;
     page.emptyHintEl.classList.toggle('show', isEmpty);
   }
 
+  async function requestRemoval(page,overview=false) {
+    const index=state.pages.indexOf(page);
+    if(index<0 || state.pages.length<2) return;
+    if(overview) studio.close();
+    if(await confirmDialog('Видалити сторінку '+(index+1)+'?', 'Сторінку та всі позначки на ній не можна буде відновити.', 'Видалити')) removePage(page.id);
+    if(overview) showStudio('pages');
+  }
   function removePage(id) {
     const idx = state.pages.findIndex(p => p.id === id);
     if (idx === -1 || state.pages.length <= 1) return;
@@ -1535,7 +1730,7 @@
     const p = state.pages.find(pg => pg.id === id);
     if (p) {
       p.selectedId = null; p.selectedIds = []; renderSelectionOutline(p); applyZoom();
-      sizeWorldForPage(p); centerWorldScroll();
+      sizeWorldForPage(p); zoomFitToScreen();
     }
     updateNumberNextLabel(); // лічильник нумерації свій на кожній сторінці — оновлюємо підказку при перемиканні (додано)
     updatePresentPageLabel();
@@ -1568,7 +1763,7 @@
         del.className = 'pg-del';
         del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="4" x2="14" y2="14"/><line x1="14" y1="4" x2="4" y2="14"/></svg>';
         del.title = 'Видалити сторінку';
-        del.addEventListener('click', (e) => { e.stopPropagation(); removePage(p.id); });
+        del.addEventListener('click', (e) => { e.stopPropagation(); requestRemoval(p); });
         pill.appendChild(del);
       }
       pill.addEventListener('click', () => switchToPage(p.id));
@@ -1627,12 +1822,12 @@
   }
 
   // ── мініатюра сторінки для смуги знизу (додано): компонує 3 растрові шари в маленький canvas ──
-  function drawPageThumbnail(page, thumbCanvas) {
+  function drawPageThumbnail(page, thumbCanvas, whole=false) {
     const tctx = thumbCanvas.getContext('2d');
     const tw = thumbCanvas.width, th = thumbCanvas.height;
     tctx.clearRect(0, 0, tw, th);
     // "cover"-масштаб, щоб мініатюра заповнювала свою рамку без спотворення пропорцій
-    const scale = Math.max(tw / page.w, th / page.h);
+    const scale = (whole?Math.min:Math.max)(tw / page.w, th / page.h);
     const dw = page.w * scale, dh = page.h * scale;
     const dx = (tw - dw) / 2, dy = (th - dh) / 2;
     try {
@@ -1645,7 +1840,11 @@
   let thumbRefreshTimer = null;
   function scheduleThumbRefresh() {
     clearTimeout(thumbRefreshTimer);
-    thumbRefreshTimer = setTimeout(renderPageStrip, 180);
+    thumbRefreshTimer = setTimeout(()=>{
+      const p=getActivePage(), thumb=stripEl.querySelector('.page-pill.active canvas');
+      if(p && thumb) drawPageThumbnail(p,thumb);
+      Persist.schedule();
+    },180);
   }
 
   // ═══════════════════════ УНДО / РЕДО ═══════════════════════
@@ -1658,10 +1857,10 @@
   // Знімок стану сторінки. Штрихи незмінні після завершення, тож копіюємо лише масив посилань —
   // це кілобайти замість мегабайтів піксельних копій полотна (раніше до 8 МБ на кожен крок).
   function snapshot(page) {
-    return { strokes: page.strokes.slice(), objects: cloneObjects(page.objects), key: objectsKey(page.objects) };
+    return { paper: page.paper, strokes: page.strokes.slice(), objects: cloneObjects(page.objects), key: objectsKey(page.objects) };
   }
   function sameAsCurrent(page, snap) {
-    return snap && snap.strokes.length === page.strokes.length && snap.strokes.every((s, i) => s === page.strokes[i]) && snap.key === objectsKey(page.objects);
+    return snap && snap.paper===page.paper && snap.strokes.length === page.strokes.length && snap.strokes.every((s, i) => s === page.strokes[i]) && snap.key === objectsKey(page.objects);
   }
 
   function drawStroke(ctx, s, fromIdx) {
@@ -1688,6 +1887,9 @@
   }
 
   function applySnapshot(page, snap) {
+    if (!page.bgKey && page.paper!==snap.paper) {
+      page.paper=snap.paper; paintPaper(page.bgCanvas,page.paper);
+    }
     page.strokes = snap.strokes.slice();
     redrawStrokes(page);
     page.objects = cloneObjects(snap.objects);
@@ -2005,6 +2207,10 @@
     const ids = (page.selectedIds && page.selectedIds.length) ? page.selectedIds : (page.selectedId ? [page.selectedId] : []);
     const objs = ids.map(id => page.objects.find(o => o.id === id)).filter(Boolean);
 
+    if(page.id===state.activePageId){
+      byId('joinMarks').disabled=objs.length<2;
+      byId('joinMarks').textContent=grouped(objs)?'Розгрупувати':'Групувати';
+    }
     if (!objs.length) {
       page.selectedIds = []; page.selectedId = null;
       positionSelToolbar(null); selCtx = null; lastToolbarKey = null;
@@ -2062,7 +2268,7 @@
     if (skipToolbar) return; // під час активного перетягування пропускаємо DOM-важку частину (тулбар/палітра)
     // поки триває перетягування повзунка товщини, тулбар навмисно НЕ переміщуємо —
     // інакше він "тікає" з-під курсора щокадру й усе виглядає, ніби смикається
-    if (!sizeSessionStarted) positionSelToolbar(page, unionBounds);
+
     if (objs.length === 1) {
       const obj = objs[0];
       const key = obj.id + ':' + obj.type;
@@ -2071,6 +2277,7 @@
     } else {
       lastToolbarKey = null;
     }
+    if (!sizeSessionStarted) positionSelToolbar(page,unionBounds);
   }
 
   const selToolbarEl = document.getElementById('selToolbar');
@@ -2080,9 +2287,13 @@
     const scale = stageRect.width / page.w;
     const left = stageRect.left + (bounds.x + bounds.w / 2) * scale;
     const top = stageRect.top + (bounds.y - 6) * scale - 12;
-    selToolbarEl.style.left = left + 'px';
-    selToolbarEl.style.top = Math.max(10, top) + 'px';
     selToolbarEl.classList.add('show');
+    const margin=selToolbarEl.offsetWidth/2+6;
+    selToolbarEl.style.left=Math.max(margin,Math.min(innerWidth-margin,left))+'px';
+    const low=selToolbarEl.offsetHeight+8;
+    const below=stageRect.top+(bounds.y+bounds.h)*scale+low+6;
+    const safeTop=appEl.classList.contains('presentation-mode')?low:low+60;
+    selToolbarEl.style.top=Math.min(innerHeight-8,Math.max(low,top<safeTop?below:top))+'px';
   }
   // тримаємо панельку прив'язаною до об'єкта і під час скролу полотна
   // (throttle через rAF — скрол може сипати події набагато частіше, ніж встигає перемальовуватись екран) (додано)
@@ -2198,6 +2409,30 @@
   selSizeRangeEl.addEventListener('change', finishSizeDrag);
   selSizeRangeEl.addEventListener('pointerup', finishSizeDrag);
 
+  // Групу записуємо у векторні об’єкти, щоб зберігати її в історії та IndexedDB.
+  function expandedIds(page,ids) {
+    const selected=new Set(ids);
+    const groups=new Set(page.objects.filter(o=>o.group && selected.has(o.id)).map(o=>o.group));
+    return page.objects.filter(o=>selected.has(o.id)||groups.has(o.group)).map(o=>o.id);
+  }
+  function grouped(items) {
+    return items.length>1 && items[0].group && items.every(o=>o.group===items[0].group);
+  }
+  function selectedItems(page) {
+    const ids=new Set(selectedIdsOf(page));
+    return page.objects.filter(o=>ids.has(o.id));
+  }
+  function joinSelection(split) {
+    const page=getActivePage(); if (!page) return;
+    const items=selectedItems(page);
+    if (items.length<2 || state.drawing) return;
+    if (split ? !items.some(o=>o.group) : grouped(items)) return;
+    pushUndo(page);
+    const key='g'+(++state.objSeq)+'-'+Date.now();
+    items.forEach(o=>{if(split) delete o.group; else o.group=key;});
+    byId('pickMore').setAttribute('aria-pressed','false');
+    renderObjects(page); scheduleThumbRefresh();
+  }
   function selectedIdsOf(page) {
     return page && page.selectedIds && page.selectedIds.length ? page.selectedIds : (page && page.selectedId ? [page.selectedId] : []);
   }
@@ -2218,12 +2453,16 @@
     if (!page || !ids.length) return;
     pushUndo(page);
     const OFFSET = 18;
-    const newIds = [];
+    const newIds = [], copies=new Map();
     ids.forEach(id => {
       const o = page.objects.find(ob => ob.id === id);
       if (!o) return;
       state.objSeq += 1;
       const copy = { ...o, id: 'obj' + state.objSeq };
+      if (o.group) {
+        if (!copies.has(o.group)) copies.set(o.group,'copy-'+copy.id);
+        copy.group=copies.get(o.group);
+      }
       if (copy.x1 !== undefined) { copy.x1 += OFFSET; copy.y1 += OFFSET; copy.x2 += OFFSET; copy.y2 += OFFSET; }
       else { copy.x += OFFSET; copy.y += OFFSET; }
       page.objects.push(copy);
@@ -2291,7 +2530,7 @@
 
   // ═══════════════════════ ЗУМ ═══════════════════════
 
-  const ZOOM_MIN = 0.2, ZOOM_MAX = 3;
+  const ZOOM_MIN = 0.04, ZOOM_MAX = 5;
 
   function applyZoom() {
     const page = getActivePage();
@@ -2316,36 +2555,28 @@
     canvasWorldEl.style.width = (page.w * ZOOM_MAX + PAN_MARGIN * 2) + 'px';
     canvasWorldEl.style.height = (page.h * ZOOM_MAX + PAN_MARGIN * 2) + 'px';
   }
-  function centerWorldScroll() {
-    viewport.scrollLeft = (canvasWorldEl.offsetWidth - viewport.clientWidth) / 2;
-    viewport.scrollTop = (canvasWorldEl.offsetHeight - viewport.clientHeight) / 2;
-  }
-
-  function zoomFitToScreen() {
-    const page = getActivePage();
-    if (!page) return;
-    const vp = document.getElementById('canvasViewport');
-    const availW = vp.clientWidth - 64;  // мінус padding в'юпорту (32px з кожного боку)
-    const availH = vp.clientHeight - 64 - fitReserveY();
-    const fit = Math.min(availW / page.w, availH / page.h, ZOOM_MAX);
-    setZoom(Math.max(ZOOM_MIN, fit), { resetScroll: true });
-  }
-
-  // місце, яке забирають плаваючі острівці згори й знизу (у режимі презентації — свої панелі)
-  function fitReserveY() {
-    return parseFloat(getComputedStyle(document.querySelector('.app')).getPropertyValue('--fit-reserve-y')) || 0;
-  }
-
-  // сторінка ширша чи вища за екран — показуємо її цілком (не збільшуємо, якщо вона й так вміщається)
-  function fitIfTooBig() {
-    const page = getActivePage();
-    if (!page) return;
-    const vp = document.getElementById('canvasViewport');
-    const availH = vp.clientHeight - fitReserveY();
-    if (page.w * state.zoom > vp.clientWidth - 32 || page.h * state.zoom > availH - 32) {
-      const pad = vp.clientWidth < 700 ? 16 : 64;
-      setZoom(Math.min(1, (vp.clientWidth - pad) / page.w, (availH - pad) / page.h), { resetScroll: true });
+  // Стабільний робочий прямокутник, незалежний від активного інструмента.
+  function workArea() {
+    const w=viewport.clientWidth,h=viewport.clientHeight;
+    let left=16,right=16,top=w<1240?132:74,bottom=151;
+    if(appEl.classList.contains('presentation-mode')){
+      left=74;right=14;top=14;bottom=80;
+    } else if(compact.matches) {
+      left=right=8;top=117;bottom=viewport.clientHeight-toolsPanelEl.getBoundingClientRect().top+109;
+      if(h<=510 && w>h){left=82;right=Math.min(215,Math.max(140,w*.21))+18;top=64;bottom=12;}
     }
+    return {w:Math.max(40,w-left-right),h:Math.max(40,h-top-bottom),dx:(left-right)/2,dy:(top-bottom)/2};
+  }
+  function centerWorldScroll() {
+    const area=workArea();
+    viewport.scrollLeft=(canvasWorldEl.offsetWidth-viewport.clientWidth)/2-area.dx;
+    viewport.scrollTop=(canvasWorldEl.offsetHeight-viewport.clientHeight)/2-area.dy;
+  }
+  function zoomFitToScreen() {
+    const page=getActivePage();
+    if (!page) return;
+    const area=workArea();
+    setZoom(Math.min(area.w/page.w,area.h/page.h),{resetScroll:true});
   }
   document.getElementById('btnZoomIn').addEventListener('click', () => setZoom(state.zoom + 0.15));
   document.getElementById('btnZoomOut').addEventListener('click', () => setZoom(state.zoom - 0.15));
@@ -2402,11 +2633,11 @@
   let panState = null; // { startX, startY, startScrollLeft, startScrollTop }
 
   function updatePanCursor() {
-    canvasViewportEl.classList.toggle('pan-ready', spaceHeld && !panState);
+    canvasViewportEl.classList.toggle('pan-ready', (spaceHeld || state.tool==='hand') && !panState);
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space') return;
+    if (e.code !== 'Space' || byId('boardDialog').open) return;
     if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
     if (!spaceHeld) { spaceHeld = true; updatePanCursor(); }
     e.preventDefault(); // не даємо сторінці проскролитись пробілом
@@ -2420,7 +2651,7 @@
   window.addEventListener('blur', () => { spaceHeld = false; updatePanCursor(); });
 
   function isPanTrigger(e) {
-    return e.button === 1 || (e.button === 0 && spaceHeld);
+    return e.button === 1 || (e.button === 0 && (spaceHeld || (state.tool==='hand' && e.pointerType!=='touch')));
   }
 
   canvasViewportEl.addEventListener('pointerdown', (e) => {
@@ -2535,6 +2766,7 @@
   window.addEventListener('paste', (e) => {
     if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
     const page = getActivePage();
+    if (studio.open) return;
     const items = page && e.clipboardData && e.clipboardData.items;
     if (!items) return;
     const imageItems = Array.from(items).filter(it => it.type && it.type.startsWith('image/'));
@@ -2601,6 +2833,7 @@
   // ═══════════════════════ СКРІНШОТ ОБЛАСТІ ═══════════════════════
 
   function enterScreenshotMode() {
+    if (state.tool==='hand') setTool('select');
     state.screenshotMode = true;
     document.querySelectorAll('.layer-interact').forEach(c => c.classList.add('interact-screenshot'));
     document.getElementById('btnScreenshot').classList.add('btn-icon-active');
@@ -2659,8 +2892,10 @@
       return;
     }
 
+    if (tool==='hand') return;
     if (tool === 'select') {
-      const handleHit = hitTestHandle(page, pos);
+      const more=byId('pickMore').getAttribute('aria-pressed')==='true';
+      const handleHit = !more && !e.shiftKey && hitTestHandle(page, pos);
       if (handleHit) {
         pushUndo(page); // знімок ДО зміни розміру — Undo повертає форму одним кроком
         state.drawing = true;
@@ -2670,16 +2905,17 @@
       const hit = hitTestObjects(page, pos);
       if (hit) {
         // Shift+клік — додати/прибрати один об'єкт із групового виділення, без старту перетягування (додано)
-        if (e.shiftKey) {
-          const idx = page.selectedIds.indexOf(hit.id);
-          if (idx === -1) page.selectedIds.push(hit.id); else page.selectedIds.splice(idx, 1);
+        if (e.shiftKey || (more && !page.selectedIds.includes(hit.id))) {
+          const ids = expandedIds(page,[hit.id]);
+          if (page.selectedIds.includes(hit.id)) page.selectedIds=page.selectedIds.filter(id=>!ids.includes(id));
+          else page.selectedIds.push(...ids);
           page.selectedId = page.selectedIds.length ? page.selectedIds[page.selectedIds.length - 1] : null;
           renderObjects(page);
           return;
         }
         // клік по об'єкту, який вже частина групи, — тягнемо всю групу; інакше вибираємо тільки його (додано)
         if (!(page.selectedIds.length > 1 && page.selectedIds.includes(hit.id))) {
-          page.selectedIds = [hit.id];
+          page.selectedIds = expandedIds(page,[hit.id]);
         }
         page.selectedId = hit.id;
         pushUndo(page); // знімок ДО переміщення — щоб Undo повертав об'єкт(и) на місце одним кроком
@@ -2704,6 +2940,9 @@
     }
 
     if (tool === 'laser') { laserAdd(page, pos); return; }
+    if (e.pointerType==='touch' && ['text','sticky','number'].includes(tool)) {
+      pendingTap={id:e.pointerId,page,tool,pos}; return;
+    }
     if (tool === 'text') { openTextEditor(page, pos); return; }
     if (tool === 'sticky') { openStickyEditor(page, pos); return; }
 
@@ -2867,7 +3106,7 @@
             })
             .map(o => o.id);
           const merged = e.shiftKey ? Array.from(new Set([...page.selectedIds, ...hitIds])) : hitIds;
-          page.selectedIds = merged;
+          page.selectedIds = expandedIds(page,merged);
           page.selectedId = merged.length ? merged[merged.length - 1] : null;
         }
         page.previewCtx.clearRect(0, 0, page.w, page.h);
@@ -2929,7 +3168,7 @@
     e.preventDefault();
     // клік по об'єкту з наявної групи — лишаємо групу; інакше вибираємо тільки цей об'єкт
     if (!(page.selectedIds.length > 1 && page.selectedIds.includes(hit.id))) {
-      page.selectedIds = [hit.id]; page.selectedId = hit.id;
+      page.selectedIds = expandedIds(page,[hit.id]); page.selectedId = hit.id;
       renderObjects(page);
     }
     openContextMenu(page, e.clientX, e.clientY);
@@ -3018,6 +3257,7 @@
     box.className = 'canvas-edit-box sticky-box';
     box.style.left = (anchorX * scale) + 'px';
     box.style.top = (anchorY * scale) + 'px';
+    if(compact.matches) box.style.left=Math.max(0,Math.min(anchorX*scale,page.w*scale-165))+'px';
     box.style.width = (boxW * scale) + 'px';
     box.style.height = (boxH * scale) + 'px';
     box.style.background = color;
@@ -3205,9 +3445,11 @@
 
   function setTool(tool) {
     if (state.screenshotMode) exitScreenshotMode();
+    if (TOOL_DEFAULT_SIZE[state.tool]) sizes[state.tool]=state.size;
     state.tool = tool;
+    syncDock();
     document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
-    if (TOOL_DEFAULT_SIZE[tool] != null) state.size = TOOL_DEFAULT_SIZE[tool];
+    if (TOOL_DEFAULT_SIZE[tool] != null) state.size = sizes[tool];
     // діапазон повзунка товщини/розміру адаптується під інструмент: бейджу нумерації і тексту
     // потрібні значно більші числа, ніж товщині лінії (додано)
     const sizeRangeEl = document.getElementById('sizeRange');
@@ -3244,6 +3486,7 @@
 
   // заголовок і підказка в панелі властивостей — що робить активний інструмент
   const TOOL_INFO = {
+    hand: ['Рух','Перетягніть аркуш'],
     select: ['Виділення', 'Клацніть об’єкт, щоб вибрати. Тягніть рамку, щоб вибрати кілька. Пробіл + тягнути — рух полотна'],
     pen: ['Олівець', 'Малюйте вільно на сторінці'],
     highlighter: ['Маркер', 'Напівпрозорі штрихи — для виділення важливого'],
@@ -3322,7 +3565,7 @@
 
   // чи є на дошці щось, крім однієї порожньої сторінки
   const boardIsBlank = () => state.pages.length === 1 && state.pages[0].emptyHintEl
-    && state.pages[0].objects.length === 0 && !state.pages[0].hasStrokes;
+    && state.pages[0].paper==='plain' && state.pages[0].objects.length === 0 && !state.pages[0].hasStrokes;
   let pdfReplace = false;
   document.getElementById('btnOpenPdf').addEventListener('click', async () => {
     pdfReplace = false;
@@ -3406,7 +3649,7 @@
   // Гарячі клавіші за фізичною клавішею (e.code) — працюють і на українській розкладці
   window.addEventListener('keydown', (e) => {
     if (document.activeElement && ['TEXTAREA', 'INPUT'].includes(document.activeElement.tagName)) return;
-    if (document.querySelector('.modal-overlay.show')) return;
+    if (document.querySelector('.modal-overlay.show, #boardDialog[open]')) return;
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
     if (mod && e.code === 'KeyY') { e.preventDefault(); redo(); return; }
@@ -3415,10 +3658,26 @@
     if (mod && (e.code === 'Equal' || e.code === 'NumpadAdd')) { e.preventDefault(); setZoom(state.zoom + 0.15); return; }
     if (mod && (e.code === 'Minus' || e.code === 'NumpadSubtract')) { e.preventDefault(); setZoom(state.zoom - 0.15); return; }
     if (mod && (e.code === 'Digit0' || e.code === 'Numpad0')) { e.preventDefault(); setZoom(1); return; }
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key) && !appEl.classList.contains('presentation-mode')) {
+      const page=getActivePage(), ids=new Set(selectedIdsOf(page));
+      if (ids.size && !state.drawing) {
+        e.preventDefault();
+        const k=['ArrowLeft','ArrowRight'].includes(e.key)?'x':'y';
+        const d=(e.shiftKey?10:1)*(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
+        if(!e.repeat) pushUndo(page);
+        for(const o of page.objects) if(ids.has(o.id)){
+          if(o.x1!==undefined){o[k+'1']+=d;o[k+'2']+=d;} else o[k]+=d;
+        }
+        renderObjects(page); scheduleThumbRefresh(); return;
+      }
+    }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       const page = getActivePage();
       if (page && selectedIdsOf(page).length) { e.preventDefault(); deleteSelected(page); }
       return;
+    }
+    if (mod && e.code==='KeyG' && state.tool==='select') {
+      e.preventDefault(); joinSelection(e.shiftKey); return;
     }
     if (mod && e.code === 'KeyD') {
       const page = getActivePage();
@@ -3472,7 +3731,7 @@
   }
 
   function enterPresentation() {
-    appEl.classList.add('presentation-mode');
+    appEl.classList.add('presentation-mode'); zoomFitToScreen();
     updatePresentPageLabel();
     syncPresentTools();
     if (document.documentElement.requestFullscreen) {
@@ -3481,7 +3740,7 @@
   }
 
   function exitPresentation() {
-    appEl.classList.remove('presentation-mode');
+    appEl.classList.remove('presentation-mode'); zoomFitToScreen();
     closePtColorPop();
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
@@ -3710,7 +3969,7 @@
 
   // ═══════════════════════ СЕНСОРНИЙ ЕКРАН: щипок — масштаб, два пальці — переміщення ═══════════════════════
   const touchPts = new Map();
-  let pinchState = null;
+  let pinchState = null, pendingTap = null;
   function abortCurrentGesture() {
     const page = getActivePage();
     if (!page || !state.drawing) return;
@@ -3728,15 +3987,21 @@
     touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (touchPts.size === 2) {
       e.preventDefault(); e.stopPropagation();
-      abortCurrentGesture();
+      pendingTap=null; abortCurrentGesture();
       const [a, b] = Array.from(touchPts.values());
       pinchState = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: state.zoom, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
     } else if (touchPts.size > 2) { e.stopPropagation(); }
   }, true);
   canvasViewportEl.addEventListener('pointermove', (e) => {
-    if (!touchPts.has(e.pointerId)) return;
+    const old=touchPts.get(e.pointerId);
+    if (!old) return;
     touchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (!pinchState || touchPts.size < 2) return;
+    if (!pinchState || touchPts.size < 2) {
+      if(state.tool==='hand' && touchPts.size===1) {
+        viewport.scrollLeft-=e.clientX-old.x; viewport.scrollTop-=e.clientY-old.y;
+      }
+      return;
+    }
     e.preventDefault(); e.stopPropagation();
     const [a, b] = Array.from(touchPts.values());
     const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
@@ -3749,6 +4014,15 @@
   const touchEnd = (e) => {
     if (!touchPts.has(e.pointerId)) return;
     touchPts.delete(e.pointerId);
+    if(pendingTap?.id===e.pointerId){
+      const {page,tool,pos}=pendingTap;
+      pendingTap=null;
+      if(e.type==='pointerup' && page===getActivePage() && tool===state.tool && !pinchState){
+        if(tool==='number') placeNumberBadge(page,pos);
+        if(tool==='text') openTextEditor(page,pos);
+        if(tool==='sticky') openStickyEditor(page,pos);
+      }
+    }
     if (pinchState) { e.stopPropagation(); if (touchPts.size < 2) pinchState = null; }
   };
   canvasViewportEl.addEventListener('pointerup', touchEnd, true);
@@ -3980,7 +4254,7 @@
       if (!this.db || this.restoring || !state.pages.length) return;
       clearTimeout(this.timer);
       const pages = state.pages.map(p => ({
-        w: p.w, h: p.h, bgKey: p.bgKey || null, strokes: p.strokes,
+        w: p.w, h: p.h, paper:p.paper, bgKey: p.bgKey || null, strokes: p.strokes,
         objects: JSON.parse(objectsKey(p.objects)), numberNext: p.numberNext == null ? null : p.numberNext,
       }));
       const board = { v: 1, pages, active: Math.max(0, state.pages.findIndex(p => p.id === state.activePageId)), t: Date.now() };
@@ -4018,7 +4292,7 @@
       for (const pr of board.pages) {
         let bg = null;
         if (pr.bgKey) { const blob = await Persist.getBlob(pr.bgKey); if (blob) bg = await blobToCanvas(blob, pr.w, pr.h).catch(() => null); }
-        const page = createPage(bg, { w: pr.w, h: pr.h, bgKey: bg ? pr.bgKey : null });
+        const page = createPage(bg, { w: pr.w, h: pr.h, paper:pr.paper, bgKey: bg ? pr.bgKey : null });
         page.strokes = Array.isArray(pr.strokes) ? pr.strokes : [];
         redrawStrokes(page);
         const objs = Array.isArray(pr.objects) ? pr.objects : [];
@@ -4057,6 +4331,221 @@
   window.addEventListener('beforeunload', () => { Persist.save(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Persist.save(); });
 
+  // Шаблон живе у фоновому шарі, тому видно його і в мініатюрах, і в експорті.
+  const papers = {plain:'Чистий',dots:'Крапки',grid:'Клітинка',ruled:'Зошит',axes:'Координати',columns:'Дві колонки',music:'Нотний стан',tasks:'План роботи'};
+  function paintPaper(canvas,kind) {
+    const c=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
+    c.save(); c.fillStyle='#fff'; c.fillRect(0,0,w,h);
+    const graph=['dots','grid','axes','ruled','music'].includes(kind);
+    const scale=graph?Math.max(w,h)/1400:1;
+    const W=graph?w/scale:1400,H=graph?h/scale:900;
+    c.scale(w/W,h/H);
+    function line(x,y,u,v,color='#bdd3ed',size=2) {
+      c.strokeStyle=color; c.lineWidth=size; c.beginPath(); c.moveTo(x,y); c.lineTo(u,v); c.stroke();
+    }
+    if (kind==='dots') {
+      c.fillStyle='#a3b8d7';
+      for(let y=25;y<H;y+=40) for(let x=20;x<W;x+=40) {
+        c.beginPath(); c.arc(x,y,2.6,0,Math.PI*2); c.fill();
+      }
+    }
+    if (kind==='grid' || kind==='axes') {
+      for(let y=H/2%40;y<H;y+=40) line(0,y,W,y);
+      for(let x=W/2%40;x<W;x+=40) line(x,0,x,H);
+    }
+    if (kind==='axes') {
+      const ink='#405783',cx=W/2,cy=H/2;
+      line(10,cy,W-10,cy,ink,4); line(cx,H-10,cx,10,ink,4);
+      for(const sign of [-1,1]) {
+        line(cx,10,cx+sign*10,32,ink,4); line(W-10,cy,W-32,cy+sign*10,ink,4);
+      }
+      c.font='italic 30px serif'; c.fillStyle=ink;
+      c.fillText('x',W-35,cy+36); c.fillText('y',cx+21,36); c.fillText('0',cx-25,cy+30);
+    }
+    if (kind==='ruled') {
+      for(let y=100;y<H;y+=50) line(0,y,W,y);
+      line(124,0,124,H,'#efa8ab',3);
+    }
+    if (kind==='columns') {
+      line(700,40,700,860,'#adbce6',3); line(40,135,1360,135,'#adbce6',3);
+    }
+    if (kind==='music') for(let y=75;y<H-72;y+=170) {
+      for(let i=0;i<5;i++) line(50,y+i*18,W-50,y+i*18,'#748098',2);
+    }
+    if (kind==='tasks') ['Заплановано','У роботі','Готово'].forEach((label,i)=>{
+      c.fillStyle=['#eef1ff','#fff4da','#e1f8ee'][i];
+      roundRectPath(c,30+i*450,30,435,840,18); c.fill();
+      c.fillStyle='#263453'; c.font='bold 30px sans-serif'; c.fillText(label,62+i*450,89);
+    });
+    c.restore();
+  }
+  const byId=id=>document.getElementById(id);
+  const studio=byId('boardDialog'), cards=byId('boardCards');
+  function card(label,fn) {
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=label; b.onclick=fn; return b;
+  }
+  function preview(b,w=280,h=180) {
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    b.prepend(c); return c;
+  }
+  function copySheet(src) {
+    const p=createPage(src.bgKey?src.bgCanvas:null,{w:src.w,h:src.h,bgKey:src.bgKey,paper:src.paper});
+    p.strokes=src.strokes.slice();
+    p.objects=src.objects.map(o=>({...o,id:'obj'+(++state.objSeq)}));
+    p.numberNext=src.numberNext; redrawStrokes(p); renderObjects(p);
+    state.pages.pop(); state.pages.splice(state.pages.indexOf(src)+1,0,p);
+    switchToPage(p.id); studio.close(); showToast('Створено незалежну копію сторінки','success');
+  }
+  function pageCards() {
+    const offset=cards.scrollTop;
+    cards.replaceChildren();
+    state.pages.forEach((p,i)=>{
+      const tile=document.createElement('article');
+      const open=card('Сторінка '+(i+1),()=>{studio.close();switchToPage(p.id);});
+      open.className='sheetPreview';
+      open.setAttribute('aria-current',p.id===state.activePageId);
+      drawPageThumbnail(p,preview(open),true);
+      const row=document.createElement('div');
+      const move=(dir,arrow,label)=>{
+        const b=card(arrow,()=>{
+          state.pages.splice(i,1); state.pages.splice(i+dir,0,p);
+          renderPageStrip(); updatePresentPageLabel(); pageCards();
+          cards.children[i+dir].scrollIntoView({block:'nearest'});
+        });
+        b.disabled=!state.pages[i+dir]; b.setAttribute('aria-label',label); b.title=label; return b;
+      };
+      row.append(move(-1,'←','Перемістити раніше'),card('Копія',()=>copySheet(p)),move(1,'→','Перемістити далі'));
+      tile.append(open,row);
+      if(state.pages.length>1){
+        const del=card('×',()=>requestRemoval(p,true));
+        del.className='removeSheet'; del.setAttribute('aria-label','Видалити сторінку '+(i+1));
+        tile.append(del);
+      }
+      cards.append(tile);
+    });
+    cards.scrollTop=offset;
+  }
+  function showStudio(view) {
+    const page=getActivePage();
+    if (!page) return;
+    studio.dataset.view=view;
+    cards.replaceChildren();
+    byId('studioTitle').textContent={tools:'Інструменти',paper:'Розмітка аркуша',pages:'Сторінки',align:'Вирівняти між собою'}[view];
+    byId('studioInfo').textContent='';
+    if (view==='paper') {
+      byId('studioInfo').textContent=page.bgKey?'Для шаблону додамо окремий аркуш. Сторінка PDF залишиться без змін.':'Малюнки й об’єкти залишаться на місці.';
+      for (const [key,name] of Object.entries(papers)) {
+        const b=card(name,()=>{
+          studio.close();
+          if (page.bgKey) {
+            const sheet=createPage(null,{paper:key}); switchToPage(sheet.id); return;
+          }
+          if (page.paper===key) return;
+          pushUndo(page); page.paper=key; paintPaper(page.bgCanvas,key);
+          updateEmptyHint(page); renderPageStrip();
+        });
+        b.setAttribute('aria-pressed',!page.bgKey && page.paper===key);
+        paintPaper(preview(b,420,270),key); cards.append(b);
+      }
+    }
+    if (view==='pages') pageCards();
+    if (view==='tools') {
+      for(const src of document.querySelectorAll('#toolGrid [data-tool],#handTool,#boardPhoto,#boardPaper,#boardPages,#btnOpenPdf,#btnScreenshot,#btnZoomFit')) {
+        const names={btnOpenPdf:'Відкрити PDF',btnScreenshot:'Знімок',btnZoomFit:'Вписати'};
+        const b=card(src.dataset.tool?TOOL_INFO[src.dataset.tool][0]:names[src.id]||src.getAttribute('aria-label')||src.title,()=>{
+          studio.close(); src.click();
+        });
+        b.prepend(src.querySelector('svg').cloneNode(true));
+        b.setAttribute('aria-pressed',src.classList.contains('active'));
+        cards.append(b);
+      }
+    }
+    if (view==='align') {
+      const ids=new Set(selectedIdsOf(page)), items=page.objects.filter(o=>ids.has(o.id));
+      if(items.length<2) return;
+      const layers=new Map();
+      for(const o of items){
+        const k=o.group || o.id;
+        if(!layers.has(k)) layers.set(k,[]);
+        layers.get(k).push(o);
+      }
+      const sets=layers.size>1?[...layers.values()]:items.map(o=>[o]);
+      const boxes=sets.map(set=>{
+        const a=set.map(objectBounds);
+        const x=Math.min(...a.map(b=>b.x)),y=Math.min(...a.map(b=>b.y));
+        return {x,y,w:Math.max(...a.map(b=>b.x+b.w))-x,h:Math.max(...a.map(b=>b.y+b.h))-y};
+      });
+      ['Ліворуч','По центру X','Праворуч','Угорі','По центру Y','Унизу'].forEach((name,i)=>{
+        const k=i<3?'x':'y',size=i<3?'w':'h', t=(i%3)/2;
+        const lo=Math.min(...boxes.map(b=>b[k])),hi=Math.max(...boxes.map(b=>b[k]+b[size]));
+        const b=card(name,()=>{
+          pushUndo(page);
+          sets.forEach((set,j)=>set.forEach(o=>{
+            const d=lo+(hi-lo-boxes[j][size])*t-boxes[j][k];
+            if (o.x1!==undefined) {o[k+'1']+=d;o[k+'2']+=d;} else o[k]+=d;
+          }));
+          studio.close(); renderObjects(page); scheduleThumbRefresh();
+        });
+        const c=preview(b,96,72).getContext('2d'); c.fillStyle='#4057bf';
+        if(i>=3){c.translate(84,-12);c.rotate(Math.PI/2);}
+        c.fillRect(14+t*8,14,60,17); c.fillRect(14+t*34,41,34,17);
+        cards.append(b);
+      });
+    }
+    studio.showModal(); cards.scrollTop=0;
+  }
+  studio.onclick=e=>{if(e.target===studio) studio.close();};
+  byId('studioClose').onclick=()=>studio.close();
+  function addSheet(w,h) {
+    studio.close();
+    const p=createPage(null,{w,h});
+    switchToPage(p.id);
+  }
+  byId('portrait').onclick=()=>addSheet(900,1400);
+  byId('square').onclick=()=>addSheet(1200,1200);
+  byId('studioAdd').onclick=()=>{studio.close();addBlankPage();};
+  byId('boardPages').onclick=()=>showStudio('pages');
+  byId('boardPaper').onclick=()=>showStudio('paper');
+  byId('moreTools').onclick=()=>showStudio('tools');
+  byId('alignMarks').onclick=()=>showStudio('align');
+  byId('copyMarks').onclick=()=>duplicateSelected(getActivePage());
+  byId('boardPhoto').onclick=()=>byId('boardImage').click();
+  byId('boardImage').onchange=e=>{
+    const file=e.target.files[0];
+    if(file) insertImageFile(getActivePage(),file);
+    e.target.value='';
+  };
+  byId('pickMore').onclick=e=>{
+    const b=e.currentTarget;
+    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+  };
+  byId('pickAll').onclick=()=>{
+    const p=getActivePage();
+    p.selectedIds=p.objects.map(o=>o.id); p.selectedId=p.selectedIds[0]||null;
+    renderObjects(p);
+  };
+  byId('joinMarks').onclick=()=>joinSelection(grouped(selectedItems(getActivePage())));
+  byId('handTool').onclick=()=>setTool('hand');
+  const sizes={...TOOL_DEFAULT_SIZE};
+  let resizeFrame;
+  window.addEventListener('resize',()=>{
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(()=>{if(!document.querySelector('.canvas-edit-box') && !state.drawing) zoomFitToScreen();});
+  });
+  const compact=matchMedia('(max-width: 850px), (max-height: 510px)');
+  function syncDock() {
+    const tool=state.tool;
+    appEl.dataset.tool=tool;
+    byId('pickMore').setAttribute('aria-pressed','false');
+    byId('handTool').classList.toggle('active',tool==='hand');
+    byId('toolGrid').querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
+    const extra=!['pen','select','eraser','highlighter','text'].includes(tool);
+    byId('moreTools').classList.toggle('active',extra);
+    byId('moreLabel').textContent=extra?({rect:'Рамка',number:'Номер',laser:'Лазер',select:'Вибір',hand:'Рух'}[tool]||TOOL_INFO[tool][0]):'Усі';
+    updatePanCursor();
+  }
+
   // ═══════════════════════ СТАРТ ═══════════════════════
 
   renderSwatches();
@@ -4071,9 +4560,8 @@
       state.pages = [];
       const first = createPage(null);
       switchToPage(first.id);
-      fitIfTooBig();
     } else {
-      fitIfTooBig();
+      zoomFitToScreen();
       showToast('Дошку відновлено', 'success');
     }
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 22px Commissioner'), document.fonts.load('800 20px Commissioner')]).then(() => state.pages.forEach(pg => renderObjects(pg))).catch(() => {});
