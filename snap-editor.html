@@ -733,6 +733,105 @@ body.phone.pan-photo #propbar>*{display:none!important}
   @keyframes sheetUp{from{opacity:.45;translate:0 14px}to{opacity:1;translate:0 0}}
   body.phone #propbar.expanded,body.phone #pop.open,body.phone #toolsModal.open .modal,body.phone #phSheet:not([hidden]){animation:sheetUp .15s ease-out}
 }
+#markPad{display:none}
+body.phone:not(.adj-mode,.pan-photo,.photo-view) #markPad:not([hidden]){
+  display:block;position:absolute;z-index:5;bottom:10px;left:50%;transform:translateX(-50%);
+  background:var(--surface);color:var(--text);border:1px solid var(--border2);padding:4px;
+  border-radius:17px;box-shadow:0 4px 20px #13205624;max-width:calc(100% - 12px);
+}
+body.phone:not(.adj-mode,.pan-photo,.photo-view) #markPad.upper:not([hidden]){top:10px;bottom:auto}
+#markPad .pad-main,#markPad.moving .pad-move{display:flex;align-items:center;gap:2px}
+#markPad .pad-move,#markPad.moving .pad-main,#markPad button[hidden]{display:none}
+#markPad button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;height:46px;border-radius:12px;font-size:11px;font-weight:500}
+#markPad .ico{width:19px;height:19px}
+#markPad .pad-main button{padding:0 8px}
+#markPad [data-mark=delete]{color:var(--danger)}
+#markPad :is([data-mark=done],[data-mark=back]){background:var(--accent-light);color:var(--accent)}
+#markPad [data-shift]{font-size:21px}
+#markPad [data-mark=unit]{background:var(--surface2);color:var(--accent);font-weight:600}
+#markPad button:active{background:var(--accent);color:var(--on-accent)}
+@media(max-width:351px){
+  #markPad .pad-move button{min-width:40px}
+  #markPad .pad-main button{padding:0 6px}
+}
+/* Перегляд на весь екран телефона */
+#photoControls{display:none}
+body.phone #focusBtn{display:inline-flex;width:44px;min-width:44px;min-height:44px;color:var(--accent);background:var(--accent-light);border-radius:12px}
+body.phone #quickZoom [data-act]{display:none}
+body.phone #zoomFit{background:var(--surface2);color:var(--text);border-radius:12px}
+body.phone .topbar{gap:3px}
+@media(max-width:359px){
+  body.phone .topbar{padding-inline:3px;gap:0}
+  body.phone #exportBtn{padding-inline:9px}
+}
+body.phone #compareLine:not([hidden]){display:block;width:44px}
+body.phone #compareLine:before{inset:0 21px}
+body.phone #compareLine i:first-child{right:30px}
+body.phone #compareLine i:last-child{left:30px}
+body.phone #compareLine span{width:40px;height:40px;display:grid;place-items:center;box-shadow:0 2px 10px #0003}
+body.phone.photo-view :is(.topbar,#adjPanel,#adjCats,#rail,#propbar,#toast,.pwa-bar){display:none!important}
+body.phone.photo-view #viewport{background:#151515}
+body.phone.photo-view #photoControls{order:4;display:flex;align-items:center;justify-content:center;gap:8px;background:#151515;color:white;padding:8px 6px max(8px,env(safe-area-inset-bottom));flex-shrink:0}
+#photoControls button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding-inline:13px;border-radius:12px;background:#303030;font-size:13px;font-weight:600}
+#photoControls [aria-pressed=true],#photoControls #exitView{background:#e1e6ff;color:#162679}
+#photoControls .ico{width:18px;height:18px}
+body.phone.photo-view #compareLine{color:var(--accent)}
+body.phone.photo-view .main{min-height:0}
+body.phone.photo-view{padding-top:env(safe-area-inset-top);background:#151515}
+body.phone #apSplit.on{background:var(--accent-light);color:var(--accent)}
+body.phone:not(.land) .ap-slider{grid-template-columns:44px minmax(0,1fr) 48px 44px 44px 44px;column-gap:2px;padding-inline:7px}
+body.phone:not(.land) #apRange{grid-column:2/6}
+body.phone:not(.land) .ap-name{padding-left:2px;font-size:13px}
+body.phone #apChips{scroll-snap-type:x proximity}
+body.phone #apChips .ap-filter{height:78px;justify-content:center}
+body.phone #apChips .ap-filter canvas{border-radius:11px}
+body.phone #apChips .ap-filter.on canvas{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
+body.phone .ap-chip{border-radius:14px}
+body.phone .ap-chip.on{font-weight:600}
+body.phone .ap-chip.mod b{background:var(--accent-light);padding:1px 7px;border-radius:10px}
+body.phone .ap-chip.on b{color:var(--accent)}
+body.phone .ap-cat.on{box-shadow:inset 0 0 0 1px var(--accent-border)}
+body.phone #rail .tool.on{box-shadow:inset 0 0 0 1px var(--accent-border)}
+body.phone #rail .tool.on .ph-l{font-weight:600}
+body.phone.pan-photo #rail .tool.on{box-shadow:none}
+body.phone #railAll .ico{width:24px;height:24px}
+body.phone #propbar:not(.expanded)>.seg:has([data-p=mask]){display:none}
+#looksModal .modal{display:flex;flex-direction:column;max-width:510px;overflow:hidden;padding:16px}
+#looksModal .modal-head{margin-bottom:10px}
+#looksModal .modal-head h3{font-size:20px}
+#saveLook{padding:12px;display:flex;gap:10px;align-items:center;border-radius:14px;background:var(--surface2)}
+#saveLook div{min-width:0;flex:1}
+#saveLook label{display:block;margin-bottom:6px;color:var(--text2);font-size:12px;font-weight:600}
+#saveLook input{background:var(--surface);border:1px solid var(--border2);border-radius:9px;width:100%;height:42px;padding:0 10px;font-size:16px}
+#saveLook .btn{align-self:flex-end;min-width:44px;height:44px;padding:0;justify-content:center;border-radius:11px}
+#lookPreview{width:72px;height:70px;object-fit:cover;border-radius:10px}
+#lookInfo{color:var(--text2);font-size:12.5px;line-height:1.5;margin:12px 2px}
+#lookList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:auto;overscroll-behavior:contain;min-height:0;padding:2px}
+#lookList article{display:flex;align-items:flex-end;background:var(--surface2);border:1px solid var(--border);border-radius:14px;position:relative}
+#lookList article.current{border-color:var(--accent);background:var(--accent-light)}
+#lookList .applyLook{width:100%;text-align:left;min-width:0}
+#lookList canvas{display:block;width:100%;height:110px;object-fit:cover;border-radius:13px 13px 0 0}
+#lookList .applyLook span{display:block;font-size:13px;font-weight:600;line-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 44px 0 10px}
+#lookList .removeLook{position:absolute;right:0;bottom:0;width:44px;height:44px;display:grid;place-items:center;color:var(--text2)}
+#lookList .removeLook:hover{color:var(--danger)}
+#lookList .removeLook.confirm{width:100%;border-radius:0 0 12px 12px;color:var(--danger);background:var(--danger-light);font-size:13px;font-weight:600}
+#lookList article.current:after{content:'Застосовано';position:absolute;left:6px;top:6px;padding:4px 7px;border-radius:7px;background:var(--accent);color:var(--on-accent);font-size:11px;pointer-events:none}
+#photoDock #openLooks{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:8px;background:var(--surface2);color:var(--text2)}
+#photoDock #openLooks .ico{width:15px}
+#openLooks:disabled{opacity:.5}
+#apChips .openLooks{flex:0 0 65px;display:grid;justify-items:center;align-content:center;gap:5px;height:78px;border-radius:12px;background:var(--accent-light);color:var(--accent);font-weight:600;font-size:11px;scroll-snap-align:start}
+#apChips .openLooks .ico{width:24px;height:24px}
+body.phone #looksModal .modal{max-height:calc(92dvh - env(safe-area-inset-top));padding:14px 14px max(14px,env(safe-area-inset-bottom))}
+body.phone.land #looksModal .modal{max-width:650px;max-height:96dvh;padding:8px 14px}
+body.phone.land #lookList{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.phone.land #lookList canvas{height:66px}
+body.phone.land #looksModal .modal-head{margin:0}
+body.phone.land #lookInfo{margin:5px 2px}
+body.phone.land #saveLook{padding:6px 10px}
+@media(max-width:374px){
+  #lookPreview{display:none}
+  #lookList canvas{height:86px}
+}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -868,6 +967,24 @@ body.phone.pan-photo #propbar>*{display:none!important}
     <button class="tool" data-tool="eraser" data-tip="Гумка — видаляє позначки, не зачіпаючи скріншот" data-kbd="X"><span data-icon="eraser"></span><span class="key">X</span></button>
   </aside>
   <div id="viewport" data-cursor="crosshair">
+    <div id="markPad" hidden role="group" aria-label="Дії з позначкою">
+      <div class="pad-main">
+        <button data-mark="position"><span data-icon="pan"></span>Позиція</button>
+        <button data-mark="edit"><span data-icon="text"></span>Текст</button>
+        <button data-mark="copy"><span data-icon="duplicate"></span>Копія</button>
+        <button data-mark="delete"><span data-icon="trash"></span>Стерти</button>
+        <button data-mark="done" aria-label="Зняти виділення"><span data-icon="check"></span></button>
+      </div>
+      <div class="pad-move">
+        <button data-shift="-1,0" aria-label="Ліворуч">←</button>
+        <button data-shift="0,-1" aria-label="Вгору">↑</button>
+        <button data-shift="0,1" aria-label="Вниз">↓</button>
+        <button data-shift="1,0" aria-label="Праворуч">→</button>
+        <button data-mark="unit">1 px</button>
+        <button data-mark="center" aria-label="По центру фото"><span data-icon="center"></span></button>
+        <button data-mark="back" aria-label="Завершити переміщення"><span data-icon="check"></span></button>
+      </div>
+    </div>
     <div id="compareLine" hidden role="slider" tabindex="0" aria-label="Межа порівняння" aria-valuemin="4" aria-valuemax="96"><i>До</i><span>↔</span><i>Після</i></div>
     <canvas hidden id="fingerLens" width="192" height="192" aria-hidden="true"></canvas>
     <div id="scene"><div id="framePrev" aria-hidden="true"></div><canvas id="canvas" width="0" height="0"></canvas></div>
@@ -897,7 +1014,7 @@ body.phone.pan-photo #propbar>*{display:none!important}
     <div class="drop-hint" id="dropHint">Відпустіть, щоб відкрити зображення</div>
   </div>
   <aside id="photoDock" aria-label="Редагування фото">
-    <div class="dockHead"><strong>Фото</strong><button id="closeDock">Готово</button></div>
+    <div class="dockHead"><strong>Фото</strong><button id="openLooks" disabled><span data-icon="bookmark"></span>Пресети</button><button id="closeDock">Готово</button></div>
   </aside>
   <aside class="objs" id="objs" aria-label="Позначки на зображенні">
     <div class="objs-head">Швидка корекція<button id="allAdjust">Усі параметри</button></div>
@@ -914,6 +1031,11 @@ body.phone.pan-photo #propbar>*{display:none!important}
 </aside>
 </div>
 
+<nav id="photoControls" aria-label="Перегляд фото">
+  <button id="fitView" aria-label="Вписати в екран"><span data-icon="fit"></span></button>
+  <button id="splitView" aria-pressed="false"><span data-icon="splitView"></span>До / Після</button>
+  <button id="exitView"><span data-icon="check"></span>Готово</button>
+</nav>
 <footer class="statusbar">
   <span id="stSize"></span>
   <span id="stObjs"></span>
@@ -924,6 +1046,21 @@ body.phone.pan-photo #propbar>*{display:none!important}
 <div id="sheetShade"></div>
 <div class="pop" id="pop"></div>
 
+<div class="overlay" id="looksModal">
+  <div class="modal" role="dialog" aria-labelledby="looksTitle">
+    <div class="modal-head"><h3 id="looksTitle">Мої пресети</h3><button class="btn btn-icon" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
+    <form id="saveLook">
+      <canvas id="lookPreview" width="1" height="1" aria-label="Поточна корекція"></canvas>
+      <div>
+        <label for="lookName">Зберегти поточну обробку</label>
+        <input id="lookName" autocomplete="off" maxlength="40" placeholder="Назва пресета" required>
+      </div>
+      <button class="btn btn-primary" type="submit" aria-label="Зберегти пресет"><span data-icon="plus"></span></button>
+    </form>
+    <p id="lookInfo" role="status"></p>
+    <div id="lookList"></div>
+  </div>
+</div>
 <div class="overlay" id="newModal">
   <div class="modal" role="dialog">
     <div class="modal-head"><h3>Нове полотно</h3><button class="btn btn-icon" data-close><span data-icon="close"></span></button></div>
@@ -1034,6 +1171,8 @@ const I = {
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   filters: '<circle cx="9" cy="9" r="6"/><circle cx="15" cy="9" r="6"/><circle cx="12" cy="15" r="6"/>',
   splitView: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 2v20M6 12h3m6 0h3"/>',
+  bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z"/>',
+  center: '<path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/>',
   pan: '<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',
   tune: '<path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
   camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
@@ -1127,7 +1266,7 @@ const selObj = () => S.objects.find(o => o.id === S.selId) || null;
 const line = $('#compareLine'), compareButton = $('#wipeBtn');
 let wipe = false, divider = .5;
 function positionDivider() {
-  line.hidden = !wipe || !S.doc || S.compare || onPhone();
+  line.hidden = !wipe || !S.doc || S.compare;
   if (line.hidden) return;
   const {x,y,z} = S.view;
   const top = Math.max(0,y), bottom = Math.min(viewport.clientHeight,y+S.doc.h*z);
@@ -1139,6 +1278,9 @@ function positionDivider() {
 function toggleWipe(on) {
   wipe = on; divider = .5;
   compareButton.setAttribute('aria-pressed',on);
+  $('#splitView').setAttribute('aria-pressed',on);
+  $('#apSplit')?.setAttribute('aria-pressed',on);
+  $('#apSplit')?.classList.toggle('on',on);
   positionDivider(); render();
 }
 compareButton.onclick = () => toggleWipe(!wipe);
@@ -1165,6 +1307,7 @@ $('#pcPan').onclick = () => {
   $('#pcPan').setAttribute('aria-pressed',enabled);
 };
 function applyView() {
+  keepPhotoVisible(); positionPad();
   positionDivider();
   scene.style.transform = 'translate(' + S.view.x + 'px,' + S.view.y + 'px) scale(' + S.view.z + ')';
   $('#zoomFit').textContent = $('#zoomLabel').textContent = Math.round(S.view.z * 100) + '%';
@@ -1324,6 +1467,9 @@ function drawObject(c, o) {
       const x = Math.max(0, Math.floor(b.x)), y = Math.max(0, Math.floor(b.y));
       const w = Math.min(c.canvas.width - x, Math.ceil(b.w + b.x - x)), h = Math.min(c.canvas.height - y, Math.ceil(b.h + b.y - y));
       if (w < 2 || h < 2) break;
+      if (o.mask === 'oval') {
+        c.beginPath(); c.ellipse(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,0,0,2*Math.PI); c.clip();
+      }
       const tmp = document.createElement('canvas');
       if (o.mode === 'cover') { c.fillStyle = '#141822'; c.fillRect(x,y,w,h); break; }
       if (o.mode === 'blur') {
@@ -1406,7 +1552,7 @@ function renderInto(c, withUi) {
     // фото з корекцією (шейдер), а анотації нижче лишаються як є
     const ad = withUi && S.compare ? null : SnapAdjust.apply(base, S.adj);
     c.drawImage(ad || base, 0, 0);
-    if (withUi && ad && wipe && !onPhone()) {
+    if (withUi && ad && wipe) {
       const x = clamp((line.offsetLeft-S.view.x)/S.view.z,0,d.w);
       if (x>0) c.drawImage(base,0,0,x,d.h,0,0,x,d.h);
     }
@@ -1419,7 +1565,8 @@ function renderInto(c, withUi) {
     if (o.type !== 'blur' && o.type !== 'spot') drawObject(c, editing && o === editing.original ? editing.draft : o);
   });
   if (editing && editing.isNew && editing.draft.text) drawObject(c,editing.draft);
-  if (withUi && !editing) drawUi(c);
+  if (withUi && !editing && !viewing()) drawUi(c);
+  if (withUi) positionPad();
   c.restore();
 }
 let renderQueued = false;
@@ -1558,6 +1705,7 @@ function snap45(ox, oy, x, y) {
 /* ═══════════ UI НА ПОЛОТНІ (виділення, обрізання) ═══════════ */
 function drawUi(c) {
   const z = S.view.z;
+  drawGuides(c,z);
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2337a8';
   const o = selObj();
   if (o && S.tool !== 'crop' && (!S.editing || S.editing.id !== o.id)) {
@@ -1645,6 +1793,8 @@ function afterChange() {
 let baseSeq = 0;
 function addBase(cv) { const id = 'b' + Date.now().toString(36) + (++baseSeq); S.bases.set(id, cv); return id; }
 function newDoc(cv) {
+  $('#openLooks').disabled = false;
+  if (viewing()) photoView(false);
   if (wipe) toggleWipe(false);
   finishText();
   S.bases.clear();
@@ -1775,6 +1925,95 @@ $('#railPan').onclick = () => {
   finishText();
   panMode(!document.body.classList.contains('pan-photo'));
 };
+// Переміщення в координатах фото, незалежно від масштабу.
+const pad = $('#markPad');
+let moveStep = 1;
+function positionPad() {
+  const o = selObj();
+  pad.hidden = !o || !S.doc || !onPhone() || !!S.op || !!pinch || S.tool === 'crop';
+  if (pad.hidden) return;
+  if (pad.dataset.id !== o.id) {
+    pad.dataset.id = o.id;
+    pad.classList.remove('moving');
+    pad.querySelector('[data-mark=edit]').hidden = o.type !== 'text';
+  }
+  const b = bounds(o);
+  const y = S.view.y + (b.y + b.h/2)*S.view.z;
+  pad.classList.toggle('upper',y > viewport.clientHeight - 90);
+}
+function shiftMark(o,dx,dy) {
+  const b = bounds(o);
+  const keep = (delta,start,size,max) => clamp(delta,Math.min(0,-start),Math.max(0,max-start-size));
+  moveObj(o,keep(dx,b.x,b.w,S.doc.w),keep(dy,b.y,b.h,S.doc.h));
+  commit(); render();
+}
+pad.addEventListener('pointerdown',e => e.stopPropagation());
+pad.addEventListener('click',e => {
+  const btn = e.target.closest('button'), o = selObj();
+  if (!btn || !o || S.op) return;
+  if (btn.dataset.shift) {
+    const [x,y] = btn.dataset.shift.split(',').map(Number);
+    shiftMark(o,x*moveStep,y*moveStep);
+    return;
+  }
+  switch (btn.dataset.mark) {
+    case 'position': pad.classList.add('moving'); break;
+    case 'back': pad.classList.remove('moving'); break;
+    case 'unit':
+      moveStep = moveStep === 1 ? 10 : 1;
+      btn.textContent = moveStep+' px'; break;
+    case 'center': {
+      const b = bounds(o);
+      moveObj(o,(S.doc.w-b.w)/2-b.x,(S.doc.h-b.h)/2-b.y);
+      commit(); render(); break;
+    }
+    case 'done': S.selId = null; pad.classList.remove('moving'); renderProps(); render(); break;
+    case 'edit': startTextEdit(o); break;
+    case 'copy': duplicateSelected(); break;
+    case 'delete': deleteSelected(); break;
+  }
+});
+// Враховуємо зсув від притягання, щоб можна було плавно відірвати позначку від осі.
+function alignDrag(op,dx,dy) {
+  const b = bounds(op.obj);
+  const offsetX = (S.doc.w-b.w)/2-b.x, offsetY = (S.doc.h-b.h)/2-b.y;
+  dx -= op.snapX || 0; dy -= op.snapY || 0;
+  op.guideX = Math.abs(offsetX-dx)*S.view.z <= 5;
+  op.guideY = Math.abs(offsetY-dy)*S.view.z <= 5;
+  op.snapX = op.guideX ? offsetX-dx : 0;
+  op.snapY = op.guideY ? offsetY-dy : 0;
+  moveObj(op.obj,dx+op.snapX,dy+op.snapY);
+}
+function drawGuides(c,z) {
+  const op = S.op;
+  if (!op?.guideX && !op?.guideY) return;
+  const {w,h} = S.doc;
+  c.save(); c.beginPath();
+  if (op.guideX) { c.moveTo(w/2,0); c.lineTo(w/2,h); }
+  if (op.guideY) { c.moveTo(0,h/2); c.lineTo(w,h/2); }
+  c.strokeStyle='rgba(20,26,56,.5)'; c.lineWidth=3/z; c.stroke();
+  c.strokeStyle='#7ef3ff'; c.lineWidth=1.5/z; c.stroke(); c.restore();
+}
+function viewing() { return document.body.classList.contains('photo-view'); }
+function photoView(on) {
+  if (on && (!S.doc || S.op)) return;
+  if (on && S.crop) { toast('Завершіть обрізання або натисніть «Скасувати»'); return; }
+  document.body.classList.toggle('photo-view',on);
+  if (!on && !document.body.classList.contains('adj-mode')) toggleWipe(false);
+  lastTap = null;
+  fit();
+}
+$('#fitView').onclick = fit;
+$('#exitView').onclick = () => photoView(false);
+$('#splitView').onclick = () => toggleWipe(!wipe);
+function keepPhotoVisible() {
+  if (!S.doc || !onPhone()) return;
+  const {z} = S.view;
+  const w = z*S.doc.w, h = z*S.doc.h;
+  const mx = Math.min(w*.5,viewport.clientWidth*.35), my = Math.min(h*.5,viewport.clientHeight*.35);
+  S.view.x = clamp(S.view.x,mx-w,viewport.clientWidth-mx);
+  S.view.y = clamp(S.view.y,my-h,viewport.clientHeight-my);
+}
 const pointers = new Map();
 let pinch = null;
 viewport.addEventListener('contextmenu', e => e.preventDefault());
@@ -1796,7 +2035,7 @@ viewport.addEventListener('pointerdown', e => {
   }
   if (pointers.size > 2) return;
   if (!S.doc) return;
-  const hand = onPhone() && (document.body.classList.contains('pan-photo') || document.body.classList.contains('adj-mode'));
+  const hand = onPhone() && (viewing() || document.body.classList.contains('pan-photo') || document.body.classList.contains('adj-mode'));
   if (e.button === 1 || S.space || hand || (!onPhone() && document.body.classList.contains('desktop-pan'))) {
     e.preventDefault();
     S.op = { kind: 'pan', hand, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y };
@@ -1835,7 +2074,7 @@ viewport.addEventListener('pointermove', e => {
   if (S.op && S.op.kind === 'pan') {
     S.view.x = S.op.vx + e.clientX - S.op.sx;
     S.view.y = S.op.vy + e.clientY - S.op.sy;
-    applyView();
+    applyView(); if (wipe) render();
     return;
   }
   const p = toDoc(e.clientX, e.clientY);
@@ -1848,7 +2087,7 @@ viewport.addEventListener('pointermove', e => {
 const endPointer = e => {
   hideLens();
   pointers.delete(e.pointerId);
-  if (pinch) { if (pointers.size < 2) pinch = null; return; }
+  if (pinch) { if (pointers.size < 2) pinch = null; positionPad(); return; }
   if (!S.op) return;
   if (S.op.kind === 'tap') {
     const p = S.op.p; S.op = null;
@@ -1857,7 +2096,7 @@ const endPointer = e => {
     return;
   }
   if (S.op.kind === 'pan') {
-    const op = S.op; S.op = null; updateCursor();
+    const op = S.op; S.op = null; updateCursor(); positionPad();
     if (op.hand && Math.hypot(e.clientX-op.sx,e.clientY-op.sy) < 8) {
       const now = performance.now();
       if (lastTap && now-lastTap.time < 330 && Math.hypot(lastTap.x-e.clientX,lastTap.y-e.clientY)<30) {
@@ -1906,7 +2145,7 @@ function toolDown(p, e) {
   if (t !== 'eraser' && t !== 'crop' && sel) {
     const h = hitHandle(sel, p);
     if (h) { S.op = { kind: 'resize', obj: sel, h, start: { b: bounds(sel), size: sel.size }, snapshot: startOpSnapshot() }; return; }
-    if (t !== 'select' && t !== 'text' && t !== 'step' && hit(sel, p, 6 / S.view.z)) { S.op = { kind: 'move', obj: sel, last: p, moved: false, snapshot: startOpSnapshot() }; return; }
+    if (t !== 'select' && t !== 'text' && t !== 'step' && hit(sel,p,(onPhone()?12:6)/S.view.z)) { S.op = { kind: 'move', obj: sel, last: p, moved: false, snapshot: startOpSnapshot() }; return; }
   }
   if (t === 'select') {
     const o = hitTest(p);
@@ -1951,7 +2190,7 @@ function toolDown(p, e) {
   if (t === 'pen' || t === 'highlighter') obj = { id: uid(), type: t, points: [[p.x, p.y]], opacity: st.opacity, color: st.color, width: st.width };
   else if (t === 'line' || t === 'arrow') obj = { id: uid(), type: t, x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: st.color, width: st.width };
   else if (t === 'rect' || t === 'ellipse') obj = { id: uid(), type: t, x: p.x, y: p.y, w: 0, h: 0, color: st.color, width: st.width, fill: st.fill };
-  else if (t === 'blur') obj = { id: uid(), type: 'blur', x: p.x, y: p.y, w: 0, h: 0, mode: st.mode, strength: st.strength };
+  else if (t === 'blur') obj = { id: uid(), type: 'blur', x: p.x, y: p.y, w: 0, h: 0, mode: st.mode, strength: st.strength, mask: st.mask };
   else if (t === 'spot') obj = { id: uid(), type: 'spot', x: p.x, y: p.y, w: 0, h: 0, dim: st.dim, shape: st.shape };
   if (!obj) return;
   S.selId = null;
@@ -1965,7 +2204,8 @@ function toolMove(p, e) {
     const dx = p.x - op.last.x, dy = p.y - op.last.y;
     if (!op.moved && Math.hypot(dx, dy) * S.view.z < 2) return;
     op.moved = true;
-    moveObj(op.obj, dx, dy);
+    if (e.pointerType === 'touch' && onPhone()) alignDrag(op,dx,dy);
+    else moveObj(op.obj,dx,dy);
     op.last = p;
     render();
     return;
@@ -2038,7 +2278,11 @@ function toolUp(p) {
   if (op.kind === 'draw') {
     const o = op.obj;
     const tiny = o.points ? false : ('x1' in o ? Math.hypot(o.x2 - o.x1, o.y2 - o.y1) * S.view.z < 4 : (Math.abs(o.w) * S.view.z < 4 || Math.abs(o.h) * S.view.z < 4));
-    if (tiny) { S.objects = S.objects.filter(x => x !== o); render(); return; }
+    if (tiny) {
+      S.objects = S.objects.filter(x => x !== o);
+      if (onPhone()) { S.selId = hitTest(p)?.id || null; renderProps(); }
+      render(); return;
+    }
     if (!o.points) { if ('w' in o) Object.assign(o, norm(o)); S.selId = o.id; }
     commit(); render();
   }
@@ -2264,6 +2508,7 @@ function renderProps(onlyCrop) {
     if (!o) parts.push('<span class="sep"></span><span class="pb-hint">Обведіть те, на що треба звернути увагу, — решта затемниться</span>');
   } else if (type === 'blur') {
     parts.push('<span class="pb-group"><span class="seg"><button data-p="mode" data-v="pixel" class="' + ((!cur.mode || cur.mode === 'pixel') ? 'on' : '') + '">Мозаїка</button><button data-p="mode" data-v="blur" class="' + (cur.mode === 'blur' ? 'on' : '') + '">Розмиття</button><button data-p="mode" data-v="cover" class="' + (cur.mode === 'cover' ? 'on' : '') + '">Закрити</button></span></span>');
+    parts.push('<span class="seg"><button data-p="mask" data-v="rect" class="'+(cur.mask!=='oval'?'on':'')+'">Прямокутник</button><button data-p="mask" data-v="oval" class="'+(cur.mask==='oval'?'on':'')+'">Овал</button></span>');
     if (cur.mode === 'cover') parts.push('<span class="pb-hint">Суцільна заливка приховає дані в завантаженому файлі</span>');
     else parts.push('<span class="sep"></span><span class="range"><span class="pb-label">Сила</span><input aria-label="Сила приховування" type="range" min="4" max="40" value="' + (cur.strength || 12) + '" data-p="strength"><span>' + (cur.strength || 12) + '</span></span>');
   } else {
@@ -2317,6 +2562,7 @@ $('#propbar').addEventListener('click', e => {
     case 'fill': setProp('fill', v); break;
     case 'bg': setProp('bg', v); break;
     case 'shape': setProp('shape',v); break;
+    case 'mask': setProp('mask', v); break;
     case 'mode': setProp('mode', v); break;
     case 'straight':
       S.styles.highlighter.straight = !S.styles.highlighter.straight;
@@ -2447,9 +2693,86 @@ function saveFile(blob,name) {
 $('#takePhoto').onclick = () => $('#cameraInput').click();
 $('#zoomFit').onclick = fit;
 $('#focusBtn').onclick = e => {
+  if (onPhone()) return photoView(true);
   const on = document.body.classList.toggle('focused');
   e.currentTarget.setAttribute('aria-pressed', on);
   fit();
+};
+// Зберігаємо тільки параметри корекції. Мініатюри щоразу малюємо на відкритому фото.
+const lookKey = 'snapedit_looks_v1';
+const lookName = $('#lookName'), lookInfo = $('#lookInfo'), lookList = $('#lookList');
+let looks = [], lookBase = null;
+function readLooks() {
+  const data = JSON.parse(localStorage.getItem(lookKey) || '[]');
+  if (!Array.isArray(data)) throw new Error('Invalid presets');
+  return data.filter(item => typeof item?.name === 'string' && item.adj)
+    .map(item => ({name:item.name,adj:SnapAdjust.clean(item.adj)}));
+}
+function writeLooks(next) {
+  try { localStorage.setItem(lookKey,JSON.stringify(next)); }
+  catch { lookInfo.textContent = 'Браузер не зміг зберегти зміни. Перевірте доступ до сховища.'; return false; }
+  looks = next; renderLooks(); return true;
+}
+function renderLooks() {
+  lookList.replaceChildren();
+  lookInfo.textContent = looks.length
+    ? 'Натисніть мініатюру, щоб застосувати обробку. Пресети доступні в цьому браузері.'
+    : 'Налаштуйте світло, колір або фільтр і збережіть їх під однією назвою. Фото й позначки до пресета не входять.';
+  looks.forEach((item,index) => {
+    const card = document.createElement('article');
+    card.classList.toggle('current',SnapAdjust.same(S.adj,item.adj));
+    const apply = document.createElement('button');
+    apply.className = 'applyLook';
+    const thumb = document.createElement('canvas'), label = document.createElement('span');
+    label.textContent = item.name; apply.title = item.name;
+    apply.append(thumb,label);
+    apply.onclick = () => {
+      if (SnapAdjust.same(S.adj,item.adj)) { closeModal('looksModal'); return; }
+      if (SnapAdjust.same(S.adj,item.adj)) { closeModal('looksModal'); return; }
+      setAdj(item.adj,{commit:true});
+      closeModal('looksModal');
+      toast('Застосовано «'+item.name+'»','ok',{action:'Скасувати',onAction:undo});
+    };
+    const remove = document.createElement('button');
+    remove.className = 'removeLook'; remove.innerHTML = icon('trash');
+    remove.setAttribute('aria-label','Видалити «'+item.name+'»');
+    remove.onclick = () => {
+      if (remove.classList.contains('confirm')) return writeLooks(looks.filter((_,i)=>i!==index));
+      remove.classList.add('confirm'); remove.textContent = 'Видалити?';
+      setTimeout(() => { remove.classList.remove('confirm'); remove.innerHTML = icon('trash'); },3000);
+    };
+    card.append(apply,remove); lookList.append(card);
+    SnapAdjust.thumb(lookBase,item.adj,thumb);
+  });
+}
+function openLooks() {
+  if (!S.doc) return;
+  finishText();
+  openModal('looksModal');
+  lookName.value = '';
+  lookBase = SnapAdjust.reduce(S.bases.get(S.doc.baseId),340);
+  SnapAdjust.thumb(lookBase,S.adj,$('#lookPreview'));
+  try { looks = readLooks(); }
+  catch {
+    lookInfo.textContent = 'Немає доступу до збережених пресетів у браузері.';
+    lookName.disabled = true; lookList.replaceChildren(); return;
+  }
+  lookName.disabled = false;
+  renderLooks(); lookList.scrollTop = 0;
+}
+$('#openLooks').onclick = openLooks;
+$('#saveLook').onsubmit = e => {
+  e.preventDefault();
+  const name = lookName.value.trim();
+  if (lookName.disabled || !name) return;
+  if (SnapAdjust.isNeutral(S.adj)) { lookInfo.textContent = 'Спочатку змініть параметри фото або виберіть фільтр.'; return; }
+  if (looks.some(item=>item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+    lookInfo.textContent = 'Такий пресет уже є. Введіть іншу назву.'; return;
+  }
+  if (writeLooks([{name,adj:SnapAdjust.clean(S.adj)},...looks])) {
+    lookName.value = ''; lookName.blur(); lookList.scrollTop = 0;
+    lookInfo.textContent = 'Збережено «'+name+'». Відкрийте інше фото, щоб повторити обробку.';
+  }
 };
 $('#railFilters').onclick = () => {
   window.SnapAdjustUI.setMode(true,'filters');
@@ -2478,6 +2801,9 @@ $('#railAll').onclick = () => {
   add($('.ribbon [data-act="rotR"]'),'Повернути');
   add($('.ribbon [data-act="flipH"]'),'Дзеркало');
   add($('#btnFrame'),'Поля й тінь');
+  add($('#openLooks'),'Пресети');
+  add($('.quickEdit [data-adj=auto]'),'Авто');
+  add($('#focusBtn'),'Перегляд');
   group('Позначки');
   tools(['select','arrow','text','rect','ellipse','line','pen','highlighter','step']);
   group('Області зображення');
@@ -2695,6 +3021,7 @@ function toast(msg, type, opts) {
 let confirmResolve = null;
 function openModal(id) { collapseProps(); closePop(); $('#toast').classList.remove('show'); $('#' + id).classList.add('open'); }
 function closeModal(id) {
+  if (id === 'looksModal') { lookBase = null; lookList.replaceChildren(); }
   if (id === 'captionModal') { caption = null; render(); }
   if (id === 'exportModal') { clearExport(); $('#exportBtn').focus({preventScroll:true}); }
   $('#' + id).classList.remove('open');
@@ -2972,6 +3299,7 @@ document.addEventListener('drop', e => {
 const TOOL_KEYS = { KeyV: 'select', KeyC: 'crop', KeyA: 'arrow', KeyR: 'rect', KeyE: 'ellipse', KeyL: 'line', KeyP: 'pen', KeyH: 'highlighter', KeyT: 'text', KeyN: 'step', KeyB: 'blur', KeyF: 'spot', KeyX: 'eraser' };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (viewing()) { photoView(false); return; }
     if ($('#propbar').classList.contains('expanded')) { collapseProps(); return; }
     if (pop.classList.contains('open')) { closePop(); return; }
     const open = $$('.overlay.open');
@@ -3028,7 +3356,8 @@ new ResizeObserver(() => {
   const w = viewport.clientWidth, h = viewport.clientHeight;
   if (S.doc && w && h) {
     if (!onPhone()) collapseProps();
-    if (wipe && onPhone()) toggleWipe(false);
+    if (viewing() && !onPhone()) photoView(false);
+    if (wipe && onPhone() && !viewing() && !document.body.classList.contains('adj-mode')) toggleWipe(false);
     if (S.view.z <= fitScale(lastWidth,lastHeight)+0.001) fit();
     else { S.view.x += (w-lastWidth)/2; S.view.y += (h-lastHeight)/2; applyView(); }
   }
@@ -3048,7 +3377,8 @@ async function init() {
   if (restored) toast('Відновлено вашу попередню роботу', 'ok', { action: 'Почати заново', onAction: async () => { await clearSession(); location.reload(); } });
   window.addEventListener('beforeunload', () => { if (S.doc) saveSession(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.doc) saveSession(); });
-  window.SnapEdit = { S, commit, undo, redo, render: renderNow, exportCanvas, setTool, applyCrop, saveSession, setFrame, deleteSelected, openImage, toast, setAdj, setCompare, getBaseCanvas: () => S.bases.get(S.doc.baseId) };
+  window.SnapEdit = { S, commit, undo, redo, render: renderNow, toggleWipe, exportCanvas, setTool, applyCrop, saveSession, setFrame, deleteSelected, openImage, toast, setAdj, setCompare, getBaseCanvas: () => S.bases.get(S.doc.baseId) };
+  document.dispatchEvent(new Event("snap-ready"));
 }
 init();
 })();

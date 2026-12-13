@@ -320,12 +320,13 @@ void main(){
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
     c.__ver = 0; return c;
   }
-  // мініатюра: малює фільтр (без власних налаштувань) на маленькому canvas
+  // Мініатюра вбудованого фільтра або власного пресета
   function thumb(small, filterId, out) {
     if (!thumbEng && supported()) thumbEng = makeEngine();
-    const a = Object.assign(fresh(), { fid: filterId, famt: 1 }), g = out.getContext('2d');
+    const a = typeof filterId === 'string' ? Object.assign(fresh(),{fid:filterId,famt:1}) : clean(filterId);
+    const g = out.getContext('2d');
     out.width = small.width; out.height = small.height;
-    if (filterId === 'none') { g.drawImage(small, 0, 0); return; }
+    if (isNeutral(a)) { g.drawImage(small, 0, 0); return; }
     const r = thumbEng?.draw(small, a) || software(small,a,true);
     if (r) g.drawImage(r, 0, 0); else g.drawImage(small, 0, 0);
   }

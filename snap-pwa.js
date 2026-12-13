@@ -55,7 +55,7 @@
     else if (q.has('pick')) { clean(); var o = document.querySelector('[data-act="open"]'); if (o) o.click(); }
     if ('launchQueue' in window) launchQueue.setConsumer(function (lp) { if (lp.files && lp.files[0]) lp.files[0].getFile().then(function (f) { window.SnapEdit.openImage(f); }).catch(function () {}); });
   }
-  if (window.SnapEdit) intake(); else addEventListener('load', function () { setTimeout(intake, 0); });
+  if (window.SnapEdit) intake(); else document.addEventListener('snap-ready', intake, {once:true});
 
   // service worker: не у браузерних тестах (webdriver), якщо його не просили через ?sw=1; лише https чи localhost
   var okHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';

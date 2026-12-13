@@ -66,6 +66,12 @@ try {
     await p.click('#closeDock');
     assert.ok(await p.isVisible('#objs'));
   });
+  await step('Пресети на ПК відкриваються з панелі фото',async () => {
+    await p.click('[data-rtab=filters]');
+    await p.click('#openLooks');
+    assert.ok(await p.isVisible('#lookName'));
+    await p.click('#looksModal [data-close]');
+  });
   await p.context().close();
   for (const [width,height] of [[320,640],[390,844],[844,390]]) {
     const m = await open(width,height,true);
@@ -118,5 +124,75 @@ try {
     });
     await m.context().close();
   }
+  const phone = await open(390,844,true);
+  await step('Власний пресет зберігає корекцію, застосовується і скасовується',async () => {
+    await phone.tap('#railFilters');
+    await phone.tap('.openLooks');
+    const save = async () => { await phone.fill('#lookName','Літо'); await phone.tap('#saveLook button'); };
+    await save();
+    assert.equal(await phone.locator('.applyLook').count(),0);
+    await phone.tap('#looksModal [data-close]');
+    await phone.tap('.ap-filter[data-f=warm]');
+    await phone.tap('.openLooks');
+    await save();
+    await save();
+    assert.equal(await phone.locator('.applyLook').count(),1);
+    await phone.tap('.applyLook');
+    await phone.waitForSelector('#looksModal',{state:'hidden'});
+    await phone.evaluate(()=>SnapEdit.undo());
+    await phone.tap('.openLooks');
+    await phone.tap('.applyLook');
+    assert.equal(await phone.evaluate(()=>SnapEdit.S.adj.fid),'warm');
+    await phone.evaluate(()=>SnapEdit.undo());
+    assert.notEqual(await phone.evaluate(()=>SnapEdit.S.adj.fid),'warm');
+    await phone.tap('[data-ap=exit]');
+  });
+  await step('Перегляд до і після на телефоні не змінює експорт',async () => {
+    await phone.evaluate(()=>SnapEdit.setAdj({brightness:.5},{commit:true}));
+    await phone.tap('#focusBtn');
+    await phone.tap('#splitView');
+    await settle(phone);
+    assert.ok(await phone.isVisible('#compareLine'));
+    const [before,after,file] = await phone.evaluate(()=>{
+      const pixel = (c,x)=>c.getContext('2d').getImageData(x,250,1,1).data[0];
+      const c = document.querySelector('#canvas');
+      return [pixel(c,100),pixel(c,700),pixel(SnapEdit.exportCanvas(),100)];
+    });
+    assert.equal(before,112); assert.ok(after>132); assert.equal(after,file);
+    await phone.tap('#exitView');
+    assert.ok(await phone.isHidden('#compareLine'));
+  });
+  await step('Центрування та зсув на 1 і 10 пікселів',async () => {
+    await phone.evaluate(()=>{
+      const E=SnapEdit;
+      E.setTool('select');
+      E.S.objects.push({id:'a',type:'rect',x:100,y:100,w:100,h:60,color:'#ef4444',width:4,fill:'none'});
+      E.S.selId='a'; E.commit(); E.render();
+    });
+    await phone.tap('[data-mark=position]');
+    await phone.tap('[data-mark=center]');
+    await phone.tap('[data-shift="1,0"]');
+    await phone.tap('[data-mark=unit]');
+    await phone.tap('[data-shift="0,-1"]');
+    assert.deepEqual(await phone.evaluate(()=>{const {x,y}=SnapEdit.S.objects[0];return [x,y];}),[351,210]);
+    await phone.tap('[data-mark=back]');
+    await phone.tap('[data-mark=delete]');
+    assert.equal(await phone.evaluate(()=>SnapEdit.S.objects.length),0);
+  });
+  await step('Овальна заливка приховує центр і залишає кути прозорими',async () => {
+    await phone.evaluate(()=>{
+      const E=SnapEdit;
+      E.S.objects.push({id:'mask',type:'blur',mode:'cover',strength:16,x:200,y:100,w:300,h:300});
+      E.S.selId='mask'; E.setTool('blur'); E.commit(); E.render();
+    });
+    await phone.tap('.moreProps');
+    await phone.tap('[data-p=mask][data-v=oval]');
+    const [corner,center] = await phone.evaluate(()=>{
+      const c=SnapEdit.exportCanvas().getContext('2d');
+      return [[201,101],[350,250]].map(([x,y])=>c.getImageData(x,y,1,1).data[0]);
+    });
+    assert.ok(corner>132); assert.equal(center,20);
+  });
+  await phone.context().close();
   await step('без помилок у консолі',async () => assert.deepEqual(errors,[]));
 } finally { await browser.close(); server.close(); }

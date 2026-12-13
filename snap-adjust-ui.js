@@ -199,6 +199,14 @@
     panel = document.createElement('div'); panel.id = 'adjPanel';
     panel.innerHTML = `<div class="ap-slider"><span class="ap-name" id="apName"></span><input type="range" id="apRange" min="-100" max="100" step="1" value="0" aria-label="Значення"><output id="apOut">0</output>` +
       `<button type="button" class="ap-b" data-ap="reset" aria-label="Скинути параметр">${IC.reset}</button><button type="button" class="ap-b" id="apCompare" aria-label="До і після (тримайте)">${IC.compare}</button></div><div class="ap-chips" id="apChips"></div>`;
+    $('#apCompare',panel).innerHTML = svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+    const split = document.createElement('button');
+    split.className = 'ap-b'; split.id = 'apSplit';
+    split.setAttribute('aria-label','Пересувна межа до і після');
+    split.setAttribute('aria-pressed','false');
+    split.innerHTML = IC.compare;
+    split.onclick = () => E().toggleWipe(split.getAttribute('aria-pressed') !== 'true');
+    $('.ap-slider',panel).append(split);
     const slider = $('#apRange',panel);
     for (const dir of [-1,1]) {
       const b = document.createElement('button');
@@ -239,6 +247,11 @@
     if (apCat === 'filters') {
       box.className = 'ap-chips ap-filters';
       box.innerHTML = A.FILTERS.map(f => `<button type="button" class="ap-filter" data-f="${f.id}"><canvas width="1" height="1"></canvas><span>${esc(f.t)}</span></button>`).join('');
+      const saved = document.createElement('button');
+      saved.className = 'openLooks';
+      saved.append($('#openLooks svg').cloneNode(true),'Пресети');
+      saved.onclick = () => $('#openLooks').click();
+      box.prepend(saved);
       thumbs();
       $$('.ap-filter canvas').forEach(c => {
         const src = $('.ad-f[data-f="'+c.closest('.ap-filter').dataset.f+'"] canvas');
@@ -277,7 +290,7 @@
     buildPhone();
     if (on && !document.body.classList.contains('adj-mode')) returnTool = E().S.tool === 'crop' ? 'select' : E().S.tool;
     document.body.classList.toggle('adj-mode', on);
-    if (!on && hasDoc()) E().setTool(returnTool);
+    if (!on && hasDoc()) { E().toggleWipe(false); E().setTool(returnTool); }
     if (on) {
       E().setTool('select'); place();
       setCat(category || (apCat === 'filters' ? 'light' : apCat));
