@@ -832,6 +832,67 @@ body.phone.land #saveLook{padding:6px 10px}
   #lookPreview{display:none}
   #lookList canvas{height:86px}
 }
+/* Настільний інспектор та навігація */
+@media(min-width:960px){
+  :root:not([data-objs="off"]) body:not(.phone,.focused):has(#empty.hidden):not(:has(.ad-panel:not([hidden]))) #objs{display:flex}
+}
+#inspector:not([hidden]) ~ :is(.quickEdit,.quickActions,.objs-head:has(button),.quickEdit + .objs-head){display:none}
+#inspector{border-bottom:1px solid var(--border)}
+#itemName{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:14px}
+.itemTools,.itemFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.itemTools{padding:0 15px}
+.itemFields,.alignTools{grid-column:1/-1}
+.itemFields label{display:flex;align-items:center;background:var(--surface2);color:var(--text2);font:600 12px system-ui;padding:0 10px;gap:5px;border-radius:8px}
+.itemFields label:after{content:"px";font-weight:400;color:var(--muted)}
+.itemFields input,.fineValue{background:transparent;border:0;min-width:0;width:100%;text-align:right;color:var(--text);font:500 13px system-ui;font-variant-numeric:tabular-nums;height:32px}
+.itemFields label:focus-within,.fineValue:focus{outline:2px solid var(--accent);background:var(--surface)}
+.itemFields input:focus{outline:none}
+.itemFields input:disabled{color:var(--muted)}
+.alignTools{display:flex;gap:3px;padding:4px 0}
+.itemTools button{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface2);color:var(--text);font-size:12px;font-weight:500;border-radius:8px;height:34px}
+.itemTools .ico,.itemTools svg{width:17px;height:17px}
+.alignTools button{flex:1;border:1px solid var(--border);background:var(--surface)}
+.alignTools button:nth-child(3){margin-right:5px}
+#zoomItem,.itemTools button:hover{color:var(--accent);background:var(--accent-light)}
+#dropItem{color:var(--danger)}
+#dropItem:hover{background:var(--danger-light)}
+#inspector p{margin:11px 15px 14px;font-size:12px;color:var(--text2)}
+#overview{position:absolute;right:14px;bottom:14px;z-index:6;background:var(--surface);padding:6px;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-md);cursor:default}
+.phone #overview,.focused #overview,#overview.mini #mapArea{display:none}
+#overview button{color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:12px;font-weight:600;width:100%;padding:3px 4px}
+#mapArea{margin-top:5px;position:relative;overflow:hidden;border-radius:5px;cursor:crosshair;touch-action:none;background:var(--surface2)}
+#mapImage{display:block;max-width:min(185px,23vw);max-height:16vh;margin:auto}
+#mapWindow{position:absolute;box-shadow:0 0 0 240px #0a143982,inset 0 0 0 2px white;outline:1px solid #283fae;pointer-events:none}
+#tones{border-bottom:1px solid var(--border);padding:0 15px;flex:none}
+#tones summary{padding:8px 0;cursor:pointer;font-weight:500;font-size:12px;color:var(--text2)}
+#tones summary span{float:right;color:var(--muted);font-weight:400}
+#tones canvas{display:block;width:100%;height:clamp(45px,8vh,78px);background:repeating-linear-gradient(90deg,var(--surface2) 0 calc(25% - 1px),var(--border) calc(25% - 1px) 25%);border-radius:7px;margin-bottom:9px}
+@media(max-height:610px){#tones canvas{height:32px}}
+body:not(.phone) .ad-row output{cursor:text;border:1px solid transparent}
+body:not(.phone) .ad-row output:hover{border-color:var(--accent);color:var(--accent)}
+.ad-row .fineValue{grid-area:1/2;height:20px;background:var(--surface);border-radius:5px;text-align:center;font-size:12px;appearance:textfield}
+.fineValue::-webkit-inner-spin-button{appearance:none}
+.ad-row output[hidden]{display:none!important}
+
+@media(min-width:960px){
+  :root:not([data-objs="off"]) body:not(.phone,.focused):not(:has(.ad-panel:not([hidden]))):has(#inspector:not([hidden])) #propbar :is([data-p=dup],[data-p=del],[data-p=front],[data-p=back]){display:none}
+}
+.tabStrip{display:flex;border-bottom:1px solid var(--border)}
+.tabStrip .rb-tabs{border:0;flex:1;min-width:0}
+#photoSpace,#photoSpace button:not(#roomBtn){display:none}
+body:not(.phone):has(#empty.hidden):has(.ad-panel:not([hidden])) #photoSpace{display:flex;align-items:center;gap:5px;padding-right:10px}
+#photoSpace button,#photoSpace:has([aria-pressed=true]) button:not(#roomBtn){display:flex;align-items:center;gap:6px;padding:6px 9px;font-size:12px;font-weight:600;color:var(--accent);border-radius:7px}
+#photoSpace button:hover,#roomBtn[aria-pressed=true]{background:var(--accent-light)}
+#photoSpace .ico{width:16px;height:16px}
+body:not(.phone):has(#roomBtn[aria-pressed=true]) :is([data-panel="marks"],#propbar){display:none!important}
+body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport{cursor:grab}
+body:not(.phone):has(#roomBtn[aria-pressed=true]) #viewport:active{cursor:grabbing}
+@media(max-width:840px){#roomBtn span:last-child{display:none}}
+@media(max-width:959px){
+  :root[data-objs="on"] body:not(.phone,.focused):has(#empty.hidden):not(:has(.ad-panel:not([hidden]))) #objs{display:flex;width:264px}
+  #objs .itemTools button{font-size:11px}
+  #objs .quickActions button{font-size:11px}
+}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -869,11 +930,18 @@ body.phone.land #saveLook{padding:6px 10px}
 
 <!-- ═══════ СТРІЧКА: вкладки й підписані кнопки, як у текстовому редакторі ═══════ -->
 <div class="ribbon" id="ribbon">
+  <div class="tabStrip">
   <div class="rb-tabs" role="tablist" aria-label="Розділи панелі">
     <button class="rb-tab" role="tab" data-rtab="file">Файл</button>
     <button class="rb-tab on" role="tab" data-rtab="marks" aria-selected="true">Позначки</button>
     <button class="rb-tab" role="tab" data-rtab="image">Зображення</button>
     <button class="rb-tab" role="tab" data-rtab="view">Вигляд</button>
+  </div>
+  <div id="photoSpace">
+    <button id="spaceUndo" aria-label="Скасувати"><span data-icon="undo"></span></button>
+    <button id="spaceRedo" aria-label="Повторити"><span data-icon="redo"></span></button>
+    <button id="roomBtn" aria-pressed="false" title="Сховати інструменти малювання й переміщати фото мишею"><span data-icon="fit"></span><span>Більше місця</span></button>
+  </div>
   </div>
   <div class="rb-panel on" data-panel="marks" role="tabpanel">
     <div class="rg rg-hist"><div class="rg-body">
@@ -987,6 +1055,10 @@ body.phone.land #saveLook{padding:6px 10px}
     </div>
     <div id="compareLine" hidden role="slider" tabindex="0" aria-label="Межа порівняння" aria-valuemin="4" aria-valuemax="96"><i>До</i><span>↔</span><i>Після</i></div>
     <canvas hidden id="fingerLens" width="192" height="192" aria-hidden="true"></canvas>
+    <div id="overview" hidden>
+      <button id="toggleMap" aria-expanded="true">Навігатор <span>−</span></button>
+      <div id="mapArea"><canvas id="mapImage"></canvas><div id="mapWindow"></div></div>
+    </div>
     <div id="scene"><div id="framePrev" aria-hidden="true"></div><canvas id="canvas" width="0" height="0"></canvas></div>
     <div class="empty" id="empty">
       <div class="empty-card">
@@ -1015,8 +1087,28 @@ body.phone.land #saveLook{padding:6px 10px}
   </div>
   <aside id="photoDock" aria-label="Редагування фото">
     <div class="dockHead"><strong>Фото</strong><button id="openLooks" disabled><span data-icon="bookmark"></span>Пресети</button><button id="closeDock">Готово</button></div>
+    <details id="tones"><summary>Гістограма <span>RGB</span></summary><canvas id="rgbPlot" width="512" height="120" aria-label="Розподіл тонів від тіней до світла"></canvas></details>
   </aside>
   <aside class="objs" id="objs" aria-label="Позначки на зображенні">
+    <section id="inspector" hidden>
+      <div class="objs-head"><span id="itemName"></span><button id="leaveItem">Готово</button></div>
+      <div class="itemTools">
+        <div class="itemFields">
+          <label>X<input type="number" data-axis="x" aria-label="Позиція по горизонталі"></label>
+          <label>Y<input type="number" data-axis="y" aria-label="Позиція по вертикалі"></label>
+          <label>Ш<input type="number" data-axis="w" min="1" aria-label="Ширина"></label>
+          <label>В<input type="number" data-axis="h" min="1" aria-label="Висота"></label>
+        </div>
+        <div class="alignTools" aria-label="Вирівняти відносно зображення"></div>
+        <button id="zoomItem"><span data-icon="fit"></span>Наблизити</button>
+        <button id="fitItem"><span data-icon="image"></span>Усе фото</button>
+        <button data-order="front"><span data-icon="front"></span>На передній</button>
+        <button data-order="back"><span data-icon="back2"></span>На задній</button>
+        <button id="copyItem"><span data-icon="duplicate"></span>Копія</button>
+        <button id="dropItem"><span data-icon="trash"></span>Видалити</button>
+      </div>
+      <p>Стрілки рухають на 1 px, із Shift — на 10 px.</p>
+    </section>
     <div class="objs-head">Швидка корекція<button id="allAdjust">Усі параметри</button></div>
     <div class="quickEdit"></div>
     <div class="objs-head">Швидкі дії</div>
@@ -1302,12 +1394,25 @@ line.onkeydown = e => {
   divider = clamp(divider+(e.key==='ArrowLeft'?-.04:.04),.04,.96);
   positionDivider(); render();
 };
+const roomBtn = $('#roomBtn');
+function roomy() { return !onPhone() && roomBtn.getAttribute('aria-pressed')==='true'; }
+function photoSpace(on) {
+  if (on && (S.crop || S.op)) { toast('Спочатку завершіть поточну дію'); return; }
+  if (on) finishText();
+  roomBtn.setAttribute('aria-pressed',on);
+  roomBtn.lastElementChild.textContent = on?'Інструменти':'Більше місця';
+  roomBtn.title = on?'Показати інструменти малювання':'Сховати інструменти малювання й переміщати фото мишею';
+  render();
+}
+roomBtn.onclick = () => photoSpace(!roomy());
+$('#spaceUndo').onclick = undo; $('#spaceRedo').onclick = redo;
 $('#pcPan').onclick = () => {
   const enabled = document.body.classList.toggle('desktop-pan');
   $('#pcPan').setAttribute('aria-pressed',enabled);
 };
 function applyView() {
   keepPhotoVisible(); positionPad();
+  if (!onPhone() && !overview.hidden) showMap(false);
   positionDivider();
   scene.style.transform = 'translate(' + S.view.x + 'px,' + S.view.y + 'px) scale(' + S.view.z + ')';
   $('#zoomFit').textContent = $('#zoomLabel').textContent = Math.round(S.view.z * 100) + '%';
@@ -1552,6 +1657,7 @@ function renderInto(c, withUi) {
     // фото з корекцією (шейдер), а анотації нижче лишаються як є
     const ad = withUi && S.compare ? null : SnapAdjust.apply(base, S.adj);
     c.drawImage(ad || base, 0, 0);
+    if (withUi) histogram(c.canvas);
     if (withUi && ad && wipe) {
       const x = clamp((line.offsetLeft-S.view.x)/S.view.z,0,d.w);
       if (x>0) c.drawImage(base,0,0,x,d.h,0,0,x,d.h);
@@ -1565,7 +1671,8 @@ function renderInto(c, withUi) {
     if (o.type !== 'blur' && o.type !== 'spot') drawObject(c, editing && o === editing.original ? editing.draft : o);
   });
   if (editing && editing.isNew && editing.draft.text) drawObject(c,editing.draft);
-  if (withUi && !editing && !viewing()) drawUi(c);
+  if (withUi && !onPhone()) { inspectMark(); showMap(true); }
+  if (withUi && !editing && !viewing() && !roomy()) drawUi(c);
   if (withUi) positionPad();
   c.restore();
 }
@@ -1781,8 +1888,8 @@ function setAdj(patch, opts) {
 }
 function setCompare(on) { if (S.compare === !!on) return; S.compare = !!on; positionDivider(); renderNow(); }
 function afterChange() {
-  $('#btnUndo').disabled = S.hidx <= 0;
-  $('#btnRedo').disabled = S.hidx >= S.hist.length - 1;
+  $('#spaceUndo').disabled = $('#btnUndo').disabled = S.hidx <= 0;
+  $('#spaceRedo').disabled = $('#btnRedo').disabled = S.hidx >= S.hist.length - 1;
   updateStatus();
   renderProps();
   scheduleSave();
@@ -1853,6 +1960,7 @@ async function openImage(blob, source) {
 
 /* ═══════════ ІНСТРУМЕНТИ ═══════════ */
 function setTool(t) {
+  if (roomy()) photoSpace(false);
   finishText();
   if (S.tool === 'crop' && t !== 'crop') S.crop = null;
   panMode(false);
@@ -2020,6 +2128,7 @@ viewport.addEventListener('contextmenu', e => e.preventDefault());
 // Не даємо кліку по полотну забрати фокус у поля введення тексту
 viewport.addEventListener('mousedown', e => { if (!e.target.classList.contains('text-edit')) e.preventDefault(); });
 viewport.addEventListener('pointerdown', e => {
+  if (document.activeElement.matches('.fineValue,[data-axis],.ad-row input')) document.activeElement.blur();
   if (e.target.closest('.empty') || e.target.classList.contains('text-edit')) return;
   if (e.button === 2) return;
   viewport.setPointerCapture(e.pointerId);
@@ -2036,7 +2145,7 @@ viewport.addEventListener('pointerdown', e => {
   if (pointers.size > 2) return;
   if (!S.doc) return;
   const hand = onPhone() && (viewing() || document.body.classList.contains('pan-photo') || document.body.classList.contains('adj-mode'));
-  if (e.button === 1 || S.space || hand || (!onPhone() && document.body.classList.contains('desktop-pan'))) {
+  if (e.button === 1 || S.space || hand || roomy() || (!onPhone() && document.body.classList.contains('desktop-pan'))) {
     e.preventDefault();
     S.op = { kind: 'pan', hand, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y };
     updateCursor();
@@ -3144,7 +3253,8 @@ function renderObjList() {
   const box = $('#objList');
   if (!box || onPhone()) return;
   // перебудовуємо лише коли змінився склад, вибір або підписи — не на кожен рух мишею
-  const key = (S.doc?.baseId || '')+'|'+S.selId + '|' + S.objects.map(o => o.id + (o.type === 'text' ? ':' + o.text : '') + (o.n ? ':' + o.n : '') + ':' + o.color).join(',');
+  inspectMark();
+  const key = (S.doc?.baseId || '')+'|'+S.selId + '|' + S.objects.map(o => o.id + (o.type === 'text' ? ':' + o.text : '') + (o.n ? ':' + o.n : '') + ':' + o.color + ':' + o.mode).join(',');
   if (key === objListKey) return;
   objListKey = key;
   if (!S.doc || !S.objects.length) { box.innerHTML = '<div class="objs-empty">' + (S.doc ? 'Позначок ще немає. Оберіть угорі стрілку, рамку чи текст і клацніть на зображенні.' : 'Тут з’являться стрілки, рамки й підписи, які ви додасте.') + '</div>'; return; }
@@ -3159,13 +3269,161 @@ $('#objList').addEventListener('click', e => {
   const b = e.target.closest('[data-obj]');
   if (!b) return;
   finishText();
-  if (S.tool === 'crop' || S.tool === 'eraser') setTool('select');
+  setTool('select');
   S.selId = b.dataset.obj;
   render(); renderProps();
 });
+// Координати позначок завжди в пікселях оригіналу.
+const inspector = $('#inspector');
+const axes = $$('[data-axis]');
+function inspectMark() {
+  const o = selObj();
+  inspector.hidden = !o || onPhone();
+  if (inspector.hidden || S.op) return;
+  if (inspector.dataset.item !== String(o.id)) {
+    inspector.dataset.item = o.id;
+    $('#itemName').innerHTML = icon(toolIcon(o.type)) + esc(OBJ_NAMES[o.type] || 'Позначка');
+    $('#objs').scrollTop = 0;
+  }
+  $$('[data-order]').forEach(btn=>btn.disabled = o.type==='spot' || o.type==='blur' || S.objects.length<2);
+  const b = bounds(o);
+  const box = ['rect','ellipse','blur','spot'].includes(o.type);
+  for (const input of axes) {
+    const k = input.dataset.axis;
+    input.disabled = !box && (k === 'w' || k === 'h');
+    if (document.activeElement !== input && input.valueAsNumber !== Math.round(b[k])) input.value = Math.round(b[k]);
+  }
+}
+for (const input of axes) {
+  input.onfocus = () => input.select();
+  input.onkeydown = e => {
+    if (e.key === 'Escape' && selObj()) { input.value = Math.round(bounds(selObj())[input.dataset.axis]); input.blur(); }
+    if (e.key === 'Enter') input.blur();
+  };
+  input.onchange = () => {
+    const o = selObj();
+    if (!o || S.op) return;
+    const b = bounds(o), k = input.dataset.axis;
+    const v = Math.round(input.valueAsNumber);
+    if (Number.isFinite(v)) {
+      if (k === 'x' || k === 'y') shiftMark(o,k==='x'?v-b.x:0,k==='y'?v-b.y:0);
+      else {
+        Object.assign(o,b);
+        o[k] = clamp(v,1,Math.max(1,(k==='w'?S.doc.w-b.x:S.doc.h-b.y)));
+        commit(); render();
+      }
+    }
+    input.value = Math.round(bounds(o)[k]);
+  };
+}
+['Ліворуч','По центру горизонталі','Праворуч','Угорі','По центру вертикалі','Унизу'].forEach((title,i) => {
+  const btn = document.createElement('button');
+  btn.title = title; btn.setAttribute('aria-label',title);
+  const edge = [3,12,21][i%3];
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate('+(i<3?0:90)+' 12 12)" fill="currentColor"><path stroke="currentColor" stroke-width="2" d="M'+edge+' 2v20"/><rect x="'+(edge-i%3*7)+'" y="5" width="14" height="5" rx="1"/><rect x="'+(edge-i%3*4)+'" y="14" width="8" height="5" rx="1"/></g></svg>';
+  btn.onclick = () => {
+    const o = selObj(); if (!o || S.op) return;
+    const b = bounds(o), t = (i%3)/2;
+    moveObj(o,i<3?(S.doc.w-b.w)*t-b.x:0,i>=3?(S.doc.h-b.h)*t-b.y:0);
+    commit(); render();
+  };
+  $('.alignTools').append(btn);
+});
+$('#leaveItem').onclick = () => { S.selId = null; renderProps(); render(); };
+$$('[data-order]').forEach(btn => {
+  btn.onclick = () => $('#propbar [data-p="'+btn.dataset.order+'"]')?.click();
+});
+$('#copyItem').onclick = duplicateSelected;
+$('#dropItem').onclick = deleteSelected;
+$('#fitItem').onclick = fit;
+function centerView(x,y,z) {
+  const w = viewport.clientWidth, h = viewport.clientHeight;
+  function place(coord,side,size) {
+    return size <= side ? (side-size)/2 : clamp(side/2-coord*z,side-size,0);
+  }
+  S.view.z=z;
+  S.view.x=place(x,w,z*S.doc.w); S.view.y=place(y,h,z*S.doc.h);
+  applyView(); render();
+}
+$('#zoomItem').onclick = () => {
+  const o = selObj(); if (!o) return;
+  const b = bounds(o);
+  const z = .72*Math.min(viewport.clientWidth/Math.max(1,b.w),viewport.clientHeight/Math.max(1,b.h));
+  centerView(b.x+b.w/2,b.y+b.h/2,clamp(z,.05,16));
+};
+
+const overview = $('#overview'), mapImage = $('#mapImage'), mapArea = $('#mapArea');
+function showMap(redraw) {
+  const {x,y,z} = S.view;
+  const w = S.doc.w*z, h = S.doc.h*z;
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  overview.hidden = onPhone() || (w<=vw && h<=vh) || !!S.crop;
+  if (overview.hidden || overview.classList.contains('mini')) return;
+  const scale = Math.min(320/S.doc.w,210/S.doc.h);
+  const mw = Math.max(1,Math.round(S.doc.w*scale)), mh = Math.max(1,Math.round(S.doc.h*scale));
+  if (mapImage.width!==mw || mapImage.height!==mh) { mapImage.width=mw; mapImage.height=mh; }
+  const g = mapImage.getContext('2d');
+  if (redraw) { g.clearRect(0,0,mw,mh); g.drawImage(ctx.canvas,0,0,mw,mh); }
+  const pct = n => clamp(n,0,1)*100+'%';
+  Object.assign($('#mapWindow').style,{left:pct(-x/w),top:pct(-y/h),right:pct((w+x-vw)/w),bottom:pct((h+y-vh)/h)});
+}
+$('#toggleMap').onclick = () => {
+  const mini = overview.classList.toggle('mini');
+  $('#toggleMap').setAttribute('aria-expanded',!mini);
+  $('#toggleMap span').textContent = mini?'+':'−';
+  render();
+};
+for (const type of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','dblclick']) {
+  overview.addEventListener(type,e=>e.stopPropagation());
+}
+function mapPoint(e) {
+  const r = mapImage.getBoundingClientRect();
+  centerView((e.clientX-r.left)/r.width*S.doc.w,(e.clientY-r.top)/r.height*S.doc.h,S.view.z);
+}
+mapArea.onpointerdown = e => {
+  if (e.button || S.op) return;
+  mapArea.setPointerCapture(e.pointerId); mapPoint(e);
+};
+mapArea.onpointermove = e => { if (mapArea.hasPointerCapture(e.pointerId)) mapPoint(e); };
+
+// Невелика вибірка кольорів без позначок. Переміщення полотна не змінює гістограму.
+const tones = $('#tones'), sample = document.createElement('canvas');
+let lastToneKey = '';
+tones.ontoggle = () => { if (tones.open) render(); };
+function histogram(src) {
+  if (!tones.open || onPhone() || S.compare || !tones.offsetWidth) return;
+  const key = S.doc.baseId+JSON.stringify(S.adj);
+  if (key === lastToneKey) return;
+  lastToneKey = key;
+  const scale = Math.min(1,220/Math.max(src.width,src.height));
+  sample.width = Math.max(1,Math.round(src.width*scale)); sample.height = Math.max(1,Math.round(src.height*scale));
+  const g = sample.getContext('2d',{willReadFrequently:true});
+  g.drawImage(src,0,0,sample.width,sample.height);
+  const pixels = g.getImageData(0,0,sample.width,sample.height).data;
+  const bins = [new Uint32Array(128),new Uint32Array(128),new Uint32Array(128)];
+  for(let i=0;i<pixels.length;i+=4) {
+    if (!pixels[i+3]) continue;
+    for(let j=0;j<3;j++) bins[j][pixels[i+j]>>1]++;
+  }
+  const peak = Math.sqrt(Math.max(1,...bins[0],...bins[1],...bins[2]));
+  const c = $('#rgbPlot').getContext('2d');
+  c.clearRect(0,0,512,120);
+  bins.forEach((values,j)=>{
+    c.beginPath(); c.moveTo(0,120);
+    values.forEach((v,i)=>c.lineTo(i*4+2,118-114*Math.sqrt(v)/peak));
+    c.lineTo(512,120);
+    c.strokeStyle = ['#f25764','#1aac82','#517bff'][j];
+    c.lineWidth=2; c.stroke(); c.fillStyle=c.strokeStyle+'55'; c.fill();
+  });
+}
+
+function marksEnabled() {
+  const pref = document.documentElement.dataset.objs;
+  return pref ? pref==='on' : innerWidth>=960;
+}
 function syncObjPanel() {
-  const off = document.documentElement.getAttribute('data-objs') === 'off';
-  $('#objToggle').classList.toggle('on', !off);
+  $('#objToggle').classList.toggle('on', marksEnabled());
+  $('#objToggle').setAttribute('aria-pressed',marksEnabled());
   objListKey = ''; renderObjList();
 }
 
@@ -3223,8 +3481,8 @@ function act(a, el) {
       openPop(el, framePopHtml(), () => {});
       break;
     case 'objPanel': {
-      const off = document.documentElement.getAttribute('data-objs') !== 'off';
-      if (off) document.documentElement.setAttribute('data-objs', 'off'); else document.documentElement.removeAttribute('data-objs');
+      const off = marksEnabled();
+      document.documentElement.dataset.objs = off?'off':'on';
       try { localStorage.setItem('snapedit_objs', off ? 'off' : 'on'); } catch (e) { /* ignore */ }
       syncObjPanel(); break;
     }
@@ -3245,14 +3503,15 @@ $('#rail').addEventListener('mousedown', e => e.preventDefault());
 $('#ribbon').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
 // вкладки стрічки
 function setRibbonTab(name) {
+  if (roomy()) photoSpace(false);
   if (!$('.rb-panel[data-panel="' + name + '"]')) name = 'marks';
   $$('.rb-tab').forEach(t => { const on = t.dataset.rtab === name; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
   $$('.rb-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
 }
 $$('.rb-tab').forEach(t => t.addEventListener('click', () => { setRibbonTab(t.dataset.rtab); try { localStorage.setItem('snapedit_tab', t.dataset.rtab); } catch (e) { /* ignore */ } }));
-try { setRibbonTab(localStorage.getItem('snapedit_tab') || 'marks'); if (localStorage.getItem('snapedit_objs') === 'off') document.documentElement.setAttribute('data-objs', 'off'); } catch (e) { /* ignore */ }
+try { setRibbonTab(localStorage.getItem('snapedit_tab') || 'marks'); const pref = localStorage.getItem('snapedit_objs'); if (['on','off'].includes(pref)) document.documentElement.dataset.objs = pref; } catch (e) { /* ignore */ }
 syncObjPanel();
-window.addEventListener('resize', () => { objListKey = ''; renderObjList(); });
+window.addEventListener('resize', syncObjPanel);
 function openNewModal() {
   $$('#presets .preset').forEach((b, i) => b.classList.toggle('on', i === 0));
   $('#customW').value = ''; $('#customH').value = '';
@@ -3300,6 +3559,7 @@ const TOOL_KEYS = { KeyV: 'select', KeyC: 'crop', KeyA: 'arrow', KeyR: 'rect', K
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (viewing()) { photoView(false); return; }
+    if (roomy() && !anyModal() && !S.op && !document.activeElement.matches('input')) { photoSpace(false); return; }
     if ($('#propbar').classList.contains('expanded')) { collapseProps(); return; }
     if (pop.classList.contains('open')) { closePop(); return; }
     const open = $$('.overlay.open');
@@ -3308,7 +3568,10 @@ document.addEventListener('keydown', e => {
   if (onPhone() && ($('#propbar').classList.contains('expanded') || pop.classList.contains('open') || document.body.classList.contains('ph-sheet'))) return;
   if (anyModal()) { if (e.key === 'Enter' && $('#newModal').classList.contains('open')) { e.preventDefault(); $('#newOk').click(); } return; }
   const inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName);
-  if (inField) return;
+  if (inField) {
+    if (!(e.ctrlKey || e.metaKey) || !document.activeElement.matches('.ad-row input[type=range]')) return;
+    document.activeElement.blur();
+  }
   const mod = e.ctrlKey || e.metaKey;
   const c = e.code;
   if (mod) {
@@ -3316,7 +3579,7 @@ document.addEventListener('keydown', e => {
     if (c === 'KeyY') { e.preventDefault(); redo(); return; }
     if (c === 'KeyS') { e.preventDefault(); if (e.shiftKey) openExport(); else download(); return; }
     if (c === 'KeyO') { e.preventDefault(); $('#fileInput').click(); return; }
-    if (c === 'KeyD') { e.preventDefault(); duplicateSelected(); return; }
+    if (c === 'KeyD') { e.preventDefault(); if (!roomy()) duplicateSelected(); return; }
     if (c === 'KeyC' && e.shiftKey) { e.preventDefault(); copyImage(); return; }
     if (c === 'KeyC' && !window.getSelection().toString()) { e.preventDefault(); copyImage(); return; }
     if (c === 'Digit0' || c === 'Numpad0') { e.preventDefault(); fit(); return; }
@@ -3327,6 +3590,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.code === 'Space') { e.preventDefault(); if (!S.space) { S.space = true; updateCursor(); } return; }
   if (!S.doc) return;
+  if (roomy() && !TOOL_KEYS[c] && e.key !== 'Escape') return;
   if (e.key === 'Enter' && S.tool === 'crop') { e.preventDefault(); applyCrop(); return; }
   if (e.key === 'Escape') {
     if (S.op) { cancelOp(); return; }
@@ -3356,10 +3620,11 @@ new ResizeObserver(() => {
   const w = viewport.clientWidth, h = viewport.clientHeight;
   if (S.doc && w && h) {
     if (!onPhone()) collapseProps();
+    else if (roomBtn.getAttribute('aria-pressed')==='true') photoSpace(false);
     if (viewing() && !onPhone()) photoView(false);
     if (wipe && onPhone() && !viewing() && !document.body.classList.contains('adj-mode')) toggleWipe(false);
     if (S.view.z <= fitScale(lastWidth,lastHeight)+0.001) fit();
-    else { S.view.x += (w-lastWidth)/2; S.view.y += (h-lastHeight)/2; applyView(); }
+    else { S.view.x += (w-lastWidth)/2; S.view.y += (h-lastHeight)/2; applyView(); render(); }
   }
   lastWidth = w; lastHeight = h;
 }).observe(viewport);

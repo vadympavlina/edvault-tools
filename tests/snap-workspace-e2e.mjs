@@ -72,6 +72,73 @@ try {
     assert.ok(await p.isVisible('#lookName'));
     await p.click('#looksModal [data-close]');
   });
+  await step('Точні значення корекції, скасування та гістограма',async () => {
+    await p.click('[data-rtab=adjust]');
+    await p.click('#tones summary'); await settle(p);
+    const plot = () => p.evaluate(()=>document.querySelector('#rgbPlot').toDataURL());
+    const start = await plot();
+    const row = '#photoDock .ad-row[data-k=brightness]';
+    await p.click(row+' output');
+    await p.fill('.fineValue','-28'); await p.keyboard.press('Enter'); await settle(p);
+    assert.equal(await p.inputValue(row+' input'),'-28');
+    assert.notEqual(await plot(),start);
+    await p.click(row+' output');
+    await p.fill('.fineValue','80'); await p.keyboard.press('Escape');
+    assert.equal(await p.inputValue(row+' input'),'-28');
+    await p.focus(row+' input');
+    await p.keyboard.press('Control+z');
+    assert.equal(await p.inputValue(row+' input'),'60');
+  });
+  await step('Більше місця для фото без випадкового малювання',async () => {
+    const size = async ()=>(await p.locator('#viewport').boundingBox()).height;
+    const initial = await size();
+    await p.click('#roomBtn'); await settle(p);
+    assert.ok(await size()>initial+60);
+    await p.mouse.move(420,320); await p.mouse.down(); await p.mouse.move(490,390); await p.mouse.up();
+    assert.equal(await p.evaluate(()=>SnapEdit.S.objects.length),0);
+    await p.click('#closeDock');
+    assert.ok(await p.isVisible('#btnUndo'));
+  });
+  await step('Координати, розміри, вирівнювання і порядок позначок',async () => {
+    await p.setViewportSize({width:1024,height:680});
+    await p.evaluate(()=>{
+      const E=SnapEdit;
+      E.S.objects.push({id:'frame',type:'rect',x:160,y:100,w:150,h:80,width:3,color:'#ff4422',fill:'none'});
+      E.S.selId='frame'; E.setTool('select'); E.commit(); E.render();
+    });
+    for(const [axis,value] of [['x','77'],['w','120']]){
+      await p.fill('[data-axis='+axis+']',value); await p.keyboard.press('Enter');
+    }
+    assert.equal(await p.evaluate(()=>SnapEdit.S.objects[0].x),77);
+    await p.locator('.alignTools button').nth(1).click();
+    assert.equal(await p.evaluate(()=>SnapEdit.S.objects[0].x),340);
+    await p.click('#copyItem');
+    await p.click('[data-order=back]');
+    assert.equal(await p.evaluate(()=>SnapEdit.S.objects[1].id),'frame');
+    await p.click('#dropItem');
+    await p.click('[data-obj=frame]');
+    await fits(p,'#inspector');
+  });
+  await step('Навігатор переміщає кадр без редагування',async () => {
+    await p.click('#zoomItem'); await settle(p);
+    const state = () => p.evaluate(()=>[SnapEdit.S.view.x,SnapEdit.S.view.z,SnapEdit.S.hidx]);
+    const before = await state();
+    await p.click('#mapArea',{position:{x:6,y:6}});
+    const after = await state();
+    assert.ok(after[0]>before[0]);
+    assert.deepEqual(after.slice(1),before.slice(1));
+    await p.click('#toggleMap'); assert.ok(await p.isHidden('#mapImage'));
+    await p.click('#fitItem'); assert.ok(await p.isHidden('#overview'));
+  });
+  await step('У вузькому вікні можна відкрити й закрити список позначок',async () => {
+    await p.setViewportSize({width:768,height:650});
+    await p.click('[data-rtab=view]');
+    assert.ok(await p.isHidden('#objs'));
+    await p.click('#objToggle');
+    await fits(p,'#inspector');
+    await p.click('#objToggle');
+    assert.ok(await p.isHidden('#objs'));
+  });
   await p.context().close();
   for (const [width,height] of [[320,640],[390,844],[844,390]]) {
     const m = await open(width,height,true);

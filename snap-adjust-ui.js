@@ -162,6 +162,7 @@
   document.addEventListener('input', e => onInput(e, false));
   document.addEventListener('change', e => onInput(e, true));
   document.addEventListener('dblclick', e => {
+    if (e.target.closest('.fineValue,output')) return;
     const r = e.target.closest('.ad-row[data-k]'); if (!r || !hasDoc()) return;
     const k = r.dataset.k; E().setAdj({ [k]: P[k].def }, { commit: true });
   });
@@ -334,6 +335,40 @@
     tabs[next].focus(); tabs[next].click();
   });
   $$('[data-adj="compare"]').forEach(holdCompare);
+  // Ручне введення використовує той самий діапазон і перетворення, що й повзунок.
+  function editNumber(out) {
+    const slider = out.parentElement.querySelector('input[type=range]');
+    if (slider.disabled || out.hidden) return;
+    const field = document.createElement('input');
+    field.type = 'number'; field.className = 'fineValue';
+    field.min = slider.min; field.max = slider.max; field.step = slider.step;
+    field.value = slider.value;
+    field.setAttribute('aria-label',slider.getAttribute('aria-label')+' — точне значення');
+    out.hidden = true; out.after(field);
+    let cancel = false;
+    field.onkeydown = e => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault(); e.stopPropagation();
+        cancel = e.key === 'Escape'; field.blur();
+      }
+    };
+    field.onblur = () => {
+      const value = field.valueAsNumber;
+      field.remove(); out.hidden = false;
+      if (cancel || !Number.isFinite(value)) return;
+      slider.value = String(Math.round(value));
+      slider.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    field.focus(); field.select();
+  }
+  $$('.ad-row output').forEach(out=>{
+    out.tabIndex = 0; out.setAttribute('role','button');
+    out.title = 'Ввести точне значення';
+    out.onclick = e => { e.preventDefault(); editNumber(out); };
+    out.onkeydown = e => {
+      if (e.key==='Enter'||e.key===' ') { e.stopPropagation(); e.preventDefault(); editNumber(out); }
+    };
+  });
   document.addEventListener('snap-adj', sync);
   // нове фото або обрізання змінюють основу: мініатюри оновлюємо
   document.addEventListener('snap-adj', () => { const t = $('.rb-tab[data-rtab="filters"]'); if ((t && t.classList.contains('on')) || document.body.classList.contains('adj-mode')) { const old = thumbKey; thumbs(); if (old !== thumbKey && document.body.classList.contains('adj-mode') && apCat === 'filters') phoneRenderChips(); } });
