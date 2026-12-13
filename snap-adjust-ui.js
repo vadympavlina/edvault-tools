@@ -45,7 +45,7 @@
     `<input type="range" min="${uiMin(k)}" max="${uiMax(k)}" step="1" value="${toUi(k, P[k].def)}" data-k="${k}" aria-label="${esc(P[k].t)}"${P[k].hue ? ' class="hue"' : ''}><output>${toUi(k, P[k].def)}</output></label>`;
   const groupHtml = g => `<div class="rg"><div class="rg-body"><div class="ad-grid">${GROUPS[g][1].map(rowHtml).join('')}</div></div><div class="rg-cap">${GROUPS[g][0]}</div></div>`;
   const btn = (act, ic, label, tip) => `<button class="rb-big" data-adj="${act}" data-tip="${esc(tip || label)}">${IC[ic]}<span>${label}</span></button>`;
-  const actionsHtml = `<div class="rg"><div class="rg-body">${btn('auto', 'auto', 'Авто', 'Автоматично вирівняти світло й колір')}${btn('compare', 'compare', 'До / Після', 'Тримайте, щоб побачити оригінал')}${btn('reset', 'reset', 'Скинути', 'Скинути всю корекцію')}${btn('copy', 'copy', 'Копіювати', 'Запам’ятати налаштування')}${btn('paste', 'paste', 'Вставити', 'Застосувати запам’ятані налаштування')}</div><div class="rg-cap">Дії</div></div>`;
+  const actionsHtml = `<div class="rg"><div class="rg-body">${btn('auto', 'auto', 'Авто', 'Автоматично вирівняти світло й колір')}${btn('compare', 'compare', 'Оригінал', 'Тримайте, щоб побачити оригінал')}${btn('reset', 'reset', 'Скинути', 'Скинути всю корекцію')}${btn('copy', 'copy', 'Копіювати', 'Запам’ятати налаштування')}${btn('paste', 'paste', 'Вставити', 'Застосувати запам’ятані налаштування')}</div><div class="rg-cap">Дії</div></div>`;
   const filtersHtml = `<div class="rg ad-filters-g"><div class="rg-body"><div class="ad-filters" id="adFilters" role="listbox" aria-label="Фільтри">${A.FILTERS.map(f => `<button class="ad-f" role="option" data-f="${f.id}" aria-selected="false"><canvas width="1" height="1"></canvas><span>${esc(f.t)}</span></button>`).join('')}</div></div><div class="rg-cap">Фільтри</div></div>` +
     `<div class="rg"><div class="rg-body"><label class="ad-row ad-amt" id="adAmt"><span class="ad-l">Сила фільтра</span><input type="range" min="0" max="100" step="1" value="100" aria-label="Сила фільтра"><output>100</output></label></div><div class="rg-cap">Сила</div></div>`;
 
@@ -56,7 +56,30 @@
       const t = document.createElement('button'); t.className = 'rb-tab'; t.setAttribute('role', 'tab'); t.dataset.rtab = id; t.textContent = label;
       after.parentNode.insertBefore(t, ($('.rb-tab[data-rtab="image"]'))); // нові вкладки йдуть одразу після «Позначки»
       const p = document.createElement('div'); p.className = 'rb-panel ad-panel'; p.dataset.panel = id; p.setAttribute('role', 'tabpanel'); p.hidden = true; p.innerHTML = html;
-      $('#ribbon').appendChild(p);
+      const scroll = document.createElement('div'); scroll.className = 'dockBody';
+      while (p.children.length > 1) scroll.append(p.firstElementChild);
+      if (id === 'filters') {
+        const amount = scroll.lastElementChild;
+        amount.classList.add('dose');
+        p.prepend(amount);
+      } else {
+        const nav = document.createElement('div');
+        nav.className = 'dockNav';
+        const titles = id === 'adjust' ? ['Світло','Тони','Колір'] : ['Зерно','Віньєтка','Тон','Деталі'];
+        [...scroll.children].forEach((group,i) => {
+          const button = document.createElement('button');
+          button.textContent = titles[i];
+          button.onclick = () => {
+            scroll.scrollTop += group.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+            $('input',group).focus({preventScroll:true});
+          };
+          nav.append(button);
+        });
+        p.prepend(nav);
+      }
+      if (id === 'filters') p.prepend(scroll);
+      else p.lastElementChild.before(scroll);
+      $('#photoDock').appendChild(p);
       t.addEventListener('click', () => { selectTab(id); try { localStorage.setItem('snapedit_tab', id); } catch (e) { /* ignore */ } onTab(id); });
     };
     mk('filters', 'Фільтри', filtersHtml + actionsHtml);
@@ -70,7 +93,11 @@
     $$('.rb-tab').forEach(t => { const on = t.dataset.rtab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     $$('.rb-panel').forEach(p => { p.hidden = p.dataset.panel !== id; });
   }
-  function onTab(id) { if (id === 'filters') thumbs(); sync(); }
+  function onTab(id) {
+    $('#photoDock strong').textContent = $('.rb-tab[data-rtab="'+id+'"]').textContent;
+    if (id === 'filters') thumbs();
+    sync();
+  }
 
   /* ── мініатюри фільтрів із поточного фото ── */
   let thumbKey = '', small = null;
@@ -197,7 +224,6 @@
       const ch = e.target.closest('.ap-chip'); if (ch) { apKey = ch.dataset.k; phoneSync(); ch.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); return; }
       if (e.target.closest('[data-ap="reset"]') && hasDoc()) { if (apCat === 'filters') E().setAdj({ fid: 'none', famt: 1 }, { commit: true }); else E().setAdj({ [apKey]: P[apKey].def }, { commit: true }); }
     });
-    setCat('light');
   }
   function setCat(c) {
     apCat = c;
@@ -213,7 +239,12 @@
     if (apCat === 'filters') {
       box.className = 'ap-chips ap-filters';
       box.innerHTML = A.FILTERS.map(f => `<button type="button" class="ap-filter" data-f="${f.id}"><canvas width="1" height="1"></canvas><span>${esc(f.t)}</span></button>`).join('');
-      thumbKey = ''; thumbs(true); $$('.ap-filter canvas').forEach(c => A.thumb(small || A.reduce(E().getBaseCanvas(), 120), c.closest('.ap-filter').dataset.f, c));
+      thumbs();
+      $$('.ap-filter canvas').forEach(c => {
+        const src = $('.ad-f[data-f="'+c.closest('.ap-filter').dataset.f+'"] canvas');
+        c.width = src.width; c.height = src.height;
+        c.getContext('2d').drawImage(src,0,0);
+      });
     } else {
       box.className = 'ap-chips';
       box.innerHTML = cat[3].map(k => `<button type="button" class="ap-chip" data-k="${k}"><span>${esc(short(k))}</span><b></b></button>`).join('');
@@ -225,6 +256,7 @@
     $$('.ap-cat[data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === apCat));
     $$('.ap-cat[data-adj="paste"]').forEach(b => { b.disabled = !doc || !clip; });
     $$('.ap-cat[data-adj]').forEach(b => { if (b.dataset.adj !== 'paste') b.disabled = !doc; });
+    $$('.ap-step').forEach(b => { b.disabled = !doc || (apCat === 'filters' && a.fid === 'none'); });
     if (apCat === 'filters') {
       $('#apName').textContent = a.fid === 'none' ? 'Виберіть фільтр' : 'Сила фільтра'; rng.min = 0; rng.max = 100; rng.className = '';
       if (document.activeElement !== rng) rng.value = Math.round((a.famt == null ? 1 : a.famt) * 100);
@@ -239,14 +271,18 @@
     $$('.ap-chip').forEach(ch => { const k = ch.dataset.k, v = toUi(k, a[k]); $('b', ch).textContent = v; ch.classList.toggle('on', k === apKey); ch.classList.toggle('mod', Math.abs(a[k] - P[k].def) > 1e-4); });
   }
   let returnTool = 'select';
-  function setMode(on) {
+  function setMode(on, category) {
     if (on && !document.body.classList.contains('phone')) return;
     if (on && !hasDoc()) { E() && E().toast('Спочатку відкрийте зображення', 'err'); return; }
     buildPhone();
     if (on && !document.body.classList.contains('adj-mode')) returnTool = E().S.tool === 'crop' ? 'select' : E().S.tool;
     document.body.classList.toggle('adj-mode', on);
     if (!on && hasDoc()) E().setTool(returnTool);
-    if (on) { E().setTool('select'); thumbKey = ''; if (apCat === 'filters') phoneRenderChips(); place(); }
+    if (on) {
+      E().setTool('select'); place();
+      setCat(category || (apCat === 'filters' ? 'light' : apCat));
+      $('.ap-cat.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
     phoneSync();
     window.dispatchEvent(new Event('resize'));
   }
@@ -268,24 +304,24 @@
 
   /* ── запуск ── */
   buildDesktop(); addRailButton();
-  const strip = $('#adFilters');
-  function pageButton(direction, label) {
-    const b = document.createElement('button');
-    b.className = 'ad-scroll'; b.setAttribute('aria-label',label);
-    b.textContent = direction < 0 ? '‹' : '›';
-    b.onclick = () => strip.scrollBy({left:direction * Math.max(100,strip.clientWidth-82),behavior:'smooth'});
-    return b;
-  }
-  const prev = pageButton(-1,'Попередні фільтри'), next = pageButton(1,'Наступні фільтри');
-  strip.before(prev); strip.after(next);
-  function syncPages() {
-    prev.disabled = strip.scrollLeft < 1;
-    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth-1;
-  }
-  strip.addEventListener('scroll',syncPages,{passive:true});
-  new ResizeObserver(syncPages).observe(strip);
+  const quick = $('.quickEdit');
+  quick.innerHTML = ['brightness','contrast','saturation'].map(rowHtml).join('') +
+    btn('auto','auto','Авто','Автоматична корекція') + btn('reset','reset','Скинути','Скинути корекцію та фільтри');
+  $('#closeDock').onclick = () => $('.rb-tab[data-rtab="marks"]').click();
+  $('#allAdjust').onclick = () => $('.rb-tab[data-rtab="adjust"]').click();
+  const active = $('.rb-tab.on');
+  if (active) $('#photoDock strong').textContent = active.textContent;
+  // Клавіші зі стрілками перемикають розділи без миші.
+  $('.rb-tabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    const tabs = $$('.rb-tab'), i = tabs.indexOf(e.target);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length-1 :
+      (i+tabs.length+(e.key==='ArrowRight'?1:-1))%tabs.length;
+    tabs[next].focus(); tabs[next].click();
+  });
   $$('[data-adj="compare"]').forEach(holdCompare);
-  document.addEventListener('snap-adj', () => { sync(); if (document.body.classList.contains('adj-mode') && apCat === 'filters') { /* мініатюри не залежать від налаштувань */ } });
+  document.addEventListener('snap-adj', sync);
   // нове фото або обрізання змінюють основу: мініатюри оновлюємо
   document.addEventListener('snap-adj', () => { const t = $('.rb-tab[data-rtab="filters"]'); if ((t && t.classList.contains('on')) || document.body.classList.contains('adj-mode')) { const old = thumbKey; thumbs(); if (old !== thumbKey && document.body.classList.contains('adj-mode') && apCat === 'filters') phoneRenderChips(); } });
   sync();

@@ -454,42 +454,12 @@ body.focused #focusBtn,.rb-tab.on{background:var(--accent-light);color:var(--acc
 #toolGrid button.on{background:var(--accent-light);outline:1px solid var(--accent-border)}
 #railAll{position:sticky;left:0;z-index:2;background:var(--surface);box-shadow:4px 0 6px var(--surface);color:var(--accent)}
 body.land #railAll{top:0}
-body.phone .propbar .pb-title,body.phone .propbar .pb-hint:not(:only-child){display:none}
-body.phone .propbar:has([data-p="mode"]),body.phone .propbar:has([data-p="opacity"]),body.phone .propbar:has([data-p="shape"]){height:auto;min-height:60px;flex-wrap:wrap;padding:7px;justify-content:center;gap:5px;max-height:120px;overflow:auto}
-body.phone .propbar:has([data-p="opacity"]) .pb-group:has(.dotw){display:none}
-body.phone .propbar:has([data-p="opacity"]) .range{gap:3px;font-size:12px}
-body.phone .propbar:has([data-p="opacity"]) .range input{width:clamp(74px,24vw,110px)}
-body.phone .propbar:has([data-p="opacity"]) .range .pb-label{display:none}
-body.phone .propbar:has([data-p="opacity"]) .range:before{content:'Сила'}
-body.phone .propbar #markerWidth{background:var(--surface2);color:var(--text);border:1px solid var(--border);min-height:44px;font-size:16px;border-radius:8px}
-body.phone .propbar .pb-btn{min-width:44px;justify-content:center}
-body.phone .propbar:has([data-p="opacity"]) .sep,body.phone .propbar:has([data-p="shape"]) .sep,body.phone .propbar:has([data-p="mode"]) .sep{display:none}
-body.phone .propbar:has([data-p="del"]):is(:has([data-p="mode"]),:has([data-p="shape"]),:has([data-p="opacity"])){max-height:min(170px,30dvh)}
-body.phone .propbar:has([data-p="opacity"]) .pb-btn[data-p="straight"]{padding:0 6px;font-size:12px;min-width:54px}
 .pb-btn[aria-pressed="true"]{background:var(--accent-light);color:var(--accent)}
-body.phone .propbar .pb-btn[data-p="straight"]{flex:0 1 auto}
 body.phone .rail{scroll-padding-left:64px}
 body.phone.land .rail{scroll-padding:60px 0 0}
 body.phone #railAll{order:-1}
-body.phone .propbar:has([data-p="opacity"]) .pb-group:has(.sw){flex-basis:100%}
-body.phone .propbar:has([data-p="opacity"]) .pb-group:has(.sw) .sw{width:clamp(26px,8.1vw,36px);height:clamp(26px,8.1vw,36px)}
-body.phone .propbar:has([data-p="opacity"]) .pb-group:has(.sw) .sw-custom{min-width:30px}
-body.phone.land .propbar:has([data-p="opacity"]) .pb-group:has(.sw){flex-basis:auto;overflow:visible}
-body.phone .propbar .pb-btn[data-p="straight"]{white-space:nowrap}
-@media(max-width:359px){body.phone .propbar:has([data-p="opacity"]) .range:before{display:none}}
-body.phone .propbar:has([data-p="opacity"]) .range input{min-height:44px}
-body.phone .propbar .pb-group{max-width:100%}
-body.phone .propbar .pb-group:has(.sw){max-width:none}
-body.phone .propbar:has([data-p="opacity"]) .pb-group:has(.sw){max-width:100%;overflow-x:auto;padding:4px}
-body.phone .propbar .pb-group .sw{flex-shrink:0}
-body.phone .propbar .pb-label{font-size:12px}
-body.phone.land .propbar{max-height:60px!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
 #cropRatio{font:inherit;background:var(--surface2);color:var(--text);border:1px solid var(--border2);border-radius:7px;min-height:32px;padding:0 8px}
 body.phone #cropRatio{min-height:44px;font-size:16px}
-body.phone .propbar:has(#cropRatio){justify-content:space-evenly;padding:0 4px;gap:2px}
-body.phone .propbar:has(#cropRatio) :is(.grow,[data-p="cropReset"],.pb-btn span){display:none}
-body.phone .propbar:has(#cropRatio) .pb-btn{padding:0 7px}
-body.phone .propbar:has(#cropRatio) .pb-btn svg{display:none}
 body.phone .toast{pointer-events:none}
 body.phone .toast button{pointer-events:auto}
 #exportBtn{width:auto;padding:0 14px}
@@ -513,8 +483,6 @@ body.phone:not(.land) #previewImg{height:18dvh;flex:none}
 body.phone #exportModal .modal{border-radius:18px 18px 0 0;padding:16px 14px calc(12px + env(safe-area-inset-bottom))}
 body.phone #exportModal .modal-actions{position:sticky;bottom:0;background:var(--surface);padding:6px 0}
 body.phone #exportModal .modal-actions .btn{flex:1;padding:0 5px}
-.ad-scroll{align-self:center;flex:0 0 26px;height:50px;border-radius:7px;color:var(--accent);background:var(--surface2);font-size:22px}
-.ad-scroll:not(:disabled):hover{background:var(--accent-light)}
 .ad-filters{max-width:clamp(235px,100vw - 695px,1250px);scroll-snap-type:x proximity}
 .ad-f,.ap-filter{scroll-snap-align:center}
 .ad-f.on canvas,.ap-filter.on canvas{outline:2px solid var(--accent);outline-offset:1px}
@@ -544,22 +512,6 @@ body.phone #toolGrid button{min-height:56px;gap:4px;padding:6px 2px}
 body.phone #toolGrid button.on{color:var(--accent);font-weight:600}
 body.phone #toolGrid .markRow{grid-column:1/-1;flex-direction:row;justify-content:flex-start;min-height:44px;text-align:left;padding:8px 12px;gap:10px;overflow-wrap:anywhere}
 .markRow b{margin-left:auto;color:var(--muted)}
-body.phone #propbar .moreProps{position:sticky;left:0;z-index:2;background:var(--accent-light);color:var(--accent);box-shadow:0 0 0 5px var(--surface);border-radius:12px;flex:none;display:grid;place-items:center;width:44px;height:44px}
-body.phone #propbar:has(.moreProps){padding-inline:8px;scroll-padding-inline-start:58px;gap:9px}
-body.phone #propbar .moreProps .ico{width:22px;height:22px}
-body.phone #propbar.expanded{flex-wrap:wrap!important;justify-content:center!important;gap:9px;height:auto;max-height:38dvh!important;padding:8px;overflow:auto}
-body.phone #propbar.expanded .moreProps{position:static;box-shadow:none;background:var(--accent);color:var(--on-accent)}
-body.phone #propbar.expanded :is(.sep,.grow){display:none}
-body.phone #propbar.expanded .pb-group:has(.sw){order:-1;max-width:100%;flex-wrap:wrap;justify-content:center;gap:5px}
-body.phone #propbar.expanded .pb-group:has(.seg){max-width:100%;flex-wrap:wrap;justify-content:center}
-body.phone #propbar.expanded .pb-btn:not(.moreProps){background:var(--surface2)}
-body.phone #propbar.expanded .seg button{min-height:44px}
-body.phone #propbar.expanded .sw{width:39px;height:39px}
-body.phone #propbar .pb-hint:only-child{white-space:normal;font-size:12px}
-body.phone #propbar:has(.moreProps):not(.expanded) .pb-group:has(.sw){padding:5px 0}
-body.phone #propbar:has(.moreProps):not(.expanded) .moreProps{background:var(--surface2)}
-body.phone #propbar:has(.moreProps) .sep{display:none}
-body.phone #propbar:has([data-p="opacity"]) .pb-group:has(.sw){justify-content:safe center}
 body.phone #adjCats .ap-exit{position:sticky;left:0;top:0;z-index:1;background:var(--surface);box-shadow:3px 0 6px var(--surface)}
 body.phone #adjCats{scroll-padding-inline-start:70px}
 body.phone:not(.land) .ap-slider{display:grid;grid-template-columns:44px minmax(0,1fr) 50px 44px 44px;grid-template-rows:42px 46px;height:auto;gap:0 4px;padding:3px 10px}
@@ -589,22 +541,198 @@ body.phone.land #fingerLens{height:74px;width:74px}
 #captionSize{flex:1;min-width:0;accent-color:var(--accent)}
 #captionValue{font-weight:600;color:var(--accent);min-width:48px}
 #captionWarning{color:var(--danger)}
-body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .pb-group:has(.sw){max-width:none;gap:clamp(4px,1.4vw,8px)}
-body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw:nth-child(2):not(.on),
-body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw:nth-child(6):not(.on),
-body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw:nth-child(7):not(.on){display:none}
-body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .sw{height:clamp(29px,9.3vw,40px);width:clamp(29px,9.3vw,40px)}
-body.phone:not(.land) #propbar:not(.expanded):has(.moreProps) .pb-group:has(.sw){min-width:calc(100% - 53px);justify-content:space-evenly}
-body.phone:not(.land) #propbar.expanded .pb-group:has(.sw){display:grid;grid-template-columns:repeat(5,1fr);gap:7px 12px;flex-basis:100%;justify-items:center}
-body.phone:not(.land) #propbar.expanded .moreProps{order:-2;width:100%;display:flex;justify-content:center;gap:6px;min-height:44px}
-body.phone:not(.land) #propbar.expanded .moreProps:after{content:'Готово';font-weight:600}
-body.phone:not(.land) #propbar.expanded{max-height:44dvh!important}
-body.phone #propbar.expanded{align-content:flex-start}
-body.phone #propbar.expanded .pb-btn[data-p="dup"]:after{content:'Копія'}
-body.phone #propbar.expanded .pb-btn[data-p="front"]:after{content:'Вище'}
-body.phone #propbar.expanded .pb-btn[data-p="back"]:after{content:'Нижче'}
-body.phone #propbar.expanded .pb-btn[data-p="del"]{color:var(--danger)}
 body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid button:active{background:var(--accent-light);color:var(--accent)}
+/* Спільна стрічка позначок та інспектор фотографії */
+#photoDock,.phone #wipeBtn,body:has(#empty:not(.hidden)) #wipeBtn{display:none}
+body:not(.phone,.focused) #photoDock:has(.ad-panel:not([hidden])){display:flex;flex-direction:column}
+body:has(#photoDock .ad-panel:not([hidden])) .objs{display:none}
+body:not(.phone):has(#empty.hidden):has(#photoDock .ad-panel:not([hidden])) [data-panel="marks"]{display:flex}
+#photoDock,.objs{width:clamp(284px,23vw,336px);background:var(--surface);border-left:1px solid var(--border);flex:none;min-height:0}
+.dockHead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);font-size:15px}
+#photoDock .ad-panel{padding:0;min-height:0;flex:1;flex-direction:column;overflow:visible}
+.dockBody{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 14px 12px}
+.dockBody .rg{padding:14px 0;flex-direction:column-reverse;align-items:stretch;border:0;border-bottom:1px solid var(--border);gap:8px}
+.dockBody .rg:last-child{border:0}
+.dockBody .rg-cap,.objs-head{font-size:13px;color:var(--text);font-weight:600;padding:0}
+.objs-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 11px}
+#objCount{padding:2px 8px;border-radius:20px;color:var(--accent);background:var(--accent-light);font-size:12px}
+.dockBody .rg-body{display:block}
+.dockBody .ad-grid{display:flex;flex-direction:column;gap:6px;height:auto;width:100%;padding:0}
+.dockBody .ad-row,.quickEdit .ad-row{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:0 4px;width:100%;height:auto;padding:1px 0;font-size:12.5px}
+.dockBody .ad-l,.quickEdit .ad-l{width:auto;font-weight:500}
+.dockBody .ad-row input[type=range],.quickEdit .ad-row input[type=range]{grid-column:1/-1;grid-row:2;width:100%;height:21px;cursor:pointer}
+.dockBody .ad-row output,.quickEdit output{width:auto;font-weight:600;text-align:center;background:var(--surface2);color:var(--text2);border-radius:5px;padding:2px}
+.dockBody .ad-row.mod output,.quickEdit .mod output{background:var(--accent-light);color:var(--accent)}
+.dockBody .ad-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;max-width:none;padding:2px;overflow:visible}
+.dockBody .ad-f{padding:4px 3px 6px;gap:5px;font-weight:500}
+.dockBody .ad-f canvas{height:auto;width:100%;aspect-ratio:1.38;object-fit:cover}
+.dockBody .ad-filters-g .rg-cap,.dose .rg-cap{display:none}
+#photoDock .ad-panel>.rg.dose{padding:10px 14px}
+#photoDock .ad-panel>.rg.dose .rg-body{display:block;width:100%}
+#photoDock .dose .ad-amt{display:grid;width:100%;grid-template-columns:1fr 50px;gap:3px}
+.dose .ad-amt output{color:var(--accent);width:auto;text-align:right}
+.dockNav{display:flex;flex:none;gap:4px;padding:8px 10px;border-bottom:1px solid var(--border)}
+.dockNav button{flex:auto;padding:7px 0;border-radius:7px;background:var(--surface2);font-size:12px;font-weight:500}
+.dockNav button:hover,.dockNav button:focus-visible{background:var(--accent-light);color:var(--accent)}
+.dockBody .ad-grid{padding-bottom:3px}
+.dockBody .ad-row:focus-within .ad-l,.quickEdit .ad-row:focus-within .ad-l{color:var(--accent)}
+.dockBody .ad-row input:focus-visible,.quickEdit input:focus-visible{outline-offset:0}
+body:not(.phone) .rb-tab:focus-visible{outline-offset:-3px}
+body:not(.phone) #propbar{flex-wrap:wrap;height:auto;min-height:46px;padding-block:6px}
+body:not(.phone) #propbar .pb-hint{white-space:normal}
+body:not(.phone) #propbar:has(.pb-group) .pb-hint{flex:1;min-width:110px}
+body:not(.phone) #propbar:has(#cropRatio) .pb-hint{white-space:nowrap}
+#photoDock .ad-panel>.rg{flex:none;border:0;border-top:1px solid var(--border);padding:8px}
+#photoDock .ad-panel>.rg .rg-cap{display:none}
+#photoDock .ad-panel>.rg .rg-body{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#photoDock .rb-big,.quickEdit button{display:flex;grid-column:span 2;flex-direction:row;min-width:0;height:34px;gap:5px;font-size:12px;background:var(--surface2);border-radius:7px;padding:0 3px;justify-content:center;align-items:center}
+#photoDock .rb-big:nth-child(n+4){grid-column:span 3}
+#photoDock .rb-big .ico,.quickEdit .ico{width:16px;height:16px}
+#photoDock .rb-big:hover:not(:disabled),#photoDock .rb-big.on,.quickEdit button:hover,#wipeBtn[aria-pressed=true]{background:var(--accent-light);color:var(--accent)}
+.quickEdit{padding:0 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px;border-bottom:1px solid var(--border)}
+.quickEdit .ad-row{grid-column:1/-1}
+.quickEdit button{grid-column:auto}
+.quickEdit [data-adj=auto]{color:var(--accent);background:var(--accent-light);font-weight:600}
+.quickActions{grid-template-columns:1fr 1fr;padding:0 15px 14px}
+.quickActions button{flex-direction:row;min-height:36px;padding:6px 2px;font-size:12px}
+.quickActions .ico{width:16px;height:16px}
+.objs{overflow-y:auto;scrollbar-width:thin}
+.objs-list{min-height:90px}
+#photoDock .dockHead button,.objs-head button{color:var(--accent);font-size:12px;font-weight:600}
+#photoDock .dockHead button{padding:5px 9px;border-radius:6px;background:var(--accent-light)}
+#pcPan[aria-pressed=true]{background:var(--accent-light);color:var(--accent)}
+.phone #pcPan{display:none}
+#pcPan{width:38px;min-width:38px}
+#pcPan span:last-child{display:none}
+#pcPan .ico{height:21px;width:21px}
+body:not(.phone).desktop-pan #viewport{cursor:grab}
+body:not(.phone).desktop-pan #viewport:active{cursor:grabbing}
+body:not(.phone) #propbar{scrollbar-width:thin}
+body:not(.phone) #propbar:has([data-p=del]) .pb-hint{display:none}
+#compareLine{position:absolute;z-index:3;cursor:ew-resize;width:24px;transform:translateX(-50%);touch-action:none}
+#compareLine:before{content:'';position:absolute;inset:0 11px;background:white;box-shadow:0 0 4px #0006}
+#compareLine span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 8px;background:var(--surface);color:var(--accent);border-radius:20px;box-shadow:var(--shadow-md);font-size:19px;line-height:1}
+#compareLine i{position:absolute;top:8px;background:#101727ad;color:white;border-radius:5px;font-weight:500;font-size:12px;font-style:normal;padding:4px 9px}
+#compareLine i:first-child{right:21px}
+#compareLine i:last-child{left:21px}
+.phone #compareLine{display:none}
+@media(max-width:1250px){
+  body:not(.phone) [data-panel=marks] .rg{padding:0 4px}
+  body:not(.phone) [data-panel=marks] .rb-big{min-width:40px;font-size:12px;padding-inline:4px}
+  body:not(.phone) [data-panel=marks] .rg-hist .rb-big span:last-child{display:none}
+}
+@media(max-width:1100px){
+  body:not(.phone) [data-panel=marks] .rg-body{gap:1px}
+  body:not(.phone) [data-panel=marks] .rb-big{min-width:36px;font-size:11px;padding-inline:3px}
+  body:not(.phone) .topbar{gap:5px;padding-inline:8px}
+  body:not(.phone) #wipeBtn{padding-inline:8px}
+}
+@media(max-width:960px){
+  body:not(.phone) [data-panel=marks] .rb-big{height:40px;min-width:34px;padding-inline:2px}
+  body:not(.phone) [data-panel=marks] .rb-big span:last-child{display:none}
+  body:not(.phone) #wipeBtn span:last-child,body:not(.phone) #btnCopy .hide-md{display:none}
+  body:not(.phone) .rb-tab{padding-inline:9px}
+  body:not(.phone) #photoDock{width:266px}
+}
+/* Закрита панель має одну висоту. Відкриті параметри накладаються на полотно. */
+#sheetShade,.sheetBar{display:none}
+body.phone{--rail-h:calc(66px + env(safe-area-inset-bottom));--prop-h:60px;--sheet-pad:max(12px,env(safe-area-inset-bottom))}
+body.phone.land{--rail-h:0px;--prop-h:52px}
+body.phone #propbar{height:var(--prop-h);gap:8px;padding:0 10px;justify-content:center;overflow:hidden}
+body.phone #propbar .pb-title,body.phone #propbar .sep,body.phone #propbar .grow,body.phone #propbar .pb-hint:not(:only-child){display:none}
+body.phone #propbar .pb-hint:only-child{white-space:normal;font-size:12px;text-align:center}
+body.phone #propbar .moreProps{display:flex;align-items:center;gap:6px;justify-content:center;min-height:44px;min-width:44px;border-radius:12px;background:var(--accent-light);color:var(--accent);font-weight:600}
+body.phone #propbar .moreProps .ico{width:21px;height:21px}
+body.phone #propbar:not(.expanded) .moreProps span,body.phone #propbar:not(.expanded) .moreProps b{display:none}
+body.phone #propbar:not(.expanded):has(.moreProps)>:not(.moreProps,.pb-group:has(.sw),.pb-group:has([data-p=mode]),.seg:has([data-p=shape]),[data-p=straight]){display:none}
+body.phone #propbar:not(.expanded) .pb-group:has(.sw){flex:1;max-width:430px;gap:3px;justify-content:space-evenly}
+body.phone #propbar:not(.expanded) .sw:is(:nth-child(2),:nth-child(6),:nth-child(7)):not(.on){display:none}
+body.phone #propbar:not(.expanded) .sw{width:clamp(28px,8.7vw,39px);height:clamp(28px,8.7vw,39px)}
+body.phone #propbar:not(.expanded):has([data-p=straight]) .sw:is(:nth-child(8),:nth-child(9)):not(.on){display:none}
+body.phone #propbar:not(.expanded) .sw-custom input{min-width:0}
+body.phone #propbar:not(.expanded) .pb-group:has([data-p=mode]),body.phone #propbar:not(.expanded)>.seg{flex:1;min-width:0;max-width:430px}
+body.phone #propbar .seg{border-radius:11px}
+body.phone #propbar .seg:has([data-p=mode]){width:100%;flex:1}
+body.phone #propbar .seg:is(:has([data-p=mode]),:has([data-p=shape])) button{flex:auto;min-width:0;padding:0 4px;font-size:12px}
+body.phone #propbar .seg button{border-radius:8px;min-height:42px}
+body.phone #propbar .pb-btn{min-width:44px;justify-content:center}
+body.phone #propbar [data-p=straight]{padding:0 8px}
+body.phone #propbar:has(#cropRatio){padding-inline:5px;gap:4px;justify-content:space-evenly}
+body.phone #propbar:has(#cropRatio) .pb-btn{padding:0 8px}
+body.phone #propbar:has(#cropRatio) :is(.pb-btn span,.pb-btn svg){display:none}
+@media(max-width:394px){body.phone #propbar [data-p=cropReset]{display:none}}
+body.phone:not(.adj-mode):has(#propbar.expanded)::after{content:'';order:2;flex:0 0 var(--prop-h)}
+body.phone:has(#propbar.expanded,#pop.open) #sheetShade{display:block;position:fixed;inset:0;background:rgba(12,17,35,.32);z-index:270}
+body.phone #propbar.expanded,body.phone #pop.open{position:fixed;inset:auto 0 0!important;z-index:300;margin:auto;width:100%;max-width:540px;max-height:calc(92dvh - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border:0;border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);padding:0 14px var(--sheet-pad);background:var(--surface)}
+body.phone #propbar.expanded{flex-wrap:wrap;gap:10px;height:auto;align-content:flex-start;max-height:76dvh}
+body.phone #propbar.expanded .moreProps,body.phone .sheetBar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;flex-basis:100%;padding:12px 0 8px;min-height:60px;border-bottom:1px solid var(--border);border-radius:0;background:var(--surface);color:var(--text);font-size:15px;touch-action:none}
+body.phone #propbar.expanded .moreProps span{margin-right:auto}
+body.phone #propbar.expanded .moreProps b,body.phone .sheetBar button{color:var(--accent);background:var(--accent-light);padding:10px 14px;font-weight:600;font-size:14px;border-radius:10px}
+body.phone #propbar.expanded .pb-group:has(.sw){display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;width:100%;padding:6px 0}
+body.phone #propbar.expanded .sw{width:40px;height:40px}
+body.phone #propbar.expanded :is(.pb-group,.range){width:100%;justify-content:space-between;gap:6px}
+body.phone #propbar.expanded .pb-group:has(.seg){flex-wrap:wrap}
+body.phone #propbar.expanded>.seg{width:100%}
+body.phone #propbar.expanded .pb-group .seg{flex:1}
+body.phone #propbar.expanded .seg button{flex:1;min-width:34px;padding:0 4px}
+body.phone #propbar.expanded .pb-label{font-size:13px}
+body.phone #propbar.expanded .range input{flex:1;min-width:0;height:44px}
+body.phone #propbar.expanded .pb-btn{background:var(--surface2);flex:auto;padding:0 10px;border-radius:10px}
+body.phone #propbar.expanded .pb-btn[aria-pressed=true]{background:var(--accent-light)}
+body.phone #propbar.expanded .pb-btn[data-p=del]{color:var(--danger)}
+body.phone #propbar.expanded .pb-btn[data-p=dup]:after{content:'Копія'}
+body.phone #propbar.expanded .pb-btn[data-p=front]:after{content:'Вище'}
+body.phone #propbar.expanded .pb-btn[data-p=back]:after{content:'Нижче'}
+body.phone #propbar.expanded [data-p=editText]{flex-basis:100%}
+.pop{overflow:auto}
+body.phone #pop .fp{min-width:0;padding:4px 0}
+body.phone #pop .seg button{padding:0 3px;min-width:0;min-height:44px}
+body.phone #pop .bgs button{width:44px;height:44px}
+body.phone #pop .mi{min-height:48px}
+body.phone #toolsModal .modal{display:flex;flex-direction:column;overflow:hidden;padding:0 14px var(--sheet-pad);max-height:calc(96dvh - env(safe-area-inset-top))}
+body.phone #toolsModal .modal-head{top:auto;flex:none;padding:14px 0 7px;border-bottom:1px solid var(--border)}
+body.phone #toolGrid{overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;padding:4px 1px}
+body.phone #toolsModal .modal-head,body.phone .ph-grab{touch-action:none}
+body.phone #toolsModal .modal-head:before,body.phone .ph-grab:before,body.phone .sheetBar:before,body.phone #propbar.expanded .moreProps:before{content:'';width:38px;height:4px;border-radius:6px;background:var(--border2);position:absolute;left:50%;transform:translateX(-50%);top:6px}
+body.phone .ph-grab{position:relative}
+body.phone #toolsModal .modal-head{position:relative}
+body.phone .ph-body{overscroll-behavior:contain}
+body.phone.land #propbar.expanded,body.phone.land #pop.open,body.phone.land #toolsModal .modal{margin:0 0 0 auto;max-width:min(470px,68vw);max-height:100dvh;border-radius:18px 0 0 18px;padding-bottom:12px;padding-right:max(12px,env(safe-area-inset-right))}
+body.phone.land #toolsModal{padding:0;align-items:flex-end}
+body.phone.land #toolGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.phone.land #propbar.expanded .pb-group:has(.sw){grid-template-columns:repeat(10,1fr);gap:4px}
+body.phone.land #propbar.expanded .sw{width:min(5vw,36px);height:min(5vw,36px)}
+body.phone #toast{bottom:auto;top:calc(59px + env(safe-area-inset-top));width:max-content;max-width:calc(100vw - 24px);padding:9px 12px;font-size:12px;border-radius:12px}
+body.phone:has(#propbar.expanded,#pop.open,.overlay.open) #toast:not(.err){display:none}
+body.phone .ap-name{white-space:nowrap}
+body.phone #adjCats .ap-exit{background:var(--surface);box-shadow:4px 0 0 var(--surface)}
+body.phone #adjCats .ap-exit i{font-weight:600}
+body.phone:not(.land) .ap-chips{height:94px;align-items:center}
+body.phone:not(.land) .ap-chip{height:59px}
+body.phone.land .ap-chips{height:84px;align-items:center}
+body.phone .ap-step:disabled{opacity:.4}
+body.phone .ap-chip,body.phone .ap-filter{scroll-snap-align:start}
+body.phone #apChips{scroll-padding-inline:12px}
+body.phone #propbar .moreProps:active{background:var(--accent-light)}
+body.phone #propbar.expanded .moreProps:active{background:var(--surface)}
+body.phone.land #adjCats{scroll-padding:62px 0 0}
+body.phone #propbar.expanded .seg button{min-height:44px}
+body.phone #propbar.expanded .pb-group:has([data-p=width]) .seg button{min-width:31px}
+body.phone #propbar.expanded .pb-group:has([data-p=width]) .seg{min-width:0}
+body.phone #propbar.expanded .pb-group:has([data-p=width]){flex-wrap:nowrap}
+body.phone #propbar.expanded .pb-group:has([data-p=width]) .pb-label{font-size:12px}
+body.phone.land #propbar.expanded .pb-group:has(.sw) .sw-custom input{min-width:0}
+body.phone.land #rail{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+body.phone.land #propbar{height:calc(var(--prop-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+body.phone.land:has(#propbar.expanded)::after{flex-basis:calc(var(--prop-h) + env(safe-area-inset-bottom))}
+body.phone.land #propbar.expanded{height:auto;padding-bottom:var(--sheet-pad)}
+body.phone #rail .ph-l{max-width:100%;white-space:nowrap}
+body.phone #rail [data-tool=blur] .ph-l{font-size:clamp(9px,2.65vw,11px)}
+body.phone.pan-photo #propbar>*{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes sheetUp{from{opacity:.45;translate:0 14px}to{opacity:1;translate:0 0}}
+  body.phone #propbar.expanded,body.phone #pop.open,body.phone #toolsModal.open .modal,body.phone #phSheet:not([hidden]){animation:sheetUp .15s ease-out}
+}
 </style>
 <meta name="description" content="Скриншоти й фото для навчальних матеріалів: кадрування, стрілки, текст, розмиття, нумерація кроків.">
 <!-- og -->
@@ -631,6 +759,7 @@ body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid but
     <button id="zoomFit" aria-label="Вписати в екран" data-tip="Вписати в екран">100%</button>
     <button data-act="zoomIn" aria-label="Збільшити"><span data-icon="plus"></span></button>
   </div>
+  <button class="btn btn-outline" id="wipeBtn" aria-label="Порівняти до і після" aria-pressed="false" data-tip="Перетягніть межу між оригіналом і корекцією"><span data-icon="splitView"></span><span>До / Після</span></button>
   <button class="btn btn-icon" id="focusBtn" aria-pressed="false" aria-label="Режим фокусу" data-tip="Показати або сховати панелі"><span data-icon="fit"></span></button>
   <button class="btn btn-outline" data-act="copy" id="btnCopy" data-tip="Копіювати зображення в буфер" data-kbd="Ctrl+Shift+C"><span data-icon="copy"></span><span class="hide-md">Копіювати</span></button>
   <div class="split">
@@ -653,6 +782,7 @@ body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid but
       <button class="rb-big" data-act="redo" id="btnRedo" data-tip="Повторити" data-kbd="Ctrl+Shift+Z"><span data-icon="redo"></span><span>Повторити</span></button>
     </div><div class="rg-cap">Дії</div></div>
     <div class="rg rg-tools"><div class="rg-body">
+      <button class="rb-big" id="pcPan" aria-pressed="false" aria-label="Переміщати фото" data-tip="Переміщати фото" data-kbd="Пробіл"><span data-icon="pan"></span><span>Рух</span></button>
       <button class="tool rb-big" data-tool="select" data-tip="Вибрати й перемістити" data-kbd="V"><span data-icon="cursor"></span><span>Вибрати</span></button>
       <button class="tool rb-big" data-tool="crop" data-tip="Обрізати" data-kbd="C"><span data-icon="crop"></span><span>Обрізати</span></button>
     </div><div class="rg-cap">Вибір</div></div>
@@ -738,6 +868,7 @@ body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid but
     <button class="tool" data-tool="eraser" data-tip="Гумка — видаляє позначки, не зачіпаючи скріншот" data-kbd="X"><span data-icon="eraser"></span><span class="key">X</span></button>
   </aside>
   <div id="viewport" data-cursor="crosshair">
+    <div id="compareLine" hidden role="slider" tabindex="0" aria-label="Межа порівняння" aria-valuemin="4" aria-valuemax="96"><i>До</i><span>↔</span><i>Після</i></div>
     <canvas hidden id="fingerLens" width="192" height="192" aria-hidden="true"></canvas>
     <div id="scene"><div id="framePrev" aria-hidden="true"></div><canvas id="canvas" width="0" height="0"></canvas></div>
     <div class="empty" id="empty">
@@ -765,7 +896,12 @@ body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid but
     </div>
     <div class="drop-hint" id="dropHint">Відпустіть, щоб відкрити зображення</div>
   </div>
+  <aside id="photoDock" aria-label="Редагування фото">
+    <div class="dockHead"><strong>Фото</strong><button id="closeDock">Готово</button></div>
+  </aside>
   <aside class="objs" id="objs" aria-label="Позначки на зображенні">
+    <div class="objs-head">Швидка корекція<button id="allAdjust">Усі параметри</button></div>
+    <div class="quickEdit"></div>
     <div class="objs-head">Швидкі дії</div>
     <div class="quickActions">
       <button data-act="rotR"><span data-icon="rotR"></span>Повернути</button>
@@ -773,7 +909,7 @@ body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid but
       <button data-tool="spot"><span data-icon="spot"></span>Підсвітити</button>
       <button data-tool="blur"><span data-icon="blur"></span>Приховати</button>
     </div>
-    <div class="objs-head">Позначки на зображенні</div>
+    <div class="objs-head">Позначки на зображенні <span id="objCount">0</span></div>
     <div class="objs-list" id="objList"></div>
 </aside>
 </div>
@@ -785,6 +921,7 @@ body.phone #rail .tool:active,body.phone .ap-cat:active,body.phone #toolGrid but
   <span id="stHint">Колесо миші — масштаб · Пробіл + тягнути — переміщення</span>
 </footer>
 
+<div id="sheetShade"></div>
 <div class="pop" id="pop"></div>
 
 <div class="overlay" id="newModal">
@@ -896,6 +1033,7 @@ const I = {
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   filters: '<circle cx="9" cy="9" r="6"/><circle cx="15" cy="9" r="6"/><circle cx="12" cy="15" r="6"/>',
+  splitView: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 2v20M6 12h3m6 0h3"/>',
   pan: '<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',
   tune: '<path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
   camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
@@ -985,7 +1123,49 @@ function saveStyles() { try { localStorage.setItem('snapedit_styles', JSON.strin
 const selObj = () => S.objects.find(o => o.id === S.selId) || null;
 
 /* ═══════════ ПЕРЕГЛЯД (зум / панорама) ═══════════ */
+// Розділений перегляд застосовується тільки до полотна, до малювання позначок.
+const line = $('#compareLine'), compareButton = $('#wipeBtn');
+let wipe = false, divider = .5;
+function positionDivider() {
+  line.hidden = !wipe || !S.doc || S.compare || onPhone();
+  if (line.hidden) return;
+  const {x,y,z} = S.view;
+  const top = Math.max(0,y), bottom = Math.min(viewport.clientHeight,y+S.doc.h*z);
+  const left = Math.max(0,x), right = Math.min(viewport.clientWidth,x+S.doc.w*z);
+  line.style.left = left + (right-left)*divider+'px';
+  line.style.top = top+'px'; line.style.height = Math.max(0,bottom-top)+'px';
+  line.setAttribute('aria-valuenow',Math.round(divider*100));
+}
+function toggleWipe(on) {
+  wipe = on; divider = .5;
+  compareButton.setAttribute('aria-pressed',on);
+  positionDivider(); render();
+}
+compareButton.onclick = () => toggleWipe(!wipe);
+line.onpointerdown = e => {
+  e.stopPropagation(); e.preventDefault();
+  line.setPointerCapture(e.pointerId);
+};
+line.onpointermove = e => {
+  if (!line.hasPointerCapture(e.pointerId)) return;
+  e.stopPropagation();
+  const r = viewport.getBoundingClientRect(), {x,z} = S.view;
+  const left = Math.max(0,x), right = Math.min(r.width,x+S.doc.w*z);
+  divider = clamp((e.clientX-r.left-left)/Math.max(1,right-left),.04,.96);
+  positionDivider(); render();
+};
+line.onkeydown = e => {
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation();
+  divider = clamp(divider+(e.key==='ArrowLeft'?-.04:.04),.04,.96);
+  positionDivider(); render();
+};
+$('#pcPan').onclick = () => {
+  const enabled = document.body.classList.toggle('desktop-pan');
+  $('#pcPan').setAttribute('aria-pressed',enabled);
+};
 function applyView() {
+  positionDivider();
   scene.style.transform = 'translate(' + S.view.x + 'px,' + S.view.y + 'px) scale(' + S.view.z + ')';
   $('#zoomFit').textContent = $('#zoomLabel').textContent = Math.round(S.view.z * 100) + '%';
   viewport.classList.toggle('px', S.view.z >= 2);
@@ -1224,8 +1404,12 @@ function renderInto(c, withUi) {
   const base = S.bases.get(d.baseId);
   if (base) {
     // фото з корекцією (шейдер), а анотації нижче лишаються як є
-    const ad = S.compare ? null : SnapAdjust.apply(base, S.adj);
+    const ad = withUi && S.compare ? null : SnapAdjust.apply(base, S.adj);
     c.drawImage(ad || base, 0, 0);
+    if (withUi && ad && wipe && !onPhone()) {
+      const x = clamp((line.offsetLeft-S.view.x)/S.view.z,0,d.w);
+      if (x>0) c.drawImage(base,0,0,x,d.h,0,0,x,d.h);
+    }
   }
   // спершу мозаїка, потім затемнення навколо підсвічених ділянок, зверху — позначки
   S.objects.forEach(o => { if (o.type === 'blur') drawObject(c, o); });
@@ -1447,7 +1631,7 @@ function setAdj(patch, opts) {
   if (opts && opts.commit) commit();
   document.dispatchEvent(new CustomEvent('snap-adj'));
 }
-function setCompare(on) { if (S.compare === !!on) return; S.compare = !!on; renderNow(); }
+function setCompare(on) { if (S.compare === !!on) return; S.compare = !!on; positionDivider(); renderNow(); }
 function afterChange() {
   $('#btnUndo').disabled = S.hidx <= 0;
   $('#btnRedo').disabled = S.hidx >= S.hist.length - 1;
@@ -1461,6 +1645,7 @@ function afterChange() {
 let baseSeq = 0;
 function addBase(cv) { const id = 'b' + Date.now().toString(36) + (++baseSeq); S.bases.set(id, cv); return id; }
 function newDoc(cv) {
+  if (wipe) toggleWipe(false);
   finishText();
   S.bases.clear();
   const id = addBase(cv);
@@ -1521,7 +1706,8 @@ function setTool(t) {
   finishText();
   if (S.tool === 'crop' && t !== 'crop') S.crop = null;
   panMode(false);
-  $('#propbar').classList.remove('expanded');
+  document.body.classList.remove('desktop-pan'); $('#pcPan').setAttribute('aria-pressed','false');
+  collapseProps();
   if (t !== 'crop' && !document.body.classList.contains('adj-mode')) $$('#rail [data-tool]').forEach(el => el.classList.toggle('recent',el.dataset.tool === t));
   S.tool = t; cropRatio = 0; $('#propbar').scrollLeft = 0; $('#propbar').scrollTop = 0;
   if (t === 'crop' && S.doc) { S.selId = null; S.crop = { x: 0, y: 0, w: S.doc.w, h: S.doc.h }; }
@@ -1611,7 +1797,7 @@ viewport.addEventListener('pointerdown', e => {
   if (pointers.size > 2) return;
   if (!S.doc) return;
   const hand = onPhone() && (document.body.classList.contains('pan-photo') || document.body.classList.contains('adj-mode'));
-  if (e.button === 1 || S.space || hand) {
+  if (e.button === 1 || S.space || hand || (!onPhone() && document.body.classList.contains('desktop-pan'))) {
     e.preventDefault();
     S.op = { kind: 'pan', hand, sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y };
     updateCursor();
@@ -2041,11 +2227,11 @@ function renderProps(onlyCrop) {
   const cur = o || S.styles[type] || {};
   const parts = [];
   const title = o ? 'Вибрано: ' + TOOL_NAMES[type].toLowerCase() : TOOL_NAMES[S.tool];
-  const canExpand = S.tool !== 'crop' && !['select','eraser','highlighter','spot','blur'].includes(type);
-  if (!canExpand) pb.classList.remove('expanded');
+  const canExpand = S.tool !== 'crop' && !['select','eraser'].includes(type);
+  if (!canExpand) collapseProps();
   if (canExpand) {
     const expanded = pb.classList.contains('expanded');
-    parts.push('<button class="ph-only moreProps" aria-label="Параметри інструмента" aria-expanded="'+expanded+'" data-p="expand">'+icon(expanded?'check':'tune')+'</button>');
+    parts.push('<button class="ph-only moreProps" aria-label="Параметри інструмента" aria-expanded="'+expanded+'" data-p="expand">'+icon('tune')+'<span>'+esc(TOOL_NAMES[type])+'</span><b>Готово</b></button>');
   }
   parts.push('<span class="pb-title">' + icon(o ? toolIcon(type) : toolIcon(S.tool)) + esc(title) + '</span>');
   if (S.tool === 'crop') {
@@ -2087,7 +2273,6 @@ function renderProps(onlyCrop) {
       parts.push('<span class="range"><span class="pb-label">Непрозорість</span><input type="range" aria-label="Непрозорість маркера" min="10" max="100" value="'+(cur.opacity||50)+'" data-p="opacity"><span>'+(cur.opacity||50)+'</span>%</span>');
       const widths = [12,18,22,24,34,48];
       parts.push(widthRow(widths));
-      parts.push('<select id="markerWidth" class="ph-only" aria-label="Товщина маркера">' + widths.map(w => '<option value="'+w+'" '+(cur.width===w?'selected':'')+'>'+w+' px</option>').join('')+'</select>');
       parts.push('<button data-p="straight" aria-pressed="'+!!S.styles.highlighter.straight+'" class="pb-btn" data-tip="Малювати маркером по прямій">Пряма</button>');
     }
     if (type === 'rect' || type === 'ellipse') parts.push('<span class="sep"></span><span class="pb-group"><span class="pb-label">Заливка</span><span class="seg">' + [['none', 'Без'], ['semi', 'Прозора'], ['solid', 'Суцільна']].map(f => '<button data-p="fill" data-v="' + f[0] + '" class="' + ((cur.fill || 'none') === f[0] ? 'on' : '') + '">' + f[1] + '</button>').join('') + '</span></span>');
@@ -2122,7 +2307,7 @@ $('#propbar').addEventListener('click', e => {
     case 'expand': {
       const expanded = $('#propbar').classList.toggle('expanded');
       b.setAttribute('aria-expanded',expanded);
-      b.innerHTML = icon(expanded?'check':'tune');
+      $('#toast').classList.remove('show');
       $('#propbar').scrollLeft = 0; $('#propbar').scrollTop = 0;
       break;
     }
@@ -2139,7 +2324,7 @@ $('#propbar').addEventListener('click', e => {
     case 'dim':
       if (o) S.objects.filter(x => x.type === 'spot').forEach(x => x.dim = +v);
       setProp('dim', +v); break;
-    case 'del': deleteSelected(); break;
+    case 'del': collapseProps(); deleteSelected(); break;
     case 'dup': duplicateSelected(); break;
     case 'front': if (o) { S.objects = S.objects.filter(x => x !== o).concat(o); commit(); render(); } break;
     case 'back': if (o) { S.objects = [o].concat(S.objects.filter(x => x !== o)); commit(); render(); } break;
@@ -2165,7 +2350,6 @@ $('#propbar').addEventListener('input', e => {
   }
 });
 $('#propbar').addEventListener('change', e => {
-  if (e.target.id === 'markerWidth') return setProp('width', +e.target.value);
   if (e.target.id === 'cropRatio') return presetCrop(e.target.value);
   const p = e.target.dataset.p;
   if (p === 'colorCustom' || p === 'strength' || p === 'opacity') { saveStyles(); if (selObj()) commit(); renderProps(); }
@@ -2237,7 +2421,7 @@ function framePopHtml() {
 function setFrame(k, v) {
   S.frame[k] = k === 'round' || k === 'shadow' ? v === 'true' : v;
   applyFramePreview(); commit(); fit();
-  if (pop.classList.contains('open')) pop.innerHTML = framePopHtml();
+  if (pop.classList.contains('open')) popContent(framePopHtml());
 }
 function fileStamp() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -2268,8 +2452,7 @@ $('#focusBtn').onclick = e => {
   fit();
 };
 $('#railFilters').onclick = () => {
-  $('#railAdj').click();
-  $('.ap-cat[data-cat="filters"]').click();
+  window.SnapAdjustUI.setMode(true,'filters');
 };
 $('#railAll').onclick = () => {
   const grid = $('#toolGrid');
@@ -2510,7 +2693,7 @@ function toast(msg, type, opts) {
   toastTimer = setTimeout(() => t.classList.remove('show'), opts.duration || 2800);
 }
 let confirmResolve = null;
-function openModal(id) { $('#toast').classList.remove('show'); $('#' + id).classList.add('open'); }
+function openModal(id) { collapseProps(); closePop(); $('#toast').classList.remove('show'); $('#' + id).classList.add('open'); }
 function closeModal(id) {
   if (id === 'captionModal') { caption = null; render(); }
   if (id === 'exportModal') { clearExport(); $('#exportBtn').focus({preventScroll:true}); }
@@ -2558,24 +2741,69 @@ document.addEventListener('mouseover', e => {
 document.addEventListener('mousedown', () => { clearTimeout(tipTimer); tip.classList.remove('show'); tipTarget = null; }, true);
 const pop = $('#pop');
 let popAnchor = null, popPick = null;
+// Одночасно відкрита тільки одна панель над полотном.
+function collapseProps() {
+  const pb = $('#propbar');
+  if (!pb.classList.contains('expanded')) return;
+  pb.classList.remove('expanded');
+  pb.scrollTop = pb.scrollLeft = 0;
+  pb.querySelector('.moreProps')?.setAttribute('aria-expanded','false');
+}
+function dismissSheet() {
+  if ($('#toolsModal').classList.contains('open')) closeModal('toolsModal');
+  else if (document.body.classList.contains('ph-sheet')) window.SnapPhone.closeMenu();
+  else if (pop.classList.contains('open')) closePop();
+  else collapseProps();
+}
+$('#sheetShade').onclick = dismissSheet;
+let sheetGesture = null;
+document.addEventListener('pointerdown',e => {
+  if (e.pointerType !== 'touch' || !onPhone()) return;
+  const header = e.target.closest('#propbar.expanded .moreProps,.sheetBar,#toolsModal .modal-head,.ph-grab');
+  if (header) sheetGesture = {id:e.pointerId,x:e.clientX,y:e.clientY,header};
+});
+document.addEventListener('pointercancel',() => { sheetGesture = null; });
+document.addEventListener('pointerup',e => {
+  if (!sheetGesture || sheetGesture.id !== e.pointerId) return;
+  const {header} = sheetGesture;
+  const dx=e.clientX-sheetGesture.x, dy=e.clientY-sheetGesture.y;
+  sheetGesture = null;
+  if (dy>44 && dy>Math.abs(dx)) {
+    e.preventDefault();
+    // Після свайпу браузер може надіслати клік по тому самому заголовку.
+    const ignore = ev => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+    header.addEventListener('click',ignore,{capture:true,once:true});
+    setTimeout(() => header.removeEventListener('click',ignore,true),220);
+    dismissSheet();
+  }
+});
+function popContent(html) {
+  const title = html.includes('class="fp"') ? 'Поля й тінь' : 'Масштаб';
+  pop.innerHTML = '<div class="sheetBar"><strong>'+title+'</strong><button data-dismiss>Готово</button></div>'+html;
+}
+
 function openPop(anchor, html, pick) {
   if (popAnchor === anchor && pop.classList.contains('open')) { closePop(); return; }
   popAnchor = anchor; popPick = pick;
-  pop.innerHTML = html;
+  collapseProps(); $('#toast').classList.remove('show');
+  popContent(html);
   pop.classList.add('open');
   const r = anchor.getBoundingClientRect(), w = pop.offsetWidth;
-  pop.style.top = (r.bottom + 6) + 'px';
+  pop.style.maxHeight = onPhone() ? '' : 'calc(100dvh - 16px)';
+  pop.scrollTop = 0;
+  pop.style.top = clamp(r.bottom+6,8,Math.max(8,innerHeight-pop.offsetHeight-8))+'px';
   pop.style.left = clamp(r.right - w, 8, window.innerWidth - w - 8) + 'px';
 }
 function closePop() { pop.classList.remove('open'); popAnchor = null; }
-pop.addEventListener('click', e => { const fb = e.target.closest('[data-f]'); if (fb) { setFrame(fb.dataset.f, fb.dataset.fv); return; } const b = e.target.closest('[data-v]'); if (b && popPick) { const f = popPick; closePop(); f(b.dataset.v); } });
-document.addEventListener('mousedown', e => { if (pop.classList.contains('open') && !pop.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop(); });
+pop.addEventListener('click', e => { if (e.target.closest('[data-dismiss]')) return closePop(); const fb = e.target.closest('[data-f]'); if (fb) { setFrame(fb.dataset.f, fb.dataset.fv); return; } const b = e.target.closest('[data-v]'); if (b && popPick) { const f = popPick; closePop(); f(b.dataset.v); } });
+document.addEventListener('mousedown', e => { if (!onPhone() && pop.classList.contains('open') && !pop.contains(e.target) && !(popAnchor && popAnchor.contains(e.target))) closePop(); });
 
 /* ═══════════ СТАТУС ═══════════ */
 function updateStatus() {
   if (!S.doc) { $('#stSize').textContent = ''; $('#stObjs').textContent = ''; return; }
   $('#stSize').innerHTML = 'Розмір: <b>' + S.doc.w + ' × ' + S.doc.h + '</b> px';
   const n = S.objects.length;
+  $('#objCount').textContent = n;
   $('#stObjs').innerHTML = 'Позначок: <b>' + n + '</b>';
   $('#stMeta').textContent = S.doc.w + ' × ' + S.doc.h + ' · ' + plural(n, 'позначка', 'позначки', 'позначок');
   renderObjList();
@@ -2587,9 +2815,9 @@ const OBJ_NAMES = { arrow: 'Стрілка', rect: 'Рамка', ellipse: 'Ов�
 let objListKey = '';
 function renderObjList() {
   const box = $('#objList');
-  if (!box || !$('#objs').offsetParent) return;
+  if (!box || onPhone()) return;
   // перебудовуємо лише коли змінився склад, вибір або підписи — не на кожен рух мишею
-  const key = S.selId + '|' + S.objects.map(o => o.id + (o.type === 'text' ? ':' + o.text : '') + (o.n ? ':' + o.n : '') + ':' + o.color).join(',');
+  const key = (S.doc?.baseId || '')+'|'+S.selId + '|' + S.objects.map(o => o.id + (o.type === 'text' ? ':' + o.text : '') + (o.n ? ':' + o.n : '') + ':' + o.color).join(',');
   if (key === objListKey) return;
   objListKey = key;
   if (!S.doc || !S.objects.length) { box.innerHTML = '<div class="objs-empty">' + (S.doc ? 'Позначок ще немає. Оберіть угорі стрілку, рамку чи текст і клацніть на зображенні.' : 'Тут з’являться стрілки, рамки й підписи, які ви додасте.') + '</div>'; return; }
@@ -2744,10 +2972,12 @@ document.addEventListener('drop', e => {
 const TOOL_KEYS = { KeyV: 'select', KeyC: 'crop', KeyA: 'arrow', KeyR: 'rect', KeyE: 'ellipse', KeyL: 'line', KeyP: 'pen', KeyH: 'highlighter', KeyT: 'text', KeyN: 'step', KeyB: 'blur', KeyF: 'spot', KeyX: 'eraser' };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if ($('#propbar').classList.contains('expanded')) { collapseProps(); return; }
     if (pop.classList.contains('open')) { closePop(); return; }
     const open = $$('.overlay.open');
     if (open.length) { closeModal(open[open.length - 1].id); return; }
   }
+  if (onPhone() && ($('#propbar').classList.contains('expanded') || pop.classList.contains('open') || document.body.classList.contains('ph-sheet'))) return;
   if (anyModal()) { if (e.key === 'Enter' && $('#newModal').classList.contains('open')) { e.preventDefault(); $('#newOk').click(); } return; }
   const inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName);
   if (inField) return;
@@ -2797,6 +3027,8 @@ let lastWidth = viewport.clientWidth, lastHeight = viewport.clientHeight;
 new ResizeObserver(() => {
   const w = viewport.clientWidth, h = viewport.clientHeight;
   if (S.doc && w && h) {
+    if (!onPhone()) collapseProps();
+    if (wipe && onPhone()) toggleWipe(false);
     if (S.view.z <= fitScale(lastWidth,lastHeight)+0.001) fit();
     else { S.view.x += (w-lastWidth)/2; S.view.y += (h-lastHeight)/2; applyView(); }
   }
