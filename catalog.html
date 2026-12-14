@@ -26,7 +26,7 @@
 <meta property="og:description" content="Безкоштовні інструменти для уроку: працюють просто в браузері, без реєстрації.">
 <meta property="og:url" content="https://tools.edvault.online/catalog">
 <link rel="canonical" href="https://tools.edvault.online/catalog">
-<meta property="og:image" content="https://tools.edvault.online/assets/og/tools.png?v=2">
+<meta property="og:image" content="https://tools.edvault.online/assets/og/tools.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Каталог інструментів — Edvault">
@@ -45,7 +45,7 @@
 <main class="wrap">
  <section class="hero">
   <h1>Інструменти</h1>
-  <p>Малюй, монтуй відео, пиши код і готуй матеріали для уроку.</p>
+  <p>Малюй, створюй музику, монтуй відео й пиши код.</p>
   <div class="search"><label><span id="glass"></span><input type="search" data-q enterkeyhint="go" autocapitalize="none" aria-label="Пошук у каталозі" autocomplete="off" placeholder="Знайти дошку, фото, відео…"><kbd>/</kbd></label><button id="clear" aria-label="Очистити пошук" hidden></button></div>
   <div class="art" aria-hidden="true"><svg viewBox="0 0 400 245"><g transform="rotate(-18 200 120)" fill="none"><ellipse cx="200" cy="120" rx="190" ry="88" opacity=".4"/><ellipse cx="200" cy="120" rx="141" ry="62" stroke-dasharray="3 6"/><circle cx="111" cy="49" r="5" fill="#fff"/><circle cx="310" cy="191" r="4" fill="#8884fa"/></g><path stroke-width="3" d="M126 191h14m-7-7v14M254 34h14m-7-7v14M24 94h10m-5-5v10"/></svg>
 <img alt="" src="icons/mindmap.svg" style="left:149px;top:66px;width:111px;transform:rotate(-10deg)">
@@ -70,6 +70,7 @@ const CATS = [["lesson","Урок"],["media","Медіа"],["text","Тексти
 const ITEMS = [
   {"id":"mindmap","cat":"lesson","name":"MindMap","desc":"Карти думок із кольоровими гілками, зображеннями, шаблонами й показом для класу.","icon":"mindmap","summary":"Збери ідеї в карту думок і презентуй її класу.","aliases":"майнд мапа майндмапа mind map ментальна карта карта думок","url":"mindmap"},
   {"id":"whiteboard","cat":"lesson","name":"Вайтборд","desc":"Дошка з олівцем, фігурами, стікерами й лазерною указкою. Відкриває PDF.","icon":"whiteboard","aliases":"дошку дошка whiteboard","url":"whiteboard"},
+  {"id":"music-studio","cat":"media","name":"Music Studio","desc":"Створюй біти, записуй мелодії та додавай власний голос. 36 звуків, 16 готових стилів і експорт у WAV просто в браузері.","icon":"music-studio","summary":"Складай біти, грай на клавішах і записуй власні треки.","aliases":"музика музичний музична студія мелодія мелодії піаніно гітара синтезатор ноти звук барабани біти ритм запис голосу аудіо music studio beats","url":"music-studio"},
   {"id":"snap-editor","cat":"media","name":"Редактор фото","desc":"Скриншоти зі стрілками, підписами, розмиттям і номерами кроків.","icon":"snap-editor","summary":"Відредагуй фото, додай підпис або розмий частину скриншота.","aliases":"скріншоти редактор фото","url":"snap-editor"},
   {"id":"pixel-editor","cat":"design","name":"Спрайт-редактор","desc":"Піксельна графіка й анімація: шари, теги кадрів, калька, плитка, експорт у GIF та аркуш.","icon":"pixel-editor","summary":"Намалюй персонажа по пікселях та оживи його в GIF.","url":"pixel-editor"},
   {"id":"videocut","cat":"media","name":"Відеоредактор","desc":"Різання, текст, стрілки, субтитри й музика. Експорт у MP4.","icon":"videocut","url":"https://videocut.edvault.online/"},

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs>
+  <linearGradient id="base" x1=".08" y1="0" x2=".85" y2="1">
+   <stop stop-color="#ab75ff"/><stop offset=".48" stop-color="#7842f0"/><stop offset="1" stop-color="#4520b6"/>
+  </linearGradient>
+  <radialGradient id="gloss" cx=".28" cy=".02" r=".86"><stop stop-color="#fff" stop-opacity=".33"/><stop offset=".66" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a0"/><stop offset="1" stop-color="#ffbf34"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dy="2" dx="0" stdDeviation="1.4" flood-color="#371178" flood-opacity=".48"/></filter>
+ </defs>
+ <rect width="64" height="64" rx="15" fill="url(#base)"/><rect width="64" height="64" rx="15" fill="url(#gloss)"/>
+ <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="white" stroke-opacity=".24" stroke-width="1.5"/>
+ <g filter="url(#shadow)">
+  <path d="M11 29v8m10-16v24m10-30v34m10-22v12" stroke="white" stroke-width="6.6" stroke-linecap="round"/>
+  <rect x="48" y="25" width="6.6" height="16" rx="3.3" fill="url(#gold)"/>
+  <circle cx="51.3" cy="17" r="4" fill="url(#gold)"/>
+ </g>
+</svg>

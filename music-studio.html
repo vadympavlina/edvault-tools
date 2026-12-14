@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fc">
+<title>Music Studio · Музична студія · Edvault</title>
+<meta name="description" content="Створюй біти, записуй мелодії та додавай власний голос. 36 звуків, 16 готових стилів і експорт у WAV просто в браузері.">
+<link rel="canonical" href="https://tools.edvault.online/music-studio">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Edvault">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Music Studio · Музична студія · Edvault">
+<meta property="og:description" content="Створюй біти, записуй мелодії та додавай власний голос. 36 звуків, 16 готових стилів і експорт у WAV просто в браузері.">
+<meta property="og:url" content="https://tools.edvault.online/music-studio">
+<meta property="og:image" content="https://tools.edvault.online/assets/og/tool-music-studio.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Music Studio в Edvault. Кольорові доріжки барабанів, баса й мелодії та клавіші піаніно.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Music Studio · Музична студія · Edvault">
+<meta name="twitter:description" content="Створюй біти, записуй мелодії та додавай власний голос. 36 звуків, 16 готових стилів і експорт у WAV просто в браузері.">
+<meta name="twitter:image" content="https://tools.edvault.online/assets/og/tool-music-studio.png">
+<link rel="apple-touch-icon" href="icons/music-studio-180.png">
+<link rel="icon" href="icons/music-studio.ico" sizes="32x32">
+<link rel="icon" href="icons/music-studio.svg" type="image/svg+xml">
+<link rel="stylesheet" href="textcraft/fonts.css">
+<link rel="stylesheet" href="music-studio-app/studio.css">
+<script>
+try {
+ const theme=localStorage.getItem('edvault-theme')||'auto';
+ if (theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme='dark';
+} catch {}
+</script>
+</head>
+<body>
+<header>
+ <div class="wrap head">
+  <div class="brand"><img src="icons/music-studio.svg" width="38" height="38" alt=""><b>Music Studio</b></div>
+  <i class="divider"></i>
+  <button id="project" class="project" aria-label="Назва та файли проєкту"><span id="title"></span><i data-i="down"></i></button>
+  <div class="actions">
+   <button id="undo" title="Скасувати (Ctrl Z)" data-i="undo"></button><button id="redo" title="Повторити (Ctrl Shift Z)" data-i="redo"></button>
+   <i class="divider"></i>
+   <button id="help" title="Як створити трек" data-i="help"></button>
+   <button id="theme" title="Змінити тему" data-i="moon"></button>
+   <button id="export" class="primary"><i data-i="download"></i><span>Експорт</span></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="panel transport" aria-label="Відтворення">
+  <div class="controls">
+   <button id="play" class="primary" title="Відтворити (Пробіл)" data-i="play"></button>
+   <button id="stop" title="На початок" data-i="stop"></button>
+   <button id="loop" title="Повтор треку" data-i="loop" aria-pressed="true"></button>
+  </div>
+  <div class="clock"><strong id="time">0:00</strong><span id="total"></span></div>
+  <div class="timeline">
+   <svg id="wave" preserveAspectRatio="none" viewBox="0 0 480 56" aria-hidden="true"></svg>
+   <input id="seek" type="range" value="0" min="0" max="63" aria-label="Позиція в треку">
+   <i id="cursor"></i>
+  </div>
+  <i class="divider"></i>
+  <div class="tempo">
+   <button id="minus" title="Повільніше" data-i="minus"></button>
+   <button id="tempo" title="Темп треку"><strong id="bpm"></strong><small>BPM</small></button>
+   <button id="plus" title="Швидше" data-i="plus"></button>
+  </div>
+  <i class="divider"></i>
+  <div class="volume"><button id="sound" title="Увімкнути або вимкнути звук" data-i="volume"></button><input type="range" id="gain" min="0" max="100" value="78" aria-label="Гучність"></div>
+ </section>
+ <section class="panel sequencer">
+  <div class="tools">
+   <div class="bars"><h2>Такт</h2><div id="pages"></div><button id="quick" title="Обрати такт"></button><button id="add" data-i="plus" title="Дублювати такт"></button><button id="more" title="Дії з тактом" data-i="more"></button></div>
+   <div class="right">
+    <button id="sounds" title="Бібліотека звуків"><i data-i="soundbank"></i><span>Звуки</span></button>
+    <button id="styles" class="soft"><i data-i="spark"></i>Стилі</button>
+    <button id="mic"><i data-i="mic"></i><span>Голос</span></button>
+    <button id="mix"><i data-i="mix"></i><span>Мікшер</span></button>
+   </div>
+  </div>
+  <div id="matrix"></div>
+  <div class="hint"><button id="extra"><i data-i="plus"></i>Доріжка</button><span><i data-i="tap"></i> <span id="tip">Торкнися клітинки, щоб змінити ритм.</span></span>
+   <div class="halves"><button id="left">1–8</button><button id="right">9–16</button></div>
+   <button id="clear" title="Очистити такт"><i data-i="erase"></i>Очистити такт</button>
+  </div>
+ </section>
+ <section class="panel keys">
+  <div class="tools">
+   <h2><i data-i="piano"></i> Клавіші</h2>
+   <button id="instrument"><span id="tone"></span><i data-i="down"></i></button>
+   <div class="octave"><button id="lower" title="Октава нижче" data-i="left"></button><span id="oct"></span><button id="higher" title="Октава вище" data-i="right"></button></div>
+   <button id="noteRec" aria-pressed="false"><i class="dot"></i><span>Запис нот</span></button>
+  </div>
+  <div id="keyboard"></div>
+ </section>
+ <div class="foot"><a href="catalog" title="До каталогу інструментів">Edvault</a><span id="footTip">Пробіл — відтворення · A–K — клавіші</span><button id="guide">Як грати? <i data-i="help"></i></button></div>
+</main>
+<dialog id="modal" aria-labelledby="caption">
+ <div class="dialogHead"><h2 id="caption"></h2><button id="close" title="Закрити" data-i="close"></button></div>
+ <div id="body"></div>
+</dialog>
+<input type="file" id="load" accept=".json,.edmusic,application/json" hidden>
+<input type="file" id="audioFile" accept="audio/*" hidden>
+<div id="status" role="status"></div>
+<script src="music-studio-app/bank.js"></script>
+<script src="music-studio-app/core.js"></script>
+<script src="music-studio-app/audio.js"></script>
+<script src="music-studio-app/editor.js"></script>
+<script src="music-studio-app/library.js"></script>
+<script src="music-studio-app/files.js"></script>
+</body></html>

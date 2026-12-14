@@ -22,7 +22,7 @@ try{
    });
    await step(width+' · головна, каталог та редактор',async()=>{
      await p.goto(server.url);
-     assert.equal(await p.locator('[data-cloud] .ti').count(),13);
+     assert.equal(await p.locator('[data-cloud] .ti').count(),14);
      assert.equal(await p.locator('[data-cat=lesson] li').count(),4);
      await p.goto(server.url+'/catalog');
      await p.fill('[data-q]','карта думок');

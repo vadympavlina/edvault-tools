@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url));
+const { bank, styles, preset } = runInNewContext(read('music-studio-app/bank.js') + '\n({bank,styles,preset})');
+
+test('Кожен стиль має власний біт, мелодію та коректний набір звуків', () => {
+  assert.equal(bank.size, 36);
+  assert.equal(styles.length, 16);
+  const beats = new Set();
+  for (const i of styles.keys()) {
+    const s = preset(i);
+    assert.equal(s.bars.length, 4);
+    assert.equal(s.sounds[6], 'voice');
+    assert.equal(s.muted.length, s.sounds.length);
+    assert.equal(s.levels.length, s.sounds.length);
+    assert.ok(s.bpm >= 55 && s.bpm <= 180);
+    beats.add(JSON.stringify(s.bars[0].slice(0, 3)));
+    for (const bar of s.bars) {
+      assert.equal(bar.length, 7);
+      for (let r = 0; r < 6; r++) {
+        assert.equal(bank.get(s.sounds[r]).pitched, r >= 3);
+        assert.equal(bar[r].length, 16);
+        assert.ok(bar[r].some(Boolean));
+        assert.ok(
+          bar[r].every((n) => n === 0 || (Number.isInteger(n) && (r < 3 ? n === 1 : n >= 24 && n <= 108))),
+        );
+      }
+      assert.deepEqual([...bar[6]], Array(16).fill(0));
+    }
+  }
+  assert.equal(beats.size, 16);
+});
+test('Порожній проєкт і шаблони незалежні', () => {
+  const s = preset(-1);
+  assert.ok(s.bars.flat(2).every((x) => x === 0));
+  s.bars[0][0][0] = 1;
+  assert.equal(s.bars[0][1][0], 0);
+  assert.equal(preset(-1).bars[0][0][0], 0);
+});
+test('Окремі іконки та зображення посилання', () => {
+  const html = read('music-studio.html').toString();
+  for (const path of [
+    'icons/music-studio.ico',
+    'icons/music-studio.svg',
+    'icons/music-studio-180.png',
+    'assets/og/tool-music-studio.png',
+  ]) {
+    assert.ok(html.includes(path));
+    assert.ok(read(path).length > 200);
+  }
+  const png = read('assets/og/tool-music-studio.png');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+});
