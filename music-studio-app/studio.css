@@ -415,49 +415,71 @@ html:has(dialog[open]){overflow:hidden}
  .track .tile{box-shadow:inset 0 -3px color-mix(in srgb,var(--color) 60%,transparent)}
 }
 
-/* Direct note entry. A light outline keeps the active step visible behind the picker. */
-#matrix .pad.editing{outline:3px solid var(--color);outline-offset:2px}
-#modal.notes{position:fixed;inset:var(--noteY,10px) auto auto var(--noteX,10px);margin:0;width:min(534px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:16px 18px;border-radius:20px;box-shadow:0 14px 55px #11163330,0 1px 5px #11163312}
-#modal.notes::backdrop{background:#19234824}
-[data-theme=dark] #modal.notes::backdrop{background:#0006}
-.notes .dialogHead{margin:0 0 10px}
-.notes .dialogHead h2{font-size:19px;padding-bottom:18px}
-.notes .dialogHead #close{width:42px;min-height:42px}
-.noteContext{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:-29px;align-self:start;pointer-events:none}
-.noteContext i{width:8px;height:8px;border-radius:50%;background:var(--track)}
-.noteChoices{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-.noteChoices.sharps{grid-template-columns:repeat(5,minmax(0,1fr))}
-#body .noteChoices button{
- --note:hsl(calc(350deg + var(--shade)*43deg),68%,47%);
- display:flex;flex-direction:column;gap:4px;min-height:66px;padding:6px 0;
- background:color-mix(in srgb,var(--note) 11%,var(--surface));
- border:1px solid color-mix(in srgb,var(--note) 22%,var(--surface));
- border-bottom:4px solid var(--note);font-size:16px;letter-spacing:-.35px;font-weight:660
+/* One ribbon per held note, with each step still available to touch. */
+.pad.more{border-top-right-radius:3px;border-bottom-right-radius:3px}
+.pad.held{overflow:visible;border-top-left-radius:3px;border-bottom-left-radius:3px}
+.pad.held::before{content:'';position:absolute;right:calc(100% - 1px);width:calc(var(--col) + 2px);inset-block:3px 5px;background:var(--color);pointer-events:none}
+.pad.held:first-child::before{width:calc(var(--wide) + 2px)}
+.pad.editing:not(.held){outline:2px solid color-mix(in srgb,var(--color) 55%,var(--fg));outline-offset:-2px}
+.pad.held .tie{position:absolute;right:0;width:calc(100% + var(--col));height:3px;background:#ffffff91;border-radius:5px}
+.pad.held:first-child .tie{width:calc(100% + var(--wide))}
+.pad.held:not(.more) .tie{right:17%;width:calc(83% + var(--col))}
+.pad.held:first-child:not(.more) .tie{width:calc(83% + var(--wide))}
+.pad.held:not(.more)::after{width:3px;height:40%;border-radius:2px;background:#fff;position:absolute;right:16%}
+.pad.stacked{flex-direction:column;gap:4px;font-size:11px;white-space:nowrap}
+.stacked i{display:flex;gap:2px}
+.stacked i b{height:4px;width:4px;background:white;border-radius:50%}
+@container(max-width:190px){
+ .stacked span{display:none}
+ .stacked::before{content:attr(data-mini);font-size:12px}
+ .stacked i b{width:3px;height:3px}
+ .stacked i{gap:1px}
 }
-#body .sharps button{--note:#717890;min-height:52px;font-size:14px;gap:1px}
-.noteChoices small{font-size:12px;font-weight:540;color:var(--muted);letter-spacing:0}
-#body .noteChoices button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
-#body .noteChoices button:active{transform:translateY(2px)}
-#body .noteTools,#body .noteTools div{display:flex;align-items:center;justify-content:space-between;gap:7px}
-#body .noteTools button{padding-inline:12px;min-height:42px;font-size:14px}
-#body .noteTools button[aria-pressed=true]{color:var(--accent);background:var(--tint)}
-#register{font-size:13px;font-weight:550;min-width:66px;text-align:center}
-#body #removeNote{background:color-mix(in srgb,#fb5265 9%,var(--surface));color:#bf3248}
-[data-theme=dark] #body #removeNote{color:#ff91a7}
-@media(hover:hover){
- #body .noteChoices button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
- .melody .pad[aria-pressed=false]:hover:after{content:'+';font-size:19px;color:var(--color)}
+.hint #tipLine,#lengthTools,.noteMode,.modeStrip,#chordShelf{display:flex;align-items:center}
+.hint #tipLine,.hint #lengthTools{justify-content:center;min-height:40px}
+#tipLine .icon,#hearEvent,#listenKeys{color:var(--accent)}
+#duration{min-width:66px;text-align:center;font-weight:620;font-variant-numeric:tabular-nums}
+#lengthTools button[data-i]{background:var(--soft);border-radius:10px}
+#lengthTools #eraseEvent{margin-left:10px;background:none;color:#d14362}
+#lengthTools #hearEvent{margin-right:10px;padding-inline:9px}
+.modeStrip{gap:10px;margin-left:auto}
+.noteMode{background:var(--soft);padding:3px;border-radius:13px}
+.noteMode button{min-height:35px;font-size:13px;color:var(--muted);border-radius:10px}
+.noteMode button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 5px #20224a16;color:var(--accent)}
+#listenKeys{font-size:13px;gap:6px;min-width:80px;padding-inline:6px}
+#listenKeys .icon{width:17px}
+#chordShelf{margin-top:9px;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#chordShelf>span{margin-right:8px}
+#chordShelf button{font-size:13px;min-height:36px;border:1px solid var(--line)}
+#chordShelf button[aria-pressed=true]{border-color:var(--stroke)}
+#chordShelf #resetKeys{margin-left:auto;border:0}
+.key.picked:not(.lit){background:color-mix(in srgb,var(--color) 16%,white);color:#222741;box-shadow:inset 0 -6px var(--color);border-color:var(--color)}
+.key.picked span{color:inherit}
+.key.black.picked:not(.lit){background:color-mix(in srgb,var(--color) 56%,#17182d);color:#fff}
+@media(max-width:1050px){
+ .keys h2{display:none}
+ #instrument{margin:0}
+}
+@media(min-width:761px) and (max-width:940px){
+ .keys .tools,.modeStrip{gap:3px}
+ .keys .tools button:not([data-i]){padding-inline:8px;font-size:13px}
+ #tone{max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .octave button{width:24px}
 }
 @media(max-width:760px){
- .hint{flex-wrap:wrap;row-gap:3px}
- .hint>span{display:flex;order:4;justify-content:center;width:100%;font-size:12px;gap:5px;padding:5px 0 2px}
- .hint>span .icon{color:var(--accent)}
-}
-@media(max-width:560px){
- #modal.notes{inset:auto 0 0;width:100%;padding:14px 15px calc(14px + env(safe-area-inset-bottom));border-radius:21px 21px 0 0}
- #modal.notes.dockTop{inset:0 0 auto;border-radius:0 0 21px 21px;padding-top:calc(14px + env(safe-area-inset-top))}
- .noteChoices{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
- #body .noteChoices button{min-height:54px;font-size:17px;gap:1px;padding-block:4px}
- #body .sharps button{min-height:46px;font-size:13px;letter-spacing:-.4px}
- #body .noteTools button{min-height:44px}
+ .half .group:nth-child(4) .pad.held:first-child::before{display:none}
+ .half .group:nth-child(4) .pad.held:first-child{overflow:hidden}
+ .hint{flex-wrap:wrap}
+ .hint #tipLine,#lengthTools{order:4;width:100%;font-size:12px;gap:5px;text-align:center}
+ .hint #tipLine{padding-inline:8px;line-height:1.32}
+ #lengthTools #hearEvent,#lengthTools #eraseEvent{margin:0}
+ #lengthTools #hearEvent{min-width:0;flex:0 1 auto;padding:0 3px}
+ #eventName,#picked{font-size:12px;line-height:1.25}
+ .modeStrip{order:4;justify-content:space-between;width:100%;margin-top:3px}
+ #chordShelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 36px;gap:4px}
+ #chordShelf span{display:none}
+ #chordShelf #resetKeys{margin:0;background:var(--soft)}
+ #chordShelf button{padding:0 2px;min-height:42px;font-size:12px;line-height:1.1}
+ #listenKeys{max-width:48%;padding:0 3px}
+ .keys #keyboard{margin-top:7px}
 }

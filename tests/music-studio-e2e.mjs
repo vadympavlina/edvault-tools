@@ -61,46 +61,106 @@ try {
       await hit('#blank');
       assert.equal(await p.locator('.pad[aria-pressed=true]').count(), 0);
     });
-    await step(width + ' · вибір ноти в клітинці без гри на клавішах', async () => {
-      const cell = '.pad[data-r="4"][data-j="1"]';
-      const readNote = () => p.evaluate(() => song.bars[0][4][1]);
-      await hit(cell);
-      assert.equal(await p.locator('.notes [data-pitch]:visible').count(), 8);
-      assert.equal(await readNote(), 0);
-      await hit('[data-pitch="64"]');
-      assert.equal(await readNote(), 64);
-      assert.equal(await p.getAttribute(cell, 'data-letter'), 'E');
-      await hit(cell);
-      assert.equal(await p.getAttribute('[data-pitch="64"]', 'aria-pressed'), 'true');
-      await hit('#octUp');
-      await hit('#accidentals');
-      await hit('[data-pitch="78"]');
-      assert.equal(await readNote(), 78);
-      await hit(cell);
-      assert.equal(await p.getAttribute('[data-pitch="78"]', 'aria-pressed'), 'true');
-      await p.keyboard.press('Escape');
-      assert.equal(await readNote(), 78);
-      await hit(cell);
-      await hit('#removeNote');
-      assert.equal(await readNote(), 0);
-      await hit('#undo');
-      assert.equal(await readNote(), 78);
-      await hit('#redo');
-      assert.equal(await readNote(), 0);
-      await hit('[data-r="1"][data-j="2"]');
+    const cell = (j) => '.pad[data-r="4"][data-j="' + j + '"]';
+    const key = (n) => '.key[data-note="' + n + '"]';
+    const readNote = (j) => p.evaluate((i) => song.bars[0][4][i], j);
+    const drag = async (from, to, dy = 0) => {
+      await p.locator(cell(from)).scrollIntoViewIfNeeded();
+      const a = await p.locator(cell(from)).boundingBox(),
+        b = await p.locator(cell(to)).boundingBox();
+      const x = a.x + a.width / 2,
+        y = a.y + a.height / 2,
+        end = b.x + b.width / 2;
+      if (mobile) {
+        const cdp = await ctx.newCDPSession(p);
+        const move = (type, t) =>
+          cdp.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: type === 'touchEnd' ? [] : [{ x: x + (end - x) * t, y: y + dy * t }],
+          });
+        await move('touchStart', 0);
+        for (let i = 1; i <= 6; i++) await move('touchMove', i / 6);
+        await move('touchEnd', 1);
+        await cdp.detach();
+      } else {
+        await p.mouse.move(x, y);
+        await p.mouse.down();
+        await p.mouse.move(end, y + dy, { steps: 8 });
+        await p.mouse.up();
+      }
+    };
+    await step(width + ' · клавіша, клітинка, тривалість і сусідні ноти', async () => {
+      if (mobile) {
+        await drag(1, 1, -100);
+        assert.equal(await readNote(1), 0);
+        await p.evaluate(() => window.scrollTo(0, 0));
+      }
+      await hit(key(64));
+      await hit(cell(1));
       assert.equal(await p.locator('dialog[open]').count(), 0);
+      assert.equal(await readNote(1), 64);
+      assert.equal(await p.getAttribute(cell(1), 'data-letter'), 'E');
+      await hit(cell(1));
+      assert.equal(await readNote(1), 0);
+      await hit(cell(6));
+      await drag(1, 7);
+      assert.deepEqual(await readNote(1), { notes: [64], length: 5 });
+      assert.equal(await readNote(6), 64);
+      assert.ok(await p.isDisabled('#longer'));
+      await drag(5, 3);
+      assert.deepEqual(await readNote(1), { notes: [64], length: 3 });
+      await hit('#undo');
+      assert.deepEqual(await readNote(1), { notes: [64], length: 5 });
+      await hit('#redo');
+      await hit(cell(2));
+      await hit('#shorter');
+      await hit('#shorter');
+      assert.equal(await readNote(1), 64);
+      await hit('#eraseEvent');
+      assert.equal(await readNote(1), 0);
+      await hit(cell(6));
+      await hit('[data-r="1"][data-j="2"]');
       assert.equal(await p.evaluate(() => song.bars[0][1][2]), 1);
       await hit('[data-r="1"][data-j="2"]');
-      assert.equal(await p.evaluate(() => song.bars[0][1][2]), 0);
+    });
+    await step(width + ' · власні та готові акорди, перехід через крок 8, файл проєкту', async () => {
+      await hit('#chordMode');
+      for (const n of [60, 64, 67]) await hit(key(n));
+      assert.equal(await p.locator('.key.picked').count(), 3);
+      await hit('#listenKeys');
+      await hit(cell(1));
+      assert.deepEqual(await readNote(1), { notes: [60, 64, 67], length: 1 });
+      await hit('#resetKeys');
+      await hit(key(71));
+      await hit(cell(1));
+      assert.deepEqual(await readNote(1), { notes: [60, 64, 67, 71], length: 1 });
+      await hit(cell(1));
+      await drag(1, 4);
+      const triad = { notes: [60, 64, 67], length: 4 };
+      assert.deepEqual(await readNote(1), triad);
+      await hit('[data-triad="2,5,9"]');
+      await hit(cell(7));
+      await hit('#longer');
+      if (mobile) await hit('#right');
+      assert.ok(await p.locator(cell(8) + '.held').isVisible());
+      assert.deepEqual(await readNote(7), { notes: [62, 65, 69], length: 2 });
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      await hit('#project');
+      const buffer = await save('#save');
+      assert.equal(JSON.parse(buffer).edvaultMusic, 3);
+      await hit('#clear');
+      await hit('#project');
+      await p.setInputFiles('#load', { name: 'chords.edmusic', mimeType: 'application/json', buffer });
+      await p.waitForSelector('.stacked');
+      assert.deepEqual(await readNote(1), triad);
+      await hit('#styles');
+      await hit('#blank');
     });
     await step(width + ' · нота лишається в обраному такті під час відтворення', async () => {
       await hit('#add');
       await hit('#stop');
       await hit('#play');
       await hit('.pad[data-r="3"][data-j="0"]');
-      await p.waitForFunction(() => current >= 16);
-      assert.equal(await p.evaluate(() => page), 0);
-      await hit('[data-pitch="36"]');
       await p.waitForFunction(() => page === 1);
       await hit('#stop');
       assert.deepEqual(await p.evaluate(() => song.bars.map((bar) => bar[3][0])), [36, 0]);
@@ -119,8 +179,8 @@ try {
       assert.equal(await p.locator('[data-sound]').count(), 36);
       await hit('[data-sound="kalimba"]');
       await hit('#apply');
+      await hit(key(64));
       await hit('.pad[data-r="7"][data-j="2"]');
-      await hit('[data-pitch="64"]');
       assert.equal(await p.evaluate(() => song.bars[0][7][2]), 64);
       await hit('#undo');
       await hit('#redo');
@@ -146,7 +206,7 @@ try {
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
     });
     if (!mobile) {
-      await step('Тестовий мікрофон, проєкти обох версій та експорт', async () => {
+      await step('Тестовий мікрофон, проєкти трьох версій та експорт', async () => {
         await hit('#mic');
         await hit('#capture');
         await p.waitForFunction(() => document.getElementById('capture').textContent.includes('Завершити'));
@@ -183,6 +243,9 @@ try {
         );
         assert.ok(await p.evaluate(() => voices.get(song.sample).duration > 0.25));
         const old = JSON.parse(file);
+        old.edvaultMusic = 2;
+        await reload(Buffer.from(JSON.stringify(old)));
+        assert.equal(await p.evaluate(() => song.sounds[7]), 'kalimba');
         old.edvaultMusic = 1;
         delete old.sounds;
         for (const list of [old.muted, old.levels, ...old.bars]) list.length = 7;
@@ -197,6 +260,32 @@ try {
         await hit('#mic');
         await p.setInputFiles('#audioFile', { name: 'wave.wav', mimeType: 'audio/wav', buffer: audio });
         await p.waitForSelector('#modal', { state: 'hidden' });
+      });
+      await step('WAV зберігає три висоти акорду до кінця довгої ноти', async () => {
+        await load();
+        const levels = await p.evaluate(async () => {
+          song = preset(-1);
+          song.bpm = 120;
+          const notes = [60, 64, 67];
+          song.bars[0][4][0] = makeEvent(notes, 12);
+          const pcm = new Int16Array(await (await bounce(1)).arrayBuffer(), 44);
+          // Measure each fundamental near the end of the hold and after release.
+          function amplitude(n, start) {
+            const delta = (2 * Math.PI * 440 * 2 ** ((n - 69) / 12)) / 44100;
+            let real = 0,
+              imag = 0;
+            for (let i = start; i < start + 8820; i++) {
+              real += pcm[i] * Math.cos(delta * i);
+              imag += pcm[i] * Math.sin(delta * i);
+            }
+            return Math.hypot(real, imag) / 8820;
+          }
+          return notes.map((n) => [amplitude(n, 52920), amplitude(n, 79380)]);
+        });
+        assert.ok(
+          levels.every(([held, tail]) => held > 100 && held > tail * 2),
+          JSON.stringify(levels),
+        );
       });
       await step('Усі 36 звуків і 16 треків дають ненульовий сигнал', async () => {
         await load();

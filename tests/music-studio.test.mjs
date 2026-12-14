@@ -55,3 +55,43 @@ test('Окремі іконки та зображення посилання', (
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
 });
+
+const { makeEvent, startAt, roomFor, recordEvent, validLane } = runInNewContext(
+  read('music-studio-app/score.js') + '\n({makeEvent,startAt,roomFor,recordEvent,validLane})',
+);
+test('Акорд займає кілька кроків без повторних атак і не перекриває наступну ноту', () => {
+  const lane = Array(16).fill(0);
+  lane[1] = makeEvent([67, 60, 64, 60], 5);
+  lane[6] = 72;
+  assert.deepEqual([...lane[1].notes], [60, 64, 67]);
+  assert.equal(startAt(lane, 5), 1);
+  assert.equal(startAt(lane, 6), 6);
+  assert.equal(roomFor(lane, 1), 5);
+  assert.equal(validLane(lane, true, 3), true);
+  assert.equal(validLane(lane, true, 2), false);
+  assert.equal(validLane(lane, false, 3), false);
+  lane[1].length = 6;
+  assert.equal(validLane(lane, true, 3), false);
+});
+test('Одночасні натискання записуються в акорд, наступна атака завершує довгу ноту', () => {
+  const lane = Array(16).fill(0);
+  lane[0] = makeEvent([36], 9);
+  recordEvent(lane, 5, [60, 64]);
+  recordEvent(lane, 5, [67]);
+  assert.equal(lane[0].length, 5);
+  assert.deepEqual([...lane[5].notes], [60, 64, 67]);
+  assert.equal(validLane(lane, true, 3), true);
+  assert.equal(makeEvent([67]), 67);
+  assert.equal(makeEvent([]), 0);
+});
+test('Імпорт не приймає недопустимі ноти, дублікати й вихід за межі такту', () => {
+  const lane = Array(16).fill(0);
+  for (const notes of [[], [60, 60], [61.5], [null], [109], [23], [60, 61, 62, 63, 64, 65, 66]]) {
+    lane[15] = { notes, length: 1 };
+    assert.equal(validLane(lane, true, 3), false);
+  }
+  for (const length of [0, 2, 1.5, '1']) {
+    lane[15] = { notes: [60], length };
+    assert.equal(validLane(lane, true, 3), false);
+  }
+});

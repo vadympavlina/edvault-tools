@@ -25,7 +25,7 @@
 <link rel="icon" href="icons/music-studio.ico" sizes="32x32">
 <link rel="icon" href="icons/music-studio.svg" type="image/svg+xml">
 <link rel="stylesheet" href="textcraft/fonts.css">
-<link rel="stylesheet" href="music-studio-app/studio.css?v=2">
+<link rel="stylesheet" href="music-studio-app/studio.css?v=3">
 <script>
 try {
  const theme=localStorage.getItem('edvault-theme')||'auto';
@@ -81,7 +81,15 @@ try {
    </div>
   </div>
   <div id="matrix"></div>
-  <div class="hint"><button id="extra"><i data-i="plus"></i>Доріжка</button><span><i data-i="tap"></i> <span id="tip">Торкнися клітинки мелодії та вибери ноту.</span></span>
+  <div class="hint"><button id="extra"><i data-i="plus"></i>Доріжка</button>
+   <span id="tipLine"><i data-i="tap"></i><span id="tip">Обери клавішу й торкнися клітинки. Потягни вправо, щоб подовжити.</span></span>
+   <div id="lengthTools" hidden>
+    <button id="hearEvent" title="Послухати ноти"><i data-i="volume"></i><span id="eventName"></span></button>
+    <button id="shorter" data-i="minus" title="Скоротити на крок"></button>
+    <span id="duration" aria-live="polite"></span>
+    <button id="longer" data-i="plus" title="Подовжити на крок"></button>
+    <button id="eraseEvent" data-i="erase" title="Стерти звук повністю"></button>
+   </div>
    <div class="halves"><button id="left">1–8</button><button id="right">9–16</button></div>
    <button id="clear" title="Очистити такт"><i data-i="erase"></i>Очистити такт</button>
   </div>
@@ -91,7 +99,22 @@ try {
    <h2><i data-i="piano"></i> Клавіші</h2>
    <button id="instrument"><span id="tone"></span><i data-i="down"></i></button>
    <div class="octave"><button id="lower" title="Октава нижче" data-i="left"></button><span id="oct"></span><button id="higher" title="Октава вище" data-i="right"></button></div>
+   <div class="modeStrip">
+    <div class="noteMode" role="group" aria-label="Режим клавіш">
+     <button id="singleMode" aria-pressed="true">Нота</button>
+     <button id="chordMode" aria-pressed="false">Акорд</button>
+    </div>
+    <button id="listenKeys" title="Послухати вибрані ноти"><i data-i="volume"></i><span id="picked" aria-live="polite"></span></button>
+   </div>
    <button id="noteRec" aria-pressed="false"><i class="dot"></i><span>Запис нот</span></button>
+  </div>
+  <div id="chordShelf" hidden>
+   <span>Готові акорди</span>
+   <button data-triad="0,4,7">До мажор</button>
+   <button data-triad="2,5,9">Ре мінор</button>
+   <button data-triad="4,7,11">Мі мінор</button>
+   <button data-triad="0,5,9">Фа мажор</button>
+   <button id="resetKeys" aria-label="Скинути вибрані клавіші" title="Скинути вибрані клавіші"><i data-i="close"></i><span>Скинути</span></button>
   </div>
   <div id="keyboard"></div>
  </section>
@@ -104,10 +127,11 @@ try {
 <input type="file" id="load" accept=".json,.edmusic,application/json" hidden>
 <input type="file" id="audioFile" accept="audio/*" hidden>
 <div id="status" role="status"></div>
-<script src="music-studio-app/bank.js"></script>
-<script src="music-studio-app/core.js"></script>
-<script src="music-studio-app/audio.js?v=2"></script>
-<script src="music-studio-app/editor.js?v=2"></script>
-<script src="music-studio-app/library.js"></script>
-<script src="music-studio-app/files.js?v=2"></script>
+<script src="music-studio-app/bank.js?v=3"></script>
+<script src="music-studio-app/core.js?v=3"></script>
+<script src="music-studio-app/score.js?v=3"></script>
+<script src="music-studio-app/audio.js?v=3"></script>
+<script src="music-studio-app/editor.js?v=3"></script>
+<script src="music-studio-app/library.js?v=3"></script>
+<script src="music-studio-app/files.js?v=3"></script>
 </body></html>

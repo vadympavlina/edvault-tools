@@ -56,18 +56,23 @@ function resetBus() {
     old.echo.disconnect();
   }, 60);
 }
-function synth(c, m, id, n, t, g, clip) {
+function synth(c, m, id, n, t, g, clip, hold = 0) {
   const out = c.createGain();
   out.gain.value = g / 100;
   out.connect(m.input);
   if (bank.get(id)?.pitched && n >= 48) out.connect(m.echo);
   const hz = 440 * Math.pow(2, (n - 69) / 12);
-  function env(src, end, strength, attack = 0.003, delay = 0) {
+  function env(src, end, strength, attack = 0.003, delay = 0, sustain = 0) {
     const v = c.createGain(),
       start = t + delay;
     v.gain.setValueAtTime(0, start);
     v.gain.linearRampToValueAtTime(strength, start + attack);
-    v.gain.exponentialRampToValueAtTime(0.00008, start + end);
+    if (sustain) {
+      // Sustain the oscillator, not the attack noise, through the requested steps.
+      const release = start + sustain;
+      v.gain.exponentialRampToValueAtTime(strength * 0.53, release - 0.025);
+      v.gain.exponentialRampToValueAtTime(0.00008, release + 0.012);
+    } else v.gain.exponentialRampToValueAtTime(0.00008, start + end);
     src.connect(v);
     v.connect(out);
   }
@@ -76,9 +81,9 @@ function synth(c, m, id, n, t, g, clip) {
     src.type = type;
     src.frequency.setValueAtTime(f, t);
     if (to) src.frequency.exponentialRampToValueAtTime(to, t + 0.087);
-    env(src, end, level, attack);
+    env(src, end, level, hold ? Math.min(attack, hold * 0.5) : attack, 0, hold);
     src.start(t);
-    src.stop(t + end + 0.01);
+    src.stop(t + (hold ? hold + 0.025 : end + 0.01));
   }
   function noise(type, hz, end, level, delay = 0) {
     if (!noises.has(c)) {
@@ -405,18 +410,24 @@ function synth(c, m, id, n, t, g, clip) {
       break;
   }
 }
-function fire(c, m, pos, t, track = song) {
+function soundEvent(c, mix, track, r, value, time, steps = spanOf(value)) {
+  const voicesAtStep = pitches(value);
+  const gain = track.levels[r] / Math.sqrt(voicesAtStep.length || 1);
+  const hold = steps > 1 ? (steps * 15) / track.bpm : 0;
+  for (const n of voicesAtStep) synth(c, mix, track.sounds[r], n, time, gain, voices.get(track.sample), hold);
+}
+function fire(c, m, pos, t, track = song, resume = false) {
   const data = track.bars[Math.floor(pos / 16)],
     j = pos % 16;
   data.forEach((lane, r) => {
-    if (lane[j] && !track.muted[r] && track.levels[r] > 0)
-      synth(c, m, track.sounds[r], lane[j], t, track.levels[r], voices.get(track.sample));
+    if (track.muted[r] || !track.levels[r]) return;
+    const from = resume ? startAt(lane, j) : j;
+    if (lane[from]) soundEvent(c, m, track, r, lane[from], t, spanOf(lane[from]) - (j - from));
   });
 }
 function preview(r, n = chosen[r], force = false) {
   unlock();
-  if (!song.muted[r] || force)
-    synth(ctx, bus, song.sounds[r], n, ctx.currentTime + 0.005, song.levels[r], voices.get(song.sample));
+  if (!song.muted[r] || force) soundEvent(ctx, bus, song, r, n, ctx.currentTime + 0.005);
 }
 const stamp = (secs) => Math.floor(secs / 60) + ':' + String(Math.floor(secs % 60)).padStart(2, '0');
 function clock(pos) {
@@ -435,7 +446,7 @@ function wave() {
     const pos = (i * len) / 120,
       bar = song.bars[Math.floor(pos / 16)];
     const weight = bar.reduce(
-      (sum, l, r) => sum + (!song.muted[r] && l[Math.floor(pos) % 16] ? song.levels[r] / 100 : 0),
+      (sum, l, r) => sum + (!song.muted[r] && l[startAt(l, Math.floor(pos) % 16)] ? song.levels[r] / 100 : 0),
       0,
     );
     const h = Math.min(
@@ -453,7 +464,7 @@ function scheduler() {
   if (anchor + next * step() < now - 0.09) next = Math.max(next, Math.floor((now - anchor) / step()));
   while (anchor + next * step() <= now + 0.085) {
     if (!repeat && next >= size()) break;
-    fire(ctx, bus, next % size(), Math.max(now, anchor + next * step()));
+    fire(ctx, bus, next % size(), Math.max(now, anchor + next * step()), song, next === cycleStart);
     next++;
   }
 }
@@ -462,11 +473,11 @@ function animate() {
   if (!playing) return;
   const pos = Math.max(cycleStart, (ctx.currentTime - anchor) / step());
   if (!repeat && pos >= size()) {
-    halt(!modal.classList.contains('notes'));
+    halt();
     return;
   }
   current = Math.floor(pos) % size();
-  if (current !== last && !modal.classList.contains('notes')) {
+  if (current !== last && !paint) {
     last = current;
     const bar = Math.floor(current / 16),
       side = Math.floor((current % 16) / 8);
@@ -487,9 +498,7 @@ function animate() {
 function transport() {
   decorate($('play'), playing ? 'pause' : 'play', playing ? 'Пауза (Пробіл)' : 'Відтворити (Пробіл)');
   $('noteRec').setAttribute('aria-pressed', recording);
-  $('tip').textContent = recording
-    ? 'Грай на клавішах. Ноти з’являються в такті.'
-    : 'Торкнися клітинки мелодії та вибери ноту.';
+  refreshGuide();
 }
 function start(pos = current) {
   unlock();

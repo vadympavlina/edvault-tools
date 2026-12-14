@@ -103,15 +103,68 @@ $('add').onclick = () => {
   add(true);
   say('Копію такту додано поруч');
 };
-function padLabel(r, j, n) {
-  return soundName(r) + ', крок ' + (j + 1) + (n && pitched(r) ? ', ' + pitch(n) + (Math.floor(n / 12) - 1) : '');
-}
 const letter = (n) => ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][n % 12];
-function padText(r, n) {
-  return n && pitched(r) ? pitch(n) : '';
+let chordMode = false,
+  chord = [],
+  pickedByHand = false;
+let selection = null,
+  paint = null;
+const selectedNotes = (r = tone) => (chordMode ? chord : [chosen[pickedByHand ? tone : r]]);
+const labelNotes = (ns) => ns.map((n) => pitch(n) + (Math.floor(n / 12) - 1)).join(' · ');
+const shortNotes = (ns) => ns.map(letter).join(' ');
+const displayNotes = (ns) => (ns.length <= 3 ? ns.map(pitch).join(' ') : shortNotes(ns));
+function stepsText(n) {
+  return n + ' ' + (n === 1 ? 'крок' : n <= 4 ? 'кроки' : 'кроків');
+}
+
+function renderLane(r) {
+  const lane = song.bars[page][r];
+  const melody = pitched(r);
+  matrix.querySelectorAll('.pad[data-r="' + r + '"]').forEach((el, j) => {
+    const start = startAt(lane, j),
+      event = lane[start];
+    const notes = melody ? pitches(event) : [];
+    const held = start !== j,
+      more = start + spanOf(event) > j + 1;
+    const multiple = notes.length > 1;
+    const label =
+      soundName(r) +
+      ', крок ' +
+      (j + 1) +
+      (notes.length ? ', ' + labelNotes(notes) + ', ' + stepsText(spanOf(event)) : '');
+    el.setAttribute('aria-pressed', !!event);
+    el.setAttribute('aria-label', label);
+    el.classList.toggle('held', held);
+    el.classList.toggle('more', more);
+    el.classList.toggle('stacked', multiple && !held);
+    el.classList.toggle('editing', !!event && selection?.lane === lane && selection.start === start);
+    el.textContent = '';
+    delete el.dataset.letter;
+    delete el.dataset.mini;
+    if (!melody) return;
+    el.title = event
+      ? label + ' · Потягни, щоб змінити довжину'
+      : 'Торкнися, щоб додати звук. Потягни вправо, щоб подовжити.';
+    if (!event) return;
+    if (held) {
+      el.innerHTML = '<i aria-hidden="true" class="tie"></i>';
+    } else if (multiple) {
+      const summary =
+        notes.length <= 3 && shortNotes(notes).length <= 6
+          ? shortNotes(notes)
+          : letter(notes[0]) + ' +' + (notes.length - 1);
+      el.innerHTML =
+        '<span>' + summary + '</span><i aria-hidden="true">' + '<b></b>'.repeat(notes.length) + '</i>';
+      el.dataset.mini = letter(notes[0]) + '⁺';
+    } else {
+      el.textContent = pitch(notes[0]);
+      el.dataset.letter = letter(notes[0]);
+    }
+  });
 }
 function grid() {
   paint = null;
+  selection = null;
   const groups = (r) =>
     Array.from(
       { length: 4 },
@@ -119,24 +172,9 @@ function grid() {
         '<div class="group">' +
         Array.from({ length: 4 }, (_, k) => {
           const j = g * 4 + k;
-          if (r < 0) return '<span data-j="' + j + '">' + (j + 1) + '</span>';
-          const n = song.bars[page][r][j];
-          return (
-            '<button class="pad" data-r="' +
-            r +
-            '" data-j="' +
-            j +
-            '" aria-pressed="' +
-            !!n +
-            '" aria-label="' +
-            padLabel(r, j, n) +
-            '"' +
-            (pitched(r) ? ' aria-haspopup="dialog" title="Натисни, щоб обрати ноту"' : '') +
-            (padText(r, n) ? ' data-letter="' + letter(n) + '"' : '') +
-            '>' +
-            padText(r, n) +
-            '</button>'
-          );
+          return r < 0
+            ? '<span data-j="' + j + '">' + (j + 1) + '</span>'
+            : '<button class="pad" data-r="' + r + '" data-j="' + j + '"></button>';
         }).join('') +
         '</div>',
     ).join('');
@@ -148,247 +186,216 @@ function grid() {
       .map((r) => {
         const name = soundName(r),
           color = colors[r];
-        return (
-          '<div class="row' +
-          (pitched(r) ? ' melody' : '') +
-          (song.muted[r] ? ' off' : '') +
-          '" style="--color:' +
-          color +
-          (r === 1 || r === 2 ? ';--ink:#552d0f' : '') +
-          '"><div class="channel"><button class="track" aria-label="' +
-          name +
-          ' · змінити звук" title="' +
-          name +
-          ' · змінити звук" data-track="' +
-          r +
-          '">' +
-          tile(r) +
-          '<span>' +
-          name +
-          '</span></button><button data-i class="mute" data-mute="' +
-          r +
-          '" aria-label="Вимкнути доріжку ' +
-          name +
-          '" aria-pressed="' +
-          song.muted[r] +
-          '">' +
-          icon(song.muted[r] ? 'mute' : 'volume') +
-          '</button></div>' +
-          groups(r) +
-          '</div>'
-        );
+        return `<div class="row${pitched(r) ? ' melody' : ''}${song.muted[r] ? ' off' : ''}" style="--color:${color}${r === 1 || r === 2 ? ';--ink:#552d0f' : ''}">
+    <div class="channel">
+     <button class="track" aria-label="${name} · змінити звук" title="${name} · змінити звук" data-track="${r}">${tile(r)}<span>${name}</span></button>
+     <button data-i class="mute" data-mute="${r}" aria-label="Вимкнути доріжку ${name}" aria-pressed="${song.muted[r]}">${icon(song.muted[r] ? 'mute' : 'volume')}</button>
+    </div>${groups(r)}</div>`;
       })
       .join('');
+  visibleRows().forEach(renderLane);
   showHalf();
   highlight();
-}
-function updatePad(el, n) {
-  const r = +el.dataset.r,
-    j = +el.dataset.j;
-  song.bars[page][r][j] = n;
-  el.textContent = padText(r, n);
-  if (el.textContent) el.dataset.letter = letter(n);
-  else delete el.dataset.letter;
-  el.setAttribute('aria-pressed', !!n);
-  el.setAttribute('aria-label', padLabel(r, j, n));
+  refreshGuide();
 }
 function defaultNote(id) {
   return bank.get(id)?.group === 'Бас' ? 36 : 60;
 }
-function chooseTone(r) {
+function chooseTone(r, keepOctave = false) {
   tone = r;
-  octave = clamp(Math.floor(chosen[r] / 12) - 1, 2, 5);
+  if ((!keepOctave || !pickedByHand) && (!chordMode || !chord.length))
+    octave = clamp(Math.floor(chosen[r] / 12) - 1, 2, 5);
   keyboard();
 }
-// Keep editing the tapped step even when playback advances to a different bar.
-function pickNote(cell) {
-  const r = +cell.dataset.r,
-    j = +cell.dataset.j,
-    bar = page;
-  const original = song.bars[bar][r][j];
-  const initial = original || chosen[r];
-  let base = clamp(Math.floor(initial / 12) * 12, 24, 96);
-  const natural = [0, 2, 4, 5, 7, 9, 11, 12];
-  const sharps = [1, 3, 6, 8, 10];
-  let expanded = sharps.includes(initial % 12);
-
-  cell.classList.add('editing');
-  popup(
-    original ? 'Зміни ноту' : 'Обери ноту',
-    `
-    <div class="noteContext"><i></i>${soundName(r)} · такт ${bar + 1} · крок ${j + 1}</div>
-    <div class="noteChoices"></div>
-    <div class="noteChoices sharps"></div>
-    <div class="noteTools">
-      <button id="accidentals" aria-label="Дієзи">♯ Дієзи</button>
-      <div>
-        <button id="octDown" aria-label="На октаву нижче">${icon('minus')}</button>
-        <span id="register"></span>
-        <button id="octUp" aria-label="На октаву вище">${icon('plus')}</button>
-      </div>
-    </div>
-    ${original ? '<button id="removeNote">' + icon('erase') + 'Прибрати ноту</button>' : ''}
-  `,
-    () => {
-      cell.classList.remove('editing');
-      window.removeEventListener('resize', position);
-      modal.removeEventListener('keydown', shortcut);
-      if (playing) last = -1;
-    },
-  );
-  modal.className = 'notes';
-  modal.style.setProperty('--track', colors[r]);
-  const choices = body.querySelector('.noteChoices');
-  const extra = body.querySelector('.sharps');
-  const input = (offset) => {
-    const n = base + offset;
-    const index = offset === 12 ? 7 : natural.indexOf(offset);
-    return `<button data-pitch="${n}" style="--shade:${index}" aria-label="${pitch(n)}, октава ${Math.floor(n / 12) - 1}"
-      aria-pressed="${n === original}">${pitch(n)}<small>${letter(n)}${Math.floor(n / 12) - 1}</small></button>`;
-  };
-  function position() {
-    const rect = cell.getBoundingClientRect();
-    const w = modal.offsetWidth,
-      h = modal.offsetHeight;
-    modal.classList.toggle('dockTop', rect.bottom + 12 + h > innerHeight && rect.top >= h + 12);
-    const x = rect.left + (rect.width - w) / 2;
-    const above = rect.top - h - 12,
-      below = rect.bottom + 12;
-    const y = above >= 8 ? above : below + h + 8 <= innerHeight ? below : (innerHeight - h) / 2;
-    modal.style.setProperty('--noteX', Math.round(clamp(x, 8, innerWidth - w - 8)) + 'px');
-    modal.style.setProperty('--noteY', Math.max(6, Math.round(y)) + 'px');
+function refreshGuide() {
+  const event = selection?.lane[selection.start];
+  const editing = !!event && !recording;
+  $('tipLine').hidden = editing;
+  $('lengthTools').hidden = !editing;
+  if (editing) {
+    const { lane, start } = selection;
+    const ns = pitches(event),
+      len = spanOf(event);
+    $('eventName').textContent = displayNotes(ns);
+    $('hearEvent').title = labelNotes(ns);
+    $('duration').textContent = stepsText(len);
+    $('shorter').disabled = len === 1;
+    $('longer').disabled = len >= roomFor(lane, start);
+    $('longer').title = $('longer').disabled ? 'Далі є інша нота або кінець такту' : 'Подовжити на крок';
+  } else {
+    $('tip').textContent = recording
+      ? 'Грай на клавішах під біт.'
+      : chordMode
+        ? chord.length
+          ? 'Торкнися клітинки, щоб додати вибрані ноти.'
+          : 'Обери кілька клавіш або готовий акорд.'
+        : 'Обери клавішу й торкнися клітинки. Потягни вправо, щоб подовжити.';
   }
-  function renderNotes() {
-    choices.innerHTML = natural.map(input).join('');
-    extra.innerHTML = sharps.map(input).join('');
-    extra.hidden = !expanded;
-    $('accidentals').setAttribute('aria-pressed', expanded);
-    $('register').textContent = 'Октава ' + (base / 12 - 1);
-    $('octDown').disabled = base === 24;
-    $('octUp').disabled = base === 96;
-    position();
-  }
-  function put(n) {
-    if (n !== original) {
-      remember();
-      song.bars[bar][r][j] = n;
-      if (bar === page && cell.isConnected) updatePad(cell, n);
-      wave();
-    }
-    shut();
-    if (n) {
-      chosen[r] = n;
-      chooseTone(r);
-      preview(r, n, true);
-      lightKey(n);
-    }
-  }
-  function shortcut(e) {
-    const k = hotkeys.indexOf(e.code);
-    if (k < 0 || e.repeat || e.altKey || e.ctrlKey || e.metaKey || base + k > 108) return;
-    e.preventDefault();
-    e.stopPropagation();
-    put(base + k);
-  }
-  choices.onclick = extra.onclick = (e) => {
-    const button = e.target.closest('[data-pitch]');
-    if (button) put(+button.dataset.pitch);
-  };
-  $('accidentals').onclick = () => {
-    expanded = !expanded;
-    renderNotes();
-  };
-  $('octDown').onclick = () => {
-    base -= 12;
-    renderNotes();
-  };
-  $('octUp').onclick = () => {
-    base += 12;
-    renderNotes();
-  };
-  if (original) $('removeNote').onclick = () => put(0);
-  modal.addEventListener('keydown', shortcut);
-  window.addEventListener('resize', position);
-  renderNotes();
-  (modal.querySelector('[data-pitch][aria-pressed=true]') || choices.firstElementChild).focus({
-    preventScroll: true,
-  });
 }
-
-function tapPad(el) {
-  if (pitched(+el.dataset.r)) return pickNote(el);
-  remember();
-  setStep(el, el.getAttribute('aria-pressed') !== 'true');
+function deselect() {
+  if (selection) {
+    selection = null;
+    matrix.querySelectorAll('.editing').forEach((el) => el.classList.remove('editing'));
+  }
+  refreshGuide();
 }
-
-function setStep(el, add) {
-  const r = +el.dataset.r;
-  if (pitched(r) && tone !== r) chooseTone(r);
-  updatePad(el, add ? chosen[r] : 0);
-  if (add && !playing) preview(r);
+function focusEvent(r, start) {
+  const lane = song.bars[page][r];
+  if (selection && selection.lane !== lane) deselect();
+  selection = lane[start] ? { r, lane, start } : null;
+  renderLane(r);
+  refreshGuide();
   wave();
 }
-// A vertical swipe scrolls the page. A tap or horizontal stroke paints the beat.
-let paint = null;
-let painted = false;
-function beginStroke() {
-  if (!paint.pending) return;
-  paint.pending = false;
-  painted = true;
+function resizeSelected(delta) {
+  if (!selection) return;
+  const { r, lane, start } = selection,
+    old = lane[start];
+  const length = clamp(spanOf(old) + delta, 1, roomFor(lane, start));
+  if (length === spanOf(old)) return;
   remember();
-  setStep(paint.last, paint.add);
+  lane[start] = makeEvent(pitches(old), length);
+  focusEvent(r, start);
 }
-matrix.onpointerdown = (e) => {
-  const el = e.target.closest('.pad');
-  if (!el || e.button !== 0 || paint) return;
-  e.preventDefault();
-  painted = false;
-  paint = {
-    pointer: e.pointerId,
-    add: el.getAttribute('aria-pressed') !== 'true',
-    last: el,
-    pending: true,
-    x: e.clientX,
-    y: e.clientY,
-  };
-  el.setPointerCapture(e.pointerId);
-  if (e.pointerType !== 'touch' && !pitched(+el.dataset.r)) beginStroke();
+$('shorter').onclick = () => resizeSelected(-1);
+$('longer').onclick = () => resizeSelected(1);
+$('hearEvent').onclick = () => {
+  if (selection) preview(selection.r, selection.lane[selection.start], true);
 };
-matrix.onpointermove = (e) => {
-  if (!paint || paint.pointer !== e.pointerId) return;
-  if (paint.pending) {
-    const dx = Math.abs(e.clientX - paint.x),
-      dy = Math.abs(e.clientY - paint.y);
-    if (e.pointerType === 'touch' && dy > dx && dy > 7) {
-      paint = null;
-      painted = true;
+$('eraseEvent').onclick = () => {
+  if (!selection) return;
+  const { r, lane, start } = selection;
+  remember();
+  lane[start] = 0;
+  focusEvent(r, start);
+};
+function tapPad(r, j) {
+  $('status').textContent = '';
+  const lane = song.bars[page][r];
+  if (!pitched(r)) {
+    remember();
+    lane[j] = lane[j] ? 0 : 1;
+    if (lane[j] && !playing) preview(r);
+    deselect();
+    renderLane(r);
+    wave();
+    return;
+  }
+  const start = startAt(lane, j),
+    old = lane[start];
+  if (start !== j) {
+    focusEvent(r, start);
+    if (!playing) preview(r, old);
+    return;
+  }
+  const incoming = selectedNotes(r);
+  if (chordMode && !incoming.length) {
+    if (old) focusEvent(r, start);
+    else say('Обери кілька клавіш або готовий акорд.');
+    return;
+  }
+  let next = old ? [] : incoming;
+  if (chordMode && old) {
+    const notes = pitches(old);
+    next = incoming.every((n) => notes.includes(n))
+      ? notes.filter((n) => !incoming.includes(n))
+      : [...new Set([...notes, ...incoming])];
+    if (next.length > MAX_PITCHES) {
+      say('В одному акорді може бути до ' + MAX_PITCHES + ' нот.');
       return;
     }
-    if (dx < 7) return;
-    beginStroke();
   }
-  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pad');
-  if (el && el !== paint.last) {
-    const first = +paint.last.dataset.j,
-      last = +el.dataset.j;
-    if (paint.last.dataset.r === el.dataset.r && first !== last) {
-      const dir = Math.sign(last - first);
-      for (let j = first + dir; j !== last; j += dir)
-        setStep(matrix.querySelector('[data-r="' + el.dataset.r + '"][data-j="' + j + '"]'), paint.add);
+  remember();
+  lane[start] = makeEvent(next, spanOf(old));
+  if (next.length) {
+    chosen[r] = incoming[0];
+    if (r !== tone) chooseTone(r, true);
+    if (!playing) preview(r, lane[start]);
+  }
+  focusEvent(r, start);
+}
+function slideTo(j) {
+  const { r, start, lane, event, add } = paint;
+  if (pitched(r)) {
+    const length = clamp(j - start + 1, 1, roomFor(lane, start));
+    lane[start] = makeEvent(pitches(event), length);
+    focusEvent(r, start);
+  } else {
+    for (let k = Math.min(j, paint.previous); k <= Math.max(j, paint.previous); k++) lane[k] = add ? 1 : 0;
+    paint.previous = j;
+    renderLane(r);
+    wave();
+  }
+}
+// Defer edits until a tap or a horizontal drag is established so scrolling is safe.
+matrix.onpointerdown = (e) => {
+  const cell = e.target.closest('.pad');
+  if (!cell || e.button !== 0 || paint) return;
+  e.preventDefault();
+  const r = +cell.dataset.r,
+    j = +cell.dataset.j,
+    lane = song.bars[page][r],
+    start = startAt(lane, j);
+  const pads = [...matrix.querySelectorAll('.pad[data-r="' + r + '"]')].filter((el) => el.offsetWidth);
+  paint = {
+    r,
+    j,
+    lane,
+    start,
+    previous: j,
+    add: !lane[j],
+    pointer: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    positions: pads.map((el) => ({
+      index: +el.dataset.j,
+      center: el.getBoundingClientRect().left + el.offsetWidth / 2,
+    })),
+  };
+  cell.setPointerCapture(e.pointerId);
+};
+matrix.onpointermove = (e) => {
+  if (paint?.pointer !== e.pointerId) return;
+  const { r, start, lane, positions } = paint;
+  const dx = Math.abs(e.clientX - paint.x),
+    dy = Math.abs(e.clientY - paint.y);
+  if (!paint.moved && dy > dx && dy > 8) {
+    paint = null;
+    return;
+  }
+  if (dx < 7 && !paint.moved) return;
+  const j = positions.reduce((a, b) =>
+    Math.abs(b.center - e.clientX) < Math.abs(a.center - e.clientX) ? b : a,
+  ).index;
+  if (j === (paint.target ?? paint.j)) return;
+  if (!paint.moved) {
+    const ns = selectedNotes(r);
+    if (pitched(r) && !lane[start] && !ns.length) {
+      say('Спочатку обери клавіші акорду.');
+      paint = null;
+      return;
     }
-    paint.last = el;
-    setStep(el, paint.add);
+    remember();
+    deselect();
+    paint.moved = true;
+    paint.event = lane[start] || makeEvent(ns);
+    if (pitched(r) && !lane[start]) {
+      chosen[r] = ns[0];
+      if (r !== tone) chooseTone(r, true);
+    }
   }
+  paint.target = j;
+  slideTo(j);
 };
 matrix.onpointerup = (e) => {
   if (paint?.pointer !== e.pointerId) return;
-  const { pending, last: cell } = paint;
+  const { r, j, start, lane, moved } = paint;
   paint = null;
-  // Open dialogs on click so the touch-generated click cannot close the new dialog.
-  if (pending && !pitched(+cell.dataset.r)) tapPad(cell);
+  if (!moved) tapPad(r, j);
+  else if (pitched(r) && !playing) preview(r, lane[start]);
 };
-matrix.onpointercancel = matrix.onlostpointercapture = () => {
-  paint = null;
+matrix.onpointercancel = matrix.onlostpointercapture = (e) => {
+  if (paint?.pointer === e.pointerId) paint = null;
 };
 matrix.onclick = (e) => {
   const el = e.target.closest('button');
@@ -404,9 +411,7 @@ matrix.onclick = (e) => {
     grid();
     wave();
     if (!e.detail) matrix.querySelector('[data-mute="' + r + '"]').focus();
-  } else if (el.classList.contains('pad') && (!e.detail || (!painted && pitched(+el.dataset.r)))) {
-    tapPad(el);
-  }
+  } else if (el.classList.contains('pad') && !e.detail) tapPad(+el.dataset.r, +el.dataset.j);
 };
 const piano = $('keyboard'),
   white = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23],
@@ -458,15 +463,78 @@ function keyboard() {
     .slice(0, len)
     .map((s, i) => key(s, 0) + (i < len - 1 && white[i + 1] - s === 2 ? key(s + 1, (100 * (i + 1)) / len) : ''))
     .join('');
+  syncKeys();
 }
 compact.addEventListener('change', () => {
   keyboard();
   pages();
   showHalf();
 });
+function syncKeys() {
+  const notes = selectedNotes();
+  $('chordMode').setAttribute('aria-pressed', chordMode);
+  $('singleMode').setAttribute('aria-pressed', !chordMode);
+  $('chordShelf').hidden = !chordMode;
+  $('listenKeys').disabled = !notes.length;
+  $('picked').textContent = !notes.length
+    ? 'Обери клавіші'
+    : notes.length === 1
+      ? labelNotes(notes)
+      : displayNotes(notes);
+  $('listenKeys').title = notes.length ? 'Послухати ' + labelNotes(notes) : 'Обери клавіші';
+  for (const key of piano.querySelectorAll('.key')) {
+    const active = notes.includes(+key.dataset.note);
+    key.classList.toggle('picked', active);
+    key.setAttribute('aria-pressed', active);
+  }
+  for (const b of document.querySelectorAll('[data-triad]'))
+    b.setAttribute('aria-pressed', triad(b).join() === chord.join());
+  refreshGuide();
+}
+function setChordMode(on) {
+  $('status').textContent = '';
+  if (chordMode === on) return;
+  chordMode = on;
+  chord = [];
+  deselect();
+  syncKeys();
+}
+$('singleMode').onclick = () => setChordMode(false);
+$('chordMode').onclick = () => setChordMode(true);
+$('resetKeys').onclick = () => {
+  chord = [];
+  deselect();
+  syncKeys();
+};
+function triad(button) {
+  return button.dataset.triad.split(',').map((x) => (octave + 1) * 12 + Number(x));
+}
+function audition(notes) {
+  if (!notes.length) return;
+  preview(tone, makeEvent(notes), true);
+  notes.forEach(lightKey);
+  if (recording && playing) {
+    const pos = clamp(Math.round((ctx.currentTime - anchor) / step()), 0, 100000000) % size();
+    const bar = Math.floor(pos / 16);
+    recordEvent(song.bars[bar][tone], pos % 16, notes);
+    if (bar === page) renderLane(tone);
+    wave();
+  }
+}
+$('listenKeys').onclick = () => audition(selectedNotes());
+for (const b of document.querySelectorAll('[data-triad]'))
+  b.onclick = () => {
+    chord = triad(b);
+    deselect();
+    syncKeys();
+    audition(chord);
+  };
 function changeOct(d) {
   octave = clamp(octave + d, 2, 5);
   chosen[tone] = 12 * (octave + 1) + (chosen[tone] % 12);
+  chord = chord.map((n) => n + 12 * d);
+  pickedByHand = true;
+  deselect();
   keyboard();
 }
 $('higher').onclick = () => changeOct(1);
@@ -480,16 +548,20 @@ function lightKey(n) {
   }
 }
 function playNote(n) {
-  chosen[tone] = n;
-  preview(tone, n);
-  lightKey(n);
-  if (recording && playing) {
-    const pos = clamp(Math.round((ctx.currentTime - anchor) / step()), 0, 100000000) % size();
-    song.bars[Math.floor(pos / 16)][tone][pos % 16] = n;
-    if (Math.floor(pos / 16) === page)
-      updatePad(matrix.querySelector('[data-r="' + tone + '"][data-j="' + (pos % 16) + '"]'), n);
-    wave();
+  $('status').textContent = '';
+  if (chordMode) {
+    if (chord.includes(n)) chord = chord.filter((v) => v !== n);
+    else if (chord.length === MAX_PITCHES) {
+      say('Акорд містить до ' + MAX_PITCHES + ' нот. Торкнися вибраної клавіші, щоб зняти її.');
+      return;
+    } else chord = [...chord, n].sort((a, b) => a - b);
+  } else {
+    chosen[tone] = n;
+    pickedByHand = true;
   }
+  deselect();
+  syncKeys();
+  audition([n]);
 }
 const touches = new Map();
 piano.onpointerdown = (e) => {
@@ -540,7 +612,7 @@ document.addEventListener('keydown', (e) => {
 function draw() {
   if (!pitched(tone)) tone = 4;
   chosen = song.sounds.map((id, r) => (!pitched(r) ? 1 : chosen[r] > 1 ? chosen[r] : defaultNote(id)));
-  octave = clamp(Math.floor(chosen[tone] / 12) - 1, 2, 5);
+  if (!chordMode || !chord.length) octave = clamp(Math.floor(chosen[tone] / 12) - 1, 2, 5);
   $('extra').disabled = song.sounds.length >= MAX_TRACKS;
   $('title').textContent = song.title;
   $('bpm').textContent = song.bpm;
@@ -569,11 +641,12 @@ $('instrument').onclick = () => {
           '</button>',
       )
       .join('') +
-      '<p>Торкнися клітинки мелодії та вибери ноту. Щоб зіграти мелодію наживо, увімкни «Запис нот».</p>',
+      '<p>Обери клавішу й торкнися клітинки у рядку інструмента. Щоб зіграти мелодію наживо, увімкни «Запис нот».</p>',
   );
   body.querySelectorAll('[data-sel]').forEach(
     (b) =>
       (b.onclick = () => {
+        deselect();
         chooseTone(+b.dataset.sel);
         preview(tone);
         shut();
@@ -705,6 +778,9 @@ function replaceSong(next) {
   halt();
   remember();
   song = next;
+  chordMode = false;
+  chord = [];
+  pickedByHand = false;
   if (bus) bus.echo.delayTime.value = step() * 3;
   half = page = current = 0;
   tone = 4;

@@ -102,7 +102,19 @@ function snap() {
   return JSON.stringify(song);
 }
 function checkpoint() {
-  return { data: snap(), sample: song.sample, page, half, current, tone, chosen: chosen.slice() };
+  return {
+    data: snap(),
+    sample: song.sample,
+    page,
+    half,
+    current,
+    tone,
+    chosen: chosen.slice(),
+    chordMode,
+    chord: chord.slice(),
+    pickedByHand,
+    octave,
+  };
 }
 function remember() {
   const state = checkpoint();
@@ -125,7 +137,7 @@ function restore(from, to) {
   halt(false);
   const saved = from.pop();
   song = JSON.parse(saved.data);
-  ({ page, half, current, tone, chosen } = saved);
+  ({ page, half, current, tone, chosen, chordMode, chord, pickedByHand, octave } = saved);
   if (bus) bus.echo.delayTime.value = step() * 3;
   draw();
 }
