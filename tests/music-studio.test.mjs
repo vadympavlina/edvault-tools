@@ -95,3 +95,20 @@ test('Імпорт не приймає недопустимі ноти, дубл
     assert.equal(validLane(lane, true, 3), false);
   }
 });
+test('Рух може перетинати власну тривалість, вставка не може займати ноти чи їхні хвости', () => {
+  const fits = runInNewContext(read('music-studio-app/score.js') + '\nfitsEvent');
+  const lane = Array(16).fill(0);
+  const event = makeEvent([60, 64, 67], 3);
+  lane[3] = event;
+  lane[9] = makeEvent([71], 2);
+  const source = { lane, start: 3 };
+  assert.ok(fits(lane, 4, event, source));
+  assert.ok(fits(lane, 2, event, source));
+  assert.ok(!fits(lane, 4, event));
+  assert.ok(!fits(lane.slice(), 4, event, source));
+  assert.ok(!fits(lane, 7, event, source));
+  assert.ok(!fits(lane, 10, 60));
+  assert.ok(fits(lane, 13, event));
+  assert.ok(!fits(lane, 14, event));
+  assert.ok(!fits(lane, -1, event));
+});

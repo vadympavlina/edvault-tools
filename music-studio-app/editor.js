@@ -143,7 +143,7 @@ function renderLane(r) {
     delete el.dataset.mini;
     if (!melody) return;
     el.title = event
-      ? label + ' · Потягни, щоб змінити довжину'
+      ? label + ' · Потягни середину, щоб перенести, або правий край, щоб змінити довжину'
       : 'Торкнися, щоб додати звук. Потягни вправо, щоб подовжити.';
     if (!event) return;
     if (held) {
@@ -163,6 +163,7 @@ function renderLane(r) {
   });
 }
 function grid() {
+  clearPreview();
   paint = null;
   selection = null;
   const groups = (r) =>
@@ -229,10 +230,12 @@ function refreshGuide() {
         ? chord.length
           ? 'Торкнися клітинки, щоб додати вибрані ноти.'
           : 'Обери кілька клавіш або готовий акорд.'
-        : 'Обери клавішу й торкнися клітинки. Потягни вправо, щоб подовжити.';
+        : 'Клавіша → клітинка. Тягни ноту за середину, щоб пересунути, за край — щоб подовжити.';
   }
+  updateActions(editing);
 }
 function deselect() {
+  if (placement) cancelTransfer();
   if (selection) {
     selection = null;
     matrix.querySelectorAll('.editing').forEach((el) => el.classList.remove('editing'));
@@ -269,7 +272,11 @@ $('eraseEvent').onclick = () => {
   lane[start] = 0;
   focusEvent(r, start);
 };
-function tapPad(r, j) {
+function tapPad(r, j, selectOnly = false) {
+  if (placement) {
+    placeAt(placement, r, j);
+    return;
+  }
   $('status').textContent = '';
   const lane = song.bars[page][r];
   if (!pitched(r)) {
@@ -283,18 +290,24 @@ function tapPad(r, j) {
   }
   const start = startAt(lane, j),
     old = lane[start];
-  if (start !== j) {
+  if (
+    old &&
+    (start !== j ||
+      selectOnly ||
+      !chordMode ||
+      !chord.length ||
+      (chord.length === pitches(old).length && chord.every((n) => pitches(old).includes(n))))
+  ) {
     focusEvent(r, start);
     if (!playing) preview(r, old);
     return;
   }
   const incoming = selectedNotes(r);
   if (chordMode && !incoming.length) {
-    if (old) focusEvent(r, start);
-    else say('Обери кілька клавіш або готовий акорд.');
+    say('Обери кілька клавіш або готовий акорд.');
     return;
   }
-  let next = old ? [] : incoming;
+  let next = incoming;
   if (chordMode && old) {
     const notes = pitches(old);
     next = incoming.every((n) => notes.includes(n))
@@ -336,12 +349,21 @@ matrix.onpointerdown = (e) => {
     j = +cell.dataset.j,
     lane = song.bars[page][r],
     start = startAt(lane, j);
+  const event = lane[start];
+  const edge = cell.getBoundingClientRect().right - e.clientX;
+  const resize = event && j === start + spanOf(event) - 1 && edge <= Math.min(14, cell.offsetWidth * 0.3);
+  const transfer =
+    !placement && !recording && pitched(r) && event && !resize
+      ? transferFrom({ r, lane, start }, e.altKey || e.ctrlKey || e.metaKey)
+      : null;
   const pads = [...matrix.querySelectorAll('.pad[data-r="' + r + '"]')].filter((el) => el.offsetWidth);
   paint = {
     r,
     j,
     lane,
     start,
+    transfer,
+    pressedAt: e.timeStamp,
     previous: j,
     add: !lane[j],
     pointer: e.pointerId,
@@ -354,11 +376,24 @@ matrix.onpointerdown = (e) => {
   };
   cell.setPointerCapture(e.pointerId);
 };
+matrix.onpointerleave = () => {
+  if (!paint) clearPreview();
+};
 matrix.onpointermove = (e) => {
+  if (placement && !paint && e.pointerType === 'mouse') {
+    showDestination(e, placement);
+    return;
+  }
   if (paint?.pointer !== e.pointerId) return;
   const { r, start, lane, positions } = paint;
   const dx = Math.abs(e.clientX - paint.x),
     dy = Math.abs(e.clientY - paint.y);
+  if (paint.transfer || placement) {
+    if (!paint.moved && Math.hypot(dx, dy) < 7) return;
+    paint.moved = true;
+    showDestination(e, paint.transfer || placement, !!paint.transfer);
+    return;
+  }
   if (!paint.moved && dy > dx && dy > 8) {
     paint = null;
     return;
@@ -389,13 +424,22 @@ matrix.onpointermove = (e) => {
 };
 matrix.onpointerup = (e) => {
   if (paint?.pointer !== e.pointerId) return;
-  const { r, j, start, lane, moved } = paint;
+  const { r, j, start, lane, moved, transfer, pressedAt } = paint;
   paint = null;
-  if (!moved) tapPad(r, j);
+  if (moved && (transfer || placement)) {
+    const destination = dropTarget(e, transfer ? j - start : 0);
+    clearPreview();
+    if (destination) placeAt(transfer || placement, destination.r, destination.j);
+    return;
+  }
+  if (!moved) tapPad(r, j, e.timeStamp - pressedAt >= 350);
   else if (pitched(r) && !playing) preview(r, lane[start]);
 };
 matrix.onpointercancel = matrix.onlostpointercapture = (e) => {
-  if (paint?.pointer === e.pointerId) paint = null;
+  if (paint?.pointer === e.pointerId) {
+    paint = null;
+    clearPreview();
+  }
 };
 matrix.onclick = (e) => {
   const el = e.target.closest('button');
@@ -587,6 +631,10 @@ piano.onclick = (e) => {
 };
 document.addEventListener('keydown', (e) => {
   if (modal.open || e.target.matches('input,select') || e.altKey) return;
+  if (transferShortcut(e)) {
+    e.preventDefault();
+    return;
+  }
   if (e.ctrlKey || e.metaKey) {
     if (e.code === 'KeyZ') {
       e.preventDefault();
@@ -610,6 +658,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 function draw() {
+  cancelTransfer();
   if (!pitched(tone)) tone = 4;
   chosen = song.sounds.map((id, r) => (!pitched(r) ? 1 : chosen[r] > 1 ? chosen[r] : defaultNote(id)));
   if (!chordMode || !chord.length) octave = clamp(Math.floor(chosen[tone] / 12) - 1, 2, 5);
@@ -740,6 +789,7 @@ $('mix').onclick = () => {
   $('mixDone').onclick = shut;
 };
 function wipe() {
+  cancelTransfer();
   remember();
   song.bars[page] = newBar();
   grid();
@@ -777,6 +827,7 @@ $('more').onclick = () => {
 function replaceSong(next) {
   halt();
   remember();
+  noteClip = null;
   song = next;
   chordMode = false;
   chord = [];

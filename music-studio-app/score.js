@@ -51,3 +51,14 @@ function recordEvent(lane, j, incoming) {
   const merged = new Set([...pitches(lane[j]), ...incoming]);
   lane[j] = makeEvent([...merged].slice(0, MAX_PITCHES), spanOf(lane[j]));
 }
+
+// A move may overlap its own old span. A copy must fit entirely in free steps.
+function fitsEvent(lane, start, event, source = null) {
+  const end = start + spanOf(event);
+  if (!event || start < 0 || end > lane.length) return false;
+  for (let j = start; j < end; j++) {
+    const owner = startAt(lane, j);
+    if (lane[owner] && !(source?.lane === lane && source.start === owner)) return false;
+  }
+  return true;
+}

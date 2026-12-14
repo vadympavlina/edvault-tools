@@ -29,6 +29,9 @@ const paths = {
   piano: 'M3 4h18v16H3zM7 4v9h2V4m6 0v9h2V4M8 13v7m8-7v7',
   save: 'M4 3h12l5 5v13H3V3h1M7 3v6h9V3M7 21v-8h10v8',
   folder: 'M2 5h7l3 3h10v12H2z',
+  move: 'M12 2v20m-4-4 4 4 4-4M8 6l4-4 4 4M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4',
+  copy: 'M9 9h12v12H9zM15 5V3H3v12h2',
+  paste: 'M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6M9 16h4',
   note: 'M9 17V5l12-2v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
 };
 const icon = (k) => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>';

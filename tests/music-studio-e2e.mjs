@@ -64,11 +64,12 @@ try {
     const cell = (j) => '.pad[data-r="4"][data-j="' + j + '"]';
     const key = (n) => '.key[data-note="' + n + '"]';
     const readNote = (j) => p.evaluate((i) => song.bars[0][4][i], j);
-    const drag = async (from, to, dy = 0) => {
+    const drag = async (from, to, dy = 0, edge = false, row = 4) => {
       await p.locator(cell(from)).scrollIntoViewIfNeeded();
       const a = await p.locator(cell(from)).boundingBox(),
-        b = await p.locator(cell(to)).boundingBox();
-      const x = a.x + a.width / 2,
+        b = await p.locator(pad(row, to)).boundingBox();
+      dy += b.y - a.y;
+      const x = a.x + a.width * (edge ? 0.9 : 0.5),
         y = a.y + a.height / 2,
         end = b.x + b.width / 2;
       if (mobile) {
@@ -89,6 +90,7 @@ try {
         await p.mouse.up();
       }
     };
+    const pad = (r, j) => '.pad[data-r="' + r + '"][data-j="' + j + '"]';
     await step(width + ' · клавіша, клітинка, тривалість і сусідні ноти', async () => {
       if (mobile) {
         await drag(1, 1, -100);
@@ -101,13 +103,15 @@ try {
       assert.equal(await readNote(1), 64);
       assert.equal(await p.getAttribute(cell(1), 'data-letter'), 'E');
       await hit(cell(1));
+      assert.equal(await readNote(1), 64);
+      await hit('#eraseEvent');
       assert.equal(await readNote(1), 0);
       await hit(cell(6));
       await drag(1, 7);
       assert.deepEqual(await readNote(1), { notes: [64], length: 5 });
       assert.equal(await readNote(6), 64);
       assert.ok(await p.isDisabled('#longer'));
-      await drag(5, 3);
+      await drag(5, 3, 0, true);
       assert.deepEqual(await readNote(1), { notes: [64], length: 3 });
       await hit('#undo');
       assert.deepEqual(await readNote(1), { notes: [64], length: 5 });
@@ -119,6 +123,7 @@ try {
       await hit('#eraseEvent');
       assert.equal(await readNote(1), 0);
       await hit(cell(6));
+      await hit('#eraseEvent');
       await hit('[data-r="1"][data-j="2"]');
       assert.equal(await p.evaluate(() => song.bars[0][1][2]), 1);
       await hit('[data-r="1"][data-j="2"]');
@@ -135,7 +140,7 @@ try {
       await hit(cell(1));
       assert.deepEqual(await readNote(1), { notes: [60, 64, 67, 71], length: 1 });
       await hit(cell(1));
-      await drag(1, 4);
+      await drag(1, 4, 0, true);
       const triad = { notes: [60, 64, 67], length: 4 };
       assert.deepEqual(await readNote(1), triad);
       await hit('[data-triad="2,5,9"]');
@@ -156,6 +161,102 @@ try {
       await hit('#styles');
       await hit('#blank');
     });
+    const noteAt = (r, j, bar = 0) => p.evaluate(([r, j, b]) => song.bars[b][r][j], [r, j, bar]);
+    await step(width + ' · переміщення без втрат, зайняті місця і скасування', async () => {
+      await hit(key(64));
+      await hit(cell(1));
+      await drag(1, 3);
+      assert.equal(await readNote(1), 0);
+      assert.equal(await readNote(3), 64);
+      await drag(3, 5, 0, true);
+      const held = { notes: [64], length: 3 };
+      assert.deepEqual(await readNote(3), held);
+      await drag(3, 4);
+      assert.deepEqual(await readNote(4), held);
+      await hit('#undo');
+      assert.deepEqual(await readNote(3), held);
+      await hit('#redo');
+      await hit(cell(2));
+      const before = await p.evaluate(() => snap());
+      await drag(4, 1);
+      assert.equal(await p.evaluate(() => snap()), before);
+      await drag(4, 0, 0, false, 2);
+      assert.equal(await p.evaluate(() => snap()), before);
+      await drag(5, 2, 0, false, 5);
+      assert.equal(await readNote(4), 0);
+      assert.deepEqual(await noteAt(5, 1), held);
+      await hit('#undo');
+      assert.equal(await p.evaluate(() => snap()), before);
+      await hit('#clear');
+    });
+    await step(width + ' · акорди між тактами, незалежні копії та повторна вставка', async () => {
+      await hit('#add');
+      await hit('#stop');
+      await hit('#chordMode');
+      await hit('[data-triad="0,4,7"]');
+      await drag(0, 2);
+      const triad = { notes: [60, 64, 67], length: 3 };
+      await drag(0, 2, 0, false, 5);
+      assert.equal(await readNote(0), 0);
+      assert.deepEqual(await noteAt(5, 2), triad);
+      await hit('#copyEvent');
+      assert.ok(await p.isVisible('#placeHint'));
+      await hit(pad(5, 1));
+      assert.deepEqual(await noteAt(5, 2), triad);
+      assert.ok(await p.isVisible('#placeHint'));
+      await hit(cell(3));
+      assert.deepEqual(await readNote(3), triad);
+      await hit('#shorter');
+      assert.equal((await readNote(3)).length, 2);
+      assert.deepEqual(await noteAt(5, 2), triad);
+      await hit('#pasteEvent');
+      if (mobile) await hit('#right');
+      await hit(cell(15));
+      assert.equal(await readNote(15), 0);
+      await hit(cell(10));
+      assert.deepEqual(await readNote(10), triad);
+      await hit('#moveEvent');
+      if (mobile) {
+        await hit('#quick');
+        await hit('[data-index="1"]');
+      } else await hit('[data-page="1"]');
+      await hit(pad(3, 1));
+      assert.equal(await readNote(10), 0);
+      assert.deepEqual(await noteAt(3, 1, 1), triad);
+      await hit('#undo');
+      assert.deepEqual(await readNote(10), triad);
+      assert.equal(await noteAt(3, 1, 1), 0);
+      await hit('#pasteEvent');
+      await hit('#cancelPlace');
+      assert.ok(await p.isHidden('#placeHint'));
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      await hit('#styles');
+      await hit('#blank');
+      assert.ok(await p.isHidden('#pasteEvent'));
+    });
+    if (!mobile)
+      await step('Ctrl+C/V, ⌘C/V, скасування перетягування і видалення', async () => {
+        await hit(key(64));
+        await hit(cell(1));
+        for (const [i, modifier] of ['Control', 'Meta'].entries()) {
+          await p.keyboard.press(modifier + '+c');
+          await p.hover(cell(4 + i));
+          await p.keyboard.press(modifier + '+v');
+          assert.equal(await readNote(4 + i), 64);
+        }
+        await p.hover(cell(5));
+        await p.mouse.down();
+        await p.hover(cell(7));
+        assert.ok(await p.isVisible('#dragNote'));
+        await p.keyboard.press('Escape');
+        await p.mouse.up();
+        assert.equal(await readNote(5), 64);
+        assert.equal(await readNote(7), 0);
+        await p.keyboard.press('Delete');
+        assert.equal(await readNote(5), 0);
+        await hit('#styles');
+        await hit('#blank');
+      });
     await step(width + ' · нота лишається в обраному такті під час відтворення', async () => {
       await hit('#add');
       await hit('#stop');

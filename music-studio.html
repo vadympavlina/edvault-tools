@@ -25,7 +25,7 @@
 <link rel="icon" href="icons/music-studio.ico" sizes="32x32">
 <link rel="icon" href="icons/music-studio.svg" type="image/svg+xml">
 <link rel="stylesheet" href="textcraft/fonts.css">
-<link rel="stylesheet" href="music-studio-app/studio.css?v=3">
+<link rel="stylesheet" href="music-studio-app/studio.css?v=4">
 <script>
 try {
  const theme=localStorage.getItem('edvault-theme')||'auto';
@@ -82,13 +82,22 @@ try {
   </div>
   <div id="matrix"></div>
   <div class="hint"><button id="extra"><i data-i="plus"></i>Доріжка</button>
-   <span id="tipLine"><i data-i="tap"></i><span id="tip">Обери клавішу й торкнися клітинки. Потягни вправо, щоб подовжити.</span></span>
+   <span id="tipLine"><i data-i="tap"></i><span id="tip">Клавіша → клітинка. Тягни ноту за середину, щоб пересунути, за край — щоб подовжити.</span></span>
    <div id="lengthTools" hidden>
     <button id="hearEvent" title="Послухати ноти"><i data-i="volume"></i><span id="eventName"></span></button>
     <button id="shorter" data-i="minus" title="Скоротити на крок"></button>
     <span id="duration" aria-live="polite"></span>
     <button id="longer" data-i="plus" title="Подовжити на крок"></button>
     <button id="eraseEvent" data-i="erase" title="Стерти звук повністю"></button>
+   </div>
+   <div id="noteActions" hidden role="group" aria-label="Дії з нотами">
+    <button id="moveEvent"><i data-i="move"></i>Перенести</button>
+    <button id="copyEvent" title="Копіювати (Ctrl / ⌘ + C)"><i data-i="copy"></i>Копіювати</button>
+    <button id="pasteEvent" title="Вставити (Ctrl / ⌘ + V)"><i data-i="paste"></i>Вставити</button>
+   </div>
+   <div id="placing" hidden>
+    <span id="placeHint" role="status"></span>
+    <button id="cancelPlace"><i data-i="close"></i>Скасувати</button>
    </div>
    <div class="halves"><button id="left">1–8</button><button id="right">9–16</button></div>
    <button id="clear" title="Очистити такт"><i data-i="erase"></i>Очистити такт</button>
@@ -126,12 +135,14 @@ try {
 </dialog>
 <input type="file" id="load" accept=".json,.edmusic,application/json" hidden>
 <input type="file" id="audioFile" accept="audio/*" hidden>
+<div id="dragNote" hidden aria-hidden="true"></div>
 <div id="status" role="status"></div>
-<script src="music-studio-app/bank.js?v=3"></script>
-<script src="music-studio-app/core.js?v=3"></script>
-<script src="music-studio-app/score.js?v=3"></script>
-<script src="music-studio-app/audio.js?v=3"></script>
-<script src="music-studio-app/editor.js?v=3"></script>
-<script src="music-studio-app/library.js?v=3"></script>
-<script src="music-studio-app/files.js?v=3"></script>
+<script src="music-studio-app/bank.js?v=4"></script>
+<script src="music-studio-app/core.js?v=4"></script>
+<script src="music-studio-app/score.js?v=4"></script>
+<script src="music-studio-app/audio.js?v=4"></script>
+<script src="music-studio-app/editor.js?v=4"></script>
+<script src="music-studio-app/transfer.js?v=4"></script>
+<script src="music-studio-app/library.js?v=4"></script>
+<script src="music-studio-app/files.js?v=4"></script>
 </body></html>
