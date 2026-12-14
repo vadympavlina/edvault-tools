@@ -14,6 +14,9 @@
   }
   const media = matchMedia('(prefers-color-scheme: dark)');
   const paths = {
+    close:'M6 6l12 12M18 6 6 18',
+    down:'M6 9l6 6 6-6',
+    check:'M5 12l4 4L19 6',
     grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',
     star:'M12 2l3 6.5 7 1-5 5 1 7-6-3.4-6 3.4 1-7-5-5 7-1z',
@@ -49,7 +52,75 @@
   $('nav').innerHTML = [['grid','Картки'], ['list','Список']].map(([k,label]) =>
     '<button aria-label="'+label+'" title="'+label+'" data-view="'+k+'">'+icon(k)+label+'</button>').join('');
   filters.innerHTML = categories.map(([id,label]) =>
-    '<button data-cat="'+id+'">'+(id==='favorites'?icon('star'):'')+label+'<span></span></button>').join('');
+    '<button data-cat="'+id+'">'+(id==='favorites'?icon('star'):'')+'<strong>'+label+'</strong><span></span></button>').join('');
+  const mobile = matchMedia('(max-width: 800px), (max-width: 960px) and (max-height: 500px)');
+  const desktopHint = search.placeholder;
+  const compactHint = () => {
+    search.placeholder = mobile.matches ? 'Знайти інструмент…' : desktopHint;
+  };
+  compactHint();
+  mobile.addEventListener('change',compactHint);
+  const clear = $('#clear');
+  clear.innerHTML = icon('close');
+  clear.onclick = () => {
+    search.value = '';
+    render();
+    search.focus();
+  };
+
+  // Keep the search shortcut within thumb reach after the banner scrolls away.
+  const find = document.createElement('button');
+  find.id = 'find';
+  find.setAttribute('aria-label','Перейти до пошуку');
+  find.innerHTML = icon('search');
+  filters.append(find);
+  find.onclick = () => {
+    window.scrollTo(0,0);
+    search.focus({preventScroll:true});
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      filters.classList.toggle('pinned', entry.boundingClientRect.bottom <= 0);
+    }).observe($('.hero'));
+  }
+
+  function choose(id) {
+    const scrolled = mobile.matches && filters.getBoundingClientRect().top <= 0;
+    section = id;
+    render();
+    if (scrolled) library.scrollIntoView({block:'start'});
+  }
+  // Use the same category buttons and counts in both layouts.
+  const sheet = $('#sections');
+  const trigger = $('#browse');
+  const options = $('.options');
+  const favoriteTab = $('[data-cat=favorites]');
+  const topics = Array.from(filters.querySelectorAll('[data-cat]')).slice(1,-1);
+  for (const b of topics) b.insertAdjacentHTML('beforeend',icon('check'));
+  const setLayout = () => {
+    if (sheet.open) sheet.close();
+    if (mobile.matches) options.append(...topics);
+    else favoriteTab.before(...topics);
+  };
+  favoriteTab.before(trigger);
+  mobile.addEventListener('change', setLayout);
+  setLayout();
+  trigger.onclick = () => {
+    sheet.showModal();
+    (options.querySelector('[aria-pressed=true]') || options.firstElementChild).focus();
+  };
+  $('#close').innerHTML = icon('close');
+  $('#close').onclick = () => sheet.close();
+  sheet.onclick = e => {
+    const item = e.target.closest('[data-cat]');
+    if (item) {
+      sheet.close();
+      choose(item.dataset.cat);
+    } else if (e.target === sheet) {
+      const rect = sheet.getBoundingClientRect();
+      if (e.clientY < rect.top || e.clientX < rect.left || e.clientX > rect.right) sheet.close();
+    }
+  };
   const matches = (x,id) => !id || (id === 'favorites' ? favorites.has(x.id) : x.cat === id);
   function card(x) {
     const name = escape(x.name);
@@ -63,10 +134,15 @@
   function render() {
     const term = normalize(search.value.trim());
     const results = ITEMS.filter(x => normalize([x.name,x.id,x.desc,x.summary,x.aliases,CATS.find(c=>c[0]===x.cat)?.[1]].join(' ')).includes(term));
-    for (const b of filters.children) {
+    clear.hidden = !search.value;
+    for (const b of document.querySelectorAll('[data-cat]')) {
       b.setAttribute('aria-pressed', b.dataset.cat === section);
       b.querySelector('span').textContent = results.filter(x=>matches(x,b.dataset.cat)).length;
     }
+    const topic = CATS.find(([id]) => id === section);
+    trigger.classList.toggle('selected', !!topic);
+    trigger.setAttribute('aria-label',topic ? 'Розділи · '+topic[1] : 'Розділи');
+    trigger.innerHTML = (topic ? topic[1] : 'Розділи') + icon('down');
     for (const b of $('nav').children) b.setAttribute('aria-pressed', b.dataset.view === view);
     const rows = results.filter(x => matches(x,section));
     library.className = rows.length ? view : 'empty';
@@ -87,13 +163,13 @@
   };
   filters.onclick = e => {
     const b = e.target.closest('[data-cat]');
-    if (b) { section = b.dataset.cat; render(); }
+    if (b) choose(b.dataset.cat);
   };
   library.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
 
-    if (b.hasAttribute('data-reset')) { search.value=''; section=''; render(); search.focus(); return; }
+    if (b.hasAttribute('data-reset')) { search.value=''; choose(''); if (!mobile.matches) search.focus(); return; }
     const id = b.dataset.id;
     if (!id) return;
     const index = Array.from(library.querySelectorAll('.fav')).indexOf(b);
@@ -106,7 +182,7 @@
   search.oninput = render;
   search.onkeydown = e => {
     if (e.key === 'Escape' && search.value) { e.preventDefault(); search.value = ''; render(); }
-    if (e.key === 'Enter' && !e.isComposing) library.querySelector('a')?.click();
+    if (e.key === 'Enter' && !e.isComposing) { search.blur(); library.querySelector('a')?.click(); }
   };
   document.addEventListener('keydown',e=>{
     if (e.key==='/' && !$('dialog[open]') && e.target!==search && !e.ctrlKey && !e.metaKey) {
