@@ -46,9 +46,11 @@ function readImageFile(file, maxDim) {
     reader.onerror = () => resolve(null);
     reader.onload = e => {
       const original = e.target.result;
-      if (file.type === 'image/svg+xml' || file.type === 'image/gif') { resolve(original); return; }
+      // Перевіряємо декодування також для GIF і SVG, але не раструємо їх.
       const img = new Image();
       img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { resolve(null); return; }
+        if (file.type === 'image/svg+xml' || file.type === 'image/gif') { resolve(original); return; }
         if (img.width <= maxDim && img.height <= maxDim && file.size < 1.6e6) { resolve(original); return; }
         try {
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
@@ -61,7 +63,7 @@ function readImageFile(file, maxDim) {
           cx.drawImage(img, 0, 0, w, h);
           let out = cv.toDataURL(png ? 'image/png' : 'image/jpeg', 0.88);
           if (png && out.length > 1.5e6) { cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); const j = cv.toDataURL('image/jpeg', 0.88); if (j.length < out.length * 0.7) out = j; }
-          resolve(out.length < original.length ? out : original);
+          resolve(out.startsWith('data:image/') && (scale < 1 || out.length < original.length) ? out : original);
         } catch (err) { resolve(original); }
       };
       img.onerror = () => resolve(null);
@@ -70,33 +72,48 @@ function readImageFile(file, maxDim) {
     reader.readAsDataURL(file);
   });
 }
+// Уся добірка вставляється одним кроком у вихідне місце, навіть якщо курсор змістився.
 async function insertImages(files, atRange) {
-  const imgs = Array.from(files).filter(f => f && f.type && f.type.startsWith('image/'));
-  if (!imgs.length) return;
-  let lastFig = null;
-  const made = [];
-  for (const f of imgs) {
-    const data = await readImageFile(f);
-    if (!data) { toast('Не вдалося прочитати зображення «' + f.name + '»', 'err'); continue; }
-    const a = Assets.add(data);
-    const fig = makeFigure({ src: a.url, asset: a.id });
-    mutate(() => {
-      if (atRange && editor.contains(atRange.startContainer)) { focusEditor(); setSel(atRange); atRange = null; }
-      insertBlocks([fig]);
-      caretAfterBlock(fig);
-    });
-    lastFig = fig; made.push(fig);
+  const imgs = Array.from(files).filter(f => f?.type?.startsWith('image/'));
+  if (!imgs.length || Tabs.readOnly) return;
+  History.commit();
+  const id = state.docId, version = state.version;
+  const selected = !atRange && UI.selectedFigure;
+  const anchor = (atRange || editorRange() || lastRange)?.cloneRange();
+  const data = [];
+  for (const file of imgs) {
+    const image = await readImageFile(file);
+    if (id !== state.docId || Tabs.readOnly) return;
+    if (image) data.push(image);
   }
-  if (made.length > 1) { // кілька файлів одразу — сітка (2–4 колонки)
-    const cols = made.length > 4 ? 3 : made.length;
-    mutate(() => made.forEach(f => { if (f.isConnected) f.dataset.gal = String(cols); }));
-    toast('Зображення складено в галерею. Змінити сітку чи розібрати її можна на панелі зображення', 'ok', { duration: 4200 });
+  if (!data.length) { toast('Не вдалося відкрити зображення. Перевірте файл.', 'err'); return; }
+  if (version !== state.version && anchor && !anchor.collapsed) {
+    toast('Виділення змінилося. Повторіть вставлення фото.', 'warn');
+    return;
   }
-  if (lastFig && lastFig.isConnected) {
-    const img = lastFig.querySelector('img');
-    const sel = () => UI.selectFigure(lastFig);
-    if (img.complete) sel(); else img.onload = sel;
-  }
+  const figs = data.map(value => {
+    const asset = Assets.add(value);
+    const fig = makeFigure({src:asset.url,asset:asset.id});
+    if (data.length > 1) fig.dataset.gal = String(data.length > 4 ? 3 : data.length);
+    return fig;
+  });
+  const last = figs.at(-1);
+  const ok = mutate(() => {
+    if (selected && editor.contains(selected)) {
+      let after = selected;
+      if (after.dataset.gal) while (after.nextElementSibling?.dataset.gal === after.dataset.gal) after = after.nextElementSibling;
+      after.after(...figs);
+    } else {
+      if (anchor && editor.contains(anchor.startContainer)) { focusEditor(); setSel(anchor); }
+      insertBlocks(figs);
+    }
+    caretAfterBlock(last);
+    return true;
+  });
+  if (!ok || !editor.contains(last)) return;
+  UI.selectFigure(last);
+  if (data.length < imgs.length) toast('Пропущено пошкоджених зображень — ' + (imgs.length-data.length), 'warn');
+  else if (data.length > 1) toast('Галерею створено. Оберіть фото, щоб змінити сітку.', 'ok');
 }
 function pickImage() { $('#imgInput').click(); }
 
@@ -117,7 +134,7 @@ function sanitizeHTML(html, opts) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const root = doc.body;
   if (opts.legacy || root.querySelector('.callout,.card-block,.img-wrap,.callout-body')) upgradeLegacyDom(root);
-  const ctx = { own, legacy: !!opts.legacy };
+  const ctx = { own, legacy: !!opts.legacy, attachments: opts.attachments };
   const tmp = document.createElement('div');
   cleanChildren(root, tmp, ctx);
   return blockify(tmp, 'root');
@@ -182,6 +199,7 @@ function cleanNode(n, ctx) {
     case 'TABLE': return cleanTable(n, ctx);
     case 'IMG': return cleanImg(n, ctx);
     case 'FIGURE': {
+      if (ctx.attachments && n.classList.contains('tc-files')) return ctx.attachments(n);
       const img = n.querySelector('img');
       if (!img) return kids();
       const fig = cleanImg(img, ctx);
@@ -193,6 +211,11 @@ function cleanNode(n, ctx) {
         if (w >= 5 && w <= 100) fig.style.setProperty('--w', w + '%');
         if (n.dataset.align === 'left' || n.dataset.align === 'right') fig.dataset.align = n.dataset.align;
         if (n.dataset.wrap === 'left' || n.dataset.wrap === 'right') fig.dataset.wrap = n.dataset.wrap;
+        if (/^[234]$/.test(n.dataset.gal)) {
+          fig.dataset.gal = n.dataset.gal;
+          if (n.dataset.fit === 'contain') fig.dataset.fit = 'contain';
+          fig.removeAttribute('data-wrap');
+        }
       }
       return fig;
     }

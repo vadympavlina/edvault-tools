@@ -382,7 +382,7 @@ function bar(items) {
   return items.map(it => {
     if (it === '|') return '<span class="fsep"></span>';
     if (it.html) return it.html;
-    return '<button class="fb' + (it.cls ? ' ' + it.cls : '') + (it.on ? ' on' : '') + '" data-b="' + esc(it.b) + '"' + (it.tip ? ' data-tip="' + esc(it.tip) + '"' : '') + (it.kbd ? ' data-kbd="' + esc(it.kbd) + '"' : '') + '>' +
+    return '<button class="fb' + (it.cls ? ' ' + it.cls : '') + (it.on ? ' on' : '') + '" data-b="' + esc(it.b) + '"' + (it.tip ? ' aria-label="' + esc(it.tip) + '" data-tip="' + esc(it.tip) + '"' : '') + (it.kbd ? ' data-kbd="' + esc(it.kbd) + '"' : '') + '>' +
       (it.icon ? icon(it.icon) : '') + (it.dot ? '<span class="dot" style="background:' + it.dot + '"></span>' : '') + (it.label ? '<span>' + esc(it.label) + '</span>' : '') + '</button>';
   }).join('');
 }
@@ -396,6 +396,8 @@ function placeBar(el, rect, opts) {
   else if (opts.below) { top = rect.bottom + 8; if (top + bh > window.innerHeight - 8) top = rect.top - bh - 8; }
   else { top = rect.top - bh - 8; if (top < area.top + 4) top = rect.bottom + 8; }
   let left = opts.right != null ? opts.right - bw : (opts.left != null ? opts.left : rect.left + rect.width / 2 - bw / 2);
+  const bottom = Math.min(area.bottom, window.visualViewport?.height || innerHeight);
+  top = clamp(top, area.top + 4, Math.max(area.top + 4, bottom - bh - 6));
   el.style.top = Math.round(top) + 'px';
   el.style.left = Math.round(clamp(left, 8, window.innerWidth - bw - 8)) + 'px';
 }
@@ -568,7 +570,7 @@ const UI = {
     if (this.blockBarKey !== key || !bb.classList.contains('show')) { bb.innerHTML = bar(items); this.blockBarKey = key; }
     bb._block = b;
     bb.classList.add('show');
-    const bw = bb.offsetWidth, bh = bb.offsetHeight;
+    const bh = bb.offsetHeight;
     const area = scrollArea.getBoundingClientRect();
     let top;
     if (isTcBlock(b) && b.classList.contains('tc-callout')) top = rect.top - bh / 2;
@@ -580,7 +582,8 @@ const UI = {
     if (!fig || !editor.contains(fig)) return;
     if (this.selectedFigure === fig) { this.positionFigure(); return; }
     this.selectedFigure = fig;
-    focusEditor();
+    if (!coarse.matches) focusEditor();
+    else if (document.activeElement === editor) editor.blur();
     window.getSelection().removeAllRanges();
     if (fig.classList.contains('tc-files')) { // блок файлів: своя панель, без маркера розміру
       $('#imgBar').innerHTML = filesBarHtml(fig);
@@ -588,25 +591,7 @@ const UI = {
       this.positionFigure();
       return;
     }
-    const w = parseInt(fig.style.getPropertyValue('--w'), 10) || 0;
-    const al = fig.dataset.align || 'center';
-    const wrap = fig.dataset.wrap || '';
-    const gal = fig.dataset.gal || '';
-    const sizes = wrap ? [['w25', 'S', 25], ['w35', 'M', 35], ['w50', 'L', 50], ['w65', 'XL', 65]] : [['w25', 'S', 25], ['w50', 'M', 50], ['w75', 'L', 75], ['w100', 'XL', 100]];
-    $('#imgBar').innerHTML = bar([
-      ...(gal ? [] : sizes.map(([b, label, n]) => ({ b, label, tip: 'Ширина ' + n + '%', on: w === n }))),
-      ...(wrap || gal ? [] : [{ b: 'w0', label: 'Авто', tip: 'Оригінальний розмір', on: !w }]), ...(gal ? [] : ['|']),
-      ...(gal ? [
-        { b: 'gal2', label: '2', tip: 'Галерея в 2 колонки', on: gal === '2' }, { b: 'gal3', label: '3', tip: 'Галерея в 3 колонки', on: gal === '3' }, { b: 'gal4', label: '4', tip: 'Галерея в 4 колонки', on: gal === '4' },
-        { b: 'galoff', icon: 'image', tip: 'Розібрати галерею: зображення стануть окремими' }, '|',
-      ] : [{ b: 'galon', icon: 'gallery', tip: 'Галерея: об’єднати з сусідніми зображеннями в сітку' }]),
-      ...(gal ? [] : [
-      { b: 'wrapleft', icon: 'wrapLeft', tip: 'Фото ліворуч, текст праворуч', on: wrap === 'left' },
-      { b: 'acenter', icon: 'alignCenter', tip: 'Окремо, по центру', on: !wrap && al === 'center' },
-      { b: 'wrapright', icon: 'wrapRight', tip: 'Фото праворуч, текст ліворуч', on: wrap === 'right' }, '|']),
-      { b: 'caption', icon: 'text', tip: 'Додати підпис' }, { b: 'alt', label: 'Alt', tip: 'Опис зображення для незрячих і пошуку' }, { b: 'view', icon: 'expand', tip: 'Переглянути' },
-      { b: 'delete', icon: 'trash', tip: 'Видалити зображення', cls: 'danger' },
-    ]);
+    $('#imgBar').innerHTML = Layout.photoBar(fig);
     ['#selBar', '#linkBar', '#blockBar'].forEach(s => $(s).classList.remove('show'));
     this.positionFigure();
   },
@@ -624,7 +609,10 @@ const UI = {
     if (!fig.isConnected) { this.deselectFigure(); return; }
     const files = fig.classList.contains('tc-files');
     const img = files ? fig : fig.querySelector('img');
+    if (!img) { this.deselectFigure(); return; }
     const r = img.getBoundingClientRect();
+    const area = scrollArea.getBoundingClientRect();
+    $('#figOutline').style.clipPath = 'inset(' + Math.max(0,area.top-r.top+3)+'px 0 '+Math.max(0,r.bottom+3-area.bottom)+'px 0)';
     if (!visibleInArea(r)) { $('#imgBar').classList.remove('show'); $('#figOutline').classList.remove('show'); $('#figHandle').classList.remove('show'); return; }
     if (files) {
       const o = $('#figOutline');
@@ -634,29 +622,36 @@ const UI = {
     const o = $('#figOutline');
     o.style.left = (r.left - 3) + 'px'; o.style.top = (r.top - 3) + 'px'; o.style.width = (r.width + 6) + 'px'; o.style.height = (r.height + 6) + 'px';
     o.classList.add('show');
-    const h = $('#figHandle');
-    h.style.left = (r.right - 9) + 'px'; h.style.top = (r.bottom - 9) + 'px';
-    h.classList.add('show');
+    Layout.placeHandle(fig, r);
     placeBar($('#imgBar'), r, {});
   },
   deleteSelectedFigure() {
     const f = this.selectedFigure;
-    if (!f) return;
+    if (!f || Tabs.readOnly) return;
     this.deselectFigure();
+    let adjacent = null;
     mutate(() => {
       const next = f.nextElementSibling, prev = f.previousElementSibling;
       f.remove();
-      if (next && MERGEABLE.has(next.tagName)) caretStart(next);
+      if (next?.tagName === 'FIGURE') adjacent = next;
+      else if (prev?.tagName === 'FIGURE') adjacent = prev;
+      else if (next && MERGEABLE.has(next.tagName)) caretStart(next);
       else if (prev) placeCaretInBlock(prev, 'end');
       else { const p = emptyP(); editor.prepend(p); caretStart(p); }
     });
+    if (adjacent) this.selectFigure(adjacent);
   },
   figureKey(e) {
     const f = this.selectedFigure;
     if (!f) return false;
     const mod = e.ctrlKey || e.metaKey;
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.deleteSelectedFigure(); return true; }
-    if (e.key === 'Escape') { e.preventDefault(); this.deselectFigure(); caretAfterBlock(f); return true; }
+    if (e.key === 'Escape') { e.preventDefault(); this.deselectFigure(); return true; }
+    const adjacent = ['ArrowUp','ArrowLeft'].includes(e.key) ? f.previousElementSibling :
+      ['ArrowDown','ArrowRight'].includes(e.key) ? f.nextElementSibling : null;
+    if (adjacent?.tagName === 'FIGURE') {
+      e.preventDefault(); this.selectFigure(adjacent); adjacent.scrollIntoView({block:'nearest'}); return true;
+    }
     if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); this.deselectFigure(); mutate(() => caretAfterBlock(f)); return true; }
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       e.preventDefault(); this.deselectFigure();
@@ -668,8 +663,10 @@ const UI = {
       e.preventDefault();
       const img = f.querySelector('img');
       const a = img.dataset.asset && Assets.get(img.dataset.asset);
-      copyImageToClipboard(a ? a.data : img.src);
-      if (e.code === 'KeyX') this.deleteSelectedFigure();
+      const cut = e.code === 'KeyX';
+      copyImageToClipboard(a ? a.data : img.src).then(ok=>{
+        if (ok && cut && this.selectedFigure === f && editor.contains(f)) this.deleteSelectedFigure();
+      });
       return true;
     }
     if (e.key.length === 1 && !mod) { this.deselectFigure(); caretAfterBlock(f); return false; }
@@ -688,7 +685,8 @@ async function copyImageToClipboard(src) {
     }
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
     toast('Зображення скопійовано', 'ok');
-  } catch (e) { toast('Браузер не дозволив скопіювати зображення', 'err'); }
+    return true;
+  } catch (e) { toast('Браузер не дозволив скопіювати зображення', 'err'); return false; }
 }
 async function copyText(text) {
   try {
@@ -792,71 +790,17 @@ $('#imgBar').addEventListener('click', e => {
   if (!b || !fig) return;
   const v = b.dataset.b;
   if (fig.classList.contains('tc-files')) { filesBarAction(fig, v); return; }
-  if (v === 'delete') { UI.deleteSelectedFigure(); return; }
   if (v === 'view') { openLightbox(fig.querySelector('img')); return; }
+  if (Tabs.readOnly) return;
+  if (v === 'layout') { Layout.editPhoto(fig); return; }
+  if (/^w(0|25|35|50|65|75|100)$/.test(v)) { Layout.quickWidth(fig,+v.slice(1)); return; }
+  if (v === 'up' || v === 'down') { Layout.movePhoto(fig, v === 'up' ? -1 : 1); return; }
+  if (v === 'delete') { UI.deleteSelectedFigure(); return; }
   if (v === 'alt') { openAltModal(fig); return; }
   if (v === 'galon' || v === 'galoff' || /^gal[234]$/.test(v)) { setGallery(fig, v); return; }
   if (v === 'caption') { const cap = fig.querySelector('figcaption'); UI.deselectFigure(); caretEnd(cap); return; }
-  const f = fig;
-  let hint = false;
-  mutate(() => {
-    if (v === 'wrapleft' || v === 'wrapright') {
-      hint = !f.dataset.wrap;
-      f.dataset.wrap = v === 'wrapleft' ? 'left' : 'right';
-      f.removeAttribute('data-align');
-      const cur = parseInt(f.style.getPropertyValue('--w'), 10) || 0;
-      if (!cur || cur > 65) f.style.setProperty('--w', '40%');
-      return;
-    }
-    if (v[0] === 'w') { const n = +v.slice(1); if (n) f.style.setProperty('--w', n + '%'); else f.style.removeProperty('--w'); if (!f.getAttribute('style')) f.removeAttribute('style'); }
-    if (v[0] === 'a') { f.removeAttribute('data-wrap'); const al = v.slice(1); if (al === 'center') f.removeAttribute('data-align'); else f.dataset.align = al; }
-  });
-  if (hint) toast('Текст тепер обтікає фото. Перетягніть фото мишкою до потрібного абзацу');
-  UI.selectedFigure = null;
-  UI.selectFigure(f);
 });
-// Зміна розміру зображення потягуванням за кут
-(function () {
-  const h = $('#figHandle'), badge = $('#figSizeBadge');
-  let drag = null;
-  h.addEventListener('pointerdown', e => {
-    const fig = UI.selectedFigure;
-    if (!fig) return;
-    e.preventDefault();
-    History.commit();
-    const img = fig.querySelector('img');
-    const cs = getComputedStyle(editor);
-    const contentW = editor.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    drag = { fig, startX: e.clientX, startW: img.getBoundingClientRect().width, figW: fig.dataset.wrap ? contentW : fig.getBoundingClientRect().width, align: fig.dataset.wrap || fig.dataset.align || 'center', wrap: !!fig.dataset.wrap };
-    h.setPointerCapture(e.pointerId);
-  });
-  h.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const dx = e.clientX - drag.startX;
-    const factor = drag.align === 'center' ? 2 : (drag.align === 'right' ? -1 : 1);
-    const px = drag.startW + dx * factor;
-    const pct = clamp(Math.round(px / drag.figW * 100 / 5) * 5, drag.wrap ? 15 : 10, drag.wrap ? 70 : 100);
-    drag.fig.style.setProperty('--w', pct + '%');
-    badge.textContent = pct + '%';
-    badge.style.display = 'block';
-    badge.style.left = (e.clientX + 14) + 'px';
-    badge.style.top = (e.clientY + 14) + 'px';
-    UI.positionFigure();
-  });
-  const end = () => {
-    if (!drag) return;
-    const f = drag.fig;
-    drag = null;
-    badge.style.display = 'none';
-    normalize();
-    History.commit();
-    UI.selectedFigure = null;
-    UI.selectFigure(f);
-  };
-  h.addEventListener('pointerup', end);
-  h.addEventListener('pointercancel', end);
-})();
-// Перегляд: усі зображення документа по черзі (стрілки, Esc, завантаження)
+
 const LB = { list: [], i: 0 };
 function openLightbox(target) {
   const imgs = $$('figure.tc-figure img', editor);  // блок файлів не є tc-figure
@@ -890,19 +834,20 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { stepLightbox(1); e.preventDefault(); e.stopPropagation(); }
 }, true);
 // Галерея: ряд сусідніх зображень стає сіткою з однаковими клітинками
-function figureRun(fig) {
+function figureRun(fig, sameGrid) {
+  const fits = n => n?.matches('figure.tc-figure') && (!sameGrid || n.dataset.gal === fig.dataset.gal);
   const run = [fig];
-  for (let p = fig.previousElementSibling; p && p.tagName === 'FIGURE' && !p.classList.contains('tc-files'); p = p.previousElementSibling) run.unshift(p);
-  for (let n = fig.nextElementSibling; n && n.tagName === 'FIGURE' && !n.classList.contains('tc-files'); n = n.nextElementSibling) run.push(n);
+  for (let p = fig.previousElementSibling; fits(p); p = p.previousElementSibling) run.unshift(p);
+  for (let n = fig.nextElementSibling; fits(n); n = n.nextElementSibling) run.push(n);
   return run;
 }
 function setGallery(fig, v) {
-  const run = figureRun(fig);
+  const run = figureRun(fig, true);
   if (v === 'galon' && run.length < 2) { toast('Поставте кілька зображень поруч, щоб зібрати галерею'); return; }
   const cols = v === 'galon' ? Math.min(4, Math.max(2, run.length > 4 ? 3 : run.length)) : +v.slice(3);
   mutate(() => run.forEach(f => {
     if (v === 'galoff') { f.removeAttribute('data-gal'); return; }
-    f.dataset.gal = String(cols); f.removeAttribute('data-wrap'); f.removeAttribute('data-align'); f.style.removeProperty('--w'); if (!f.getAttribute('style')) f.removeAttribute('style');
+    f.dataset.gal = String(cols); f.removeAttribute('data-wrap'); f.removeAttribute('data-align');
   }));
   UI.selectedFigure = null; UI.selectFigure(fig);
 }

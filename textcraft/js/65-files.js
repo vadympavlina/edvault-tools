@@ -71,9 +71,9 @@ function filesMarkup(block, mode) {
 }
 function renderFilesBlock(block) {
   const sig = (block.getAttribute('data-files') || '') + '|' + (block.getAttribute('data-title') || '') + '|e';
+  if (block.contentEditable !== 'false') block.setAttribute('contenteditable', 'false');
   if (block.__sig === sig && block.firstChild) return;
   block.__sig = sig;
-  block.setAttribute('contenteditable', 'false');
   block.innerHTML = filesMarkup(block, 'edit');
 }
 function renderAllFiles(root) { $$('figure.tc-files', root || editor).forEach(renderFilesBlock); }
@@ -83,16 +83,47 @@ function readFileAsDataUrl(file) {
   return new Promise(res => { const r = new FileReader(); r.onerror = () => res(null); r.onload = e => res(e.target.result); r.readAsDataURL(file); });
 }
 async function ingestFiles(files) {
-  const out = [];
+  const id = state.docId, out = [];
   for (const f of Array.from(files || [])) {
     if (!f) continue;
     if (f.size > FILE_MAX) { toast('«' + f.name + '» завелике: ліміт ' + fmtSize(FILE_MAX), 'err'); continue; }
     const data = await readFileAsDataUrl(f);
+    if (state.docId !== id || Tabs.readOnly) return [];
     if (!data) { toast('Не вдалося прочитати «' + f.name + '»', 'err'); continue; }
     const rec = Files.add({ name: f.name, size: f.size, type: f.type || 'application/octet-stream', data });
     out.push({ id: rec.id, n: rec.name, s: rec.size, t: rec.type });
   }
   return out;
+}
+// Під час відкриття власного HTML відновлюємо лише вкладення, на які посилаються блоки.
+// Ідентифікатори створюємо локально. Дублікати одного вкладення ділять дані.
+function importAttachments(doc, root) {
+  if (!root.querySelector('figure.tc-files')) return null;
+  const raw = doc.querySelector('script#xFiles[type="application/json"]');
+  const saved = raw ? JSON.parse(raw.textContent) : {};
+  const cache = new Map();
+  return node => {
+    const list = [];
+    for (const row of $$('.tf-item[data-id]', node)) {
+      const key = row.dataset.id;
+      if (!cache.has(key)) {
+        const entry = saved && Object.prototype.hasOwnProperty.call(saved, key) && saved[key];
+        if (!entry || typeof entry.n !== 'string' || typeof entry.d !== 'string' || entry.d.length > 4*Math.ceil(FILE_MAX/3)) {
+          throw new Error('Пошкоджено вкладення документа');
+        }
+        const type = /^[a-z0-9.+_-]+\/[a-z0-9.+_-]+$/i.test(entry.t) ? entry.t : 'application/octet-stream';
+        const size = atob(entry.d).length;
+        if (size > FILE_MAX) throw new Error('Вкладення перевищує дозволений розмір');
+        const file = Files.add({name:entry.n, size, type, data:'data:'+type+';base64,'+entry.d});
+        cache.set(key,{id:file.id, n:file.name, s:size, t:type});
+      }
+      list.push(cache.get(key));
+    }
+    const block = newFilesBlock(list);
+    block.dataset.title = node.dataset.title || node.querySelector('.tf-title')?.textContent || 'Файли для завантаження';
+    renderFilesBlock(block);
+    return block;
+  };
 }
 function newFilesBlock(list) {
   const fig = document.createElement('figure');
@@ -110,7 +141,7 @@ function warnHeavy() {
 // додати файли в блок (новий або вибраний)
 async function addFilesTo(block, files) {
   const added = await ingestFiles(files);
-  if (!added.length) return;
+  if (!added.length || !editor.contains(block)) return;
   mutate(() => {
     const cur = filesOf(block).map(x => ({ id: x.id, n: x.n, s: x.s, t: x.t }));
     setFilesOf(block, cur.concat(added));
@@ -130,11 +161,12 @@ async function insertFilesBlock(files) {
   warnHeavy();
 }
 function pickFiles(target) {
-  const input = $('#filesInput');
+  const id = state.docId, input = $('#filesInput');
   input.onchange = async e => {
     const files = Array.from(e.target.files || []); e.target.value = '';
     if (!files.length) return;
-    if (target && target.isConnected) await addFilesTo(target, files); else await insertFilesBlock(files);
+    if (id !== state.docId || Tabs.readOnly || (target && !editor.contains(target))) return;
+    if (target) await addFilesTo(target, files); else await insertFilesBlock(files);
   };
   input.click();
 }

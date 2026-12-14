@@ -90,7 +90,7 @@ const Tabs = {
     document.body.classList.toggle('tc-readonly', this.readOnly);
     editor.contentEditable = this.readOnly ? 'false' : 'true';
     $('#docTitle').readOnly = this.readOnly;
-    if (this.readOnly) { UI.hideTransient(); this.showBar(why); setSaveState('readonly'); }
+    if (this.readOnly) { Layout.reset(); UI.hideTransient(); this.showBar(why); setSaveState('readonly'); }
     else { this.hideBar(); setSaveState(state.version === state.savedVersion ? 'saved' : 'dirty'); }
   },
   showBar(why) {

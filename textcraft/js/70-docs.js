@@ -325,6 +325,8 @@ async function createDoc(opts) {
   return rec;
 }
 function loadDoc(rec) {
+  lastRange = null;
+  Layout.reset();
   Studio.reset();
   UI.hideTransient();
   Assets.clear();
@@ -528,7 +530,8 @@ async function importFile(file) {
       const legacy = !!root.querySelector('.callout,.card-block,.img-wrap');
       const own = legacy || !!doc.querySelector('.tc-content,meta[name="generator"][content*="TextCraft"]');
       const title = ((doc.querySelector('title') || {}).textContent || name).trim();
-      const nodes = sanitizeHTML(root.innerHTML, { own, legacy });
+      const attachments = own ? importAttachments(doc, root) : null;
+      const nodes = sanitizeHTML(root.innerHTML, { own, legacy, attachments });
       rec = await docFromNodes(nodes, title, hdrEl ? parseHeaderEl(hdrEl) : null);
     }
     if (state.docId !== previous || !await flushSave()) return;

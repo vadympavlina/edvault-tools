@@ -59,7 +59,7 @@ function normalize() {
         if (n.nodeType !== 1) { n.remove(); continue; }
         const t = n.tagName;
         if (t === 'IMG') {
-          const fig = makeFigureFromImg(n);
+          const fig = makeFigureFromImg(n.cloneNode(false));
           n.replaceWith(fig); changed = true; continue;
         }
         if (t === 'DIV' && isTcBlock(n)) {
@@ -183,7 +183,7 @@ function normalize() {
     if (!next) { if (!s.attributes.length || (s.attributes.length === 1 && s.hasAttribute('style'))) { unwrap(s); return; } }
     if (next && cur.replace(/;\s*$/, '') !== next) s.setAttribute('style', next);
   });
-  $$('[contenteditable]', editor).forEach(el => el.removeAttribute('contenteditable'));
+  $$('[contenteditable]:not(figure.tc-files)', editor).forEach(el => el.removeAttribute('contenteditable'));
   $$('p[style],h1[style],h2[style],h3[style],li[style],blockquote[style]', editor).forEach(el => {
     const ta = el.style.textAlign;
     if (!ta || ta === 'start' || ta === 'left') el.removeAttribute('style');
@@ -228,6 +228,24 @@ function normalize() {
   const last = editor.lastElementChild;
   if (last && isAtomic(last)) { editor.appendChild(emptyP()); changed = true; }
 
+  // Видалення або перенесення фото може залишити одинокий елемент сітки.
+  let column = 0;
+  $$('figure.tc-figure[data-gal]',editor).forEach(fig => {
+    const same = n => n?.matches('figure.tc-figure') && n.dataset.gal === fig.dataset.gal;
+    if (!same(fig.previousElementSibling)) column = 0;
+    if (!column && !same(fig.nextElementSibling)) fig.removeAttribute('data-gal');
+    else {
+      // Високий підпис не має зміщувати наступний рядок сітки.
+      const start = column % Number(fig.dataset.gal) === 0;
+      const narrow = column % 2 === 0;
+      if (start !== fig.hasAttribute('data-row')) fig.toggleAttribute('data-row',start);
+      if (narrow !== fig.hasAttribute('data-narrow-row')) fig.toggleAttribute('data-narrow-row',narrow);
+      column++;
+    }
+  });
+  $$('figure.tc-figure:not([data-gal]):is([data-row],[data-narrow-row],[data-fit])', editor).forEach(fig=>{
+    for (const key of ['row','narrowRow','fit']) delete fig.dataset[key];
+  });
   renderAllFiles(editor);
   if (changed && saved) restoreSelNodes(saved, map);
   return changed;
@@ -427,11 +445,22 @@ function insertBlocks(nodes) {
   if (!r) { caretEnd(editor.lastElementChild || editor); r = getRange(); }
   if (!r.collapsed) { deleteRangeSmart(r); r = getRange(); }
   const c = r.startContainer, o = r.startOffset;
+  // На межі елементів offset вказує саме на проміжок перед дочірнім вузлом.
+  if (c === editor || (c.nodeType === 1 && isContainerEl(c) && nodes.every(n => allowedIn(c,n)))) {
+    const next = c.childNodes[o] || null, prev = c.childNodes[o-1] || null;
+    nodes.forEach(n => c.insertBefore(n, next));
+    return { left: prev, right: next };
+  }
   let u = unitAtPoint(c, o) || { container: editor, child: null };
   if (u.container !== editor && !nodes.every(n => allowedIn(u.container, n))) {
     u = { container: editor, child: topLevelOf(u.container) };
   }
   let left = u.child, right = null;
+  if (u.container.classList?.contains('tc-toggle') && left === u.container.firstElementChild) {
+    // Назва розгортального блоку завжди лишається першим текстовим елементом.
+    left.after(...nodes);
+    return {left,right:nodes.at(-1).nextElementSibling};
+  }
   if (!left) {
     nodes.forEach(n => u.container.appendChild(n));
     return { left: null, right: null };
@@ -495,6 +524,10 @@ function wrapSelectionAsBlock(kind, sub) {
   const r = getRange();
   if (!r) return;
   if (r.collapsed) { insertNewBlock(kind, sub); return; }
+  if (kind === 'code' && $$('figure,table', editor).some(n => r.intersectsNode(n))) {
+    toast('Щоб створити блок коду, виділіть тільки текст без фото, файлів і таблиць.');
+    return;
+  }
   mutate(() => {
     const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
     let startTop = topLevelAtPoint(sc, so, 'start');
@@ -571,6 +604,7 @@ function convertBlock(block, kind, sub) {
     return;
   }
   if (kind === 'code') {
+    if (block.querySelector('figure,table')) { toast('Цей блок містить фото, файли або таблицю. Для коду виділіть окремий текст.'); return; }
     const pre = makeCodeBlock(plainText(block), '');
     block.replaceWith(pre);
     placeCaretInBlock(pre, 'end');

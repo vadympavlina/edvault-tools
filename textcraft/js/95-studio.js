@@ -6,7 +6,7 @@ const Studio = (() => {
     focus: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/>',
     templates:
       '<rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/>',
-    expand: '<path d="m9 6 6 6-6 6"/>',
+    findExpand: '<path d="m9 6 6 6-6 6"/>',
     down: '<path d="M12 5v14m-7-7 7 7 7-7"/>',
     panel: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/>',
     flask: '<path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/>',
@@ -401,7 +401,7 @@ const Studio = (() => {
   document.addEventListener(
     'keydown',
     (e) => {
-      if (gallery.open || Modal.isOpen() || $('#lightbox.open, #drawer.open, #toc.open') || e.isComposing) return;
+      if ($('dialog[open]') || Modal.isOpen() || $('#lightbox.open, #drawer.open, #toc.open') || e.isComposing) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.code === 'KeyF' || e.code === 'KeyH')) {
         e.preventDefault();
         openFind(e.code === 'KeyH');

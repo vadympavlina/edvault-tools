@@ -55,6 +55,7 @@
 <!-- /og -->
 <link rel="stylesheet" href="shared/tool-ui.css">
 <link rel="stylesheet" href="textcraft/studio.css">
+<link rel="stylesheet" href="textcraft/layout.css">
 </head>
 <body>
 
@@ -146,6 +147,7 @@
   <div class="rb-panel" data-panel="insert" role="tabpanel" hidden>
     <div class="rg">
       <div class="rg-body">
+        <button class="rb-big sections-btn" data-sections><span data-icon="sections"></span><span>Розділи</span></button>
         <button class="rb-big" data-cmd="image" data-tip="Зображення (або Ctrl+V / перетягніть файл)"><span data-icon="image"></span><span>Малюнок</span></button>
         <button class="rb-big" data-act="table" data-tip="Таблиця"><span data-icon="table"></span><span>Таблиця</span></button>
         <button class="rb-big" data-cmd="files" data-tip="Файли для завантаження: зображення, документи, архів"><span data-icon="download"></span><span>Файли</span></button>
@@ -245,7 +247,7 @@
     <main class="scroll-area" id="scrollArea">
     <section id="findPanel" role="search" aria-label="Пошук у тексті" hidden>
       <div class="find-row">
-        <button class="tb" id="showReplace" data-tip="Заміна тексту" aria-controls="replaceRow" aria-expanded="false"><span data-icon="expand"></span><span>Заміна</span></button>
+        <button class="tb" id="showReplace" data-tip="Заміна тексту" aria-controls="replaceRow" aria-expanded="false"><span data-icon="findExpand"></span><span>Заміна</span></button>
         <label class="find-box"><input type="text" id="findText" placeholder="Знайти в тексті" aria-label="Знайти в тексті" autocomplete="off"><output id="findCount" aria-live="polite"></output></label>
         <button class="tb" id="findCase" aria-pressed="false" data-tip="Враховувати регістр">Aa</button>
         <button class="tb" id="findPrev" data-tip="Попередній збіг"><span data-icon="arrowUp"></span></button>
@@ -279,6 +281,7 @@
       <span data-icon="search"></span>
       <input type="text" id="tocFilter" aria-label="Пошук у змісті" placeholder="Пошук у змісті…" autocomplete="off">
     </div>
+    <button class="btn tc-gallery-btn" data-sections><span data-icon="sections"></span>Керувати розділами</button>
     <div class="toc-list" id="tocList"></div>
   </aside>
   <button class="back-top" id="backTop" data-tip="Догори"><span data-icon="arrowUp"></span></button>
@@ -294,6 +297,62 @@
   <span class="hide-sm" id="storageHint">Зберігається в цьому браузері</span>
 </footer>
 
+<dialog class="layout-dialog" id="photoDialog" aria-labelledby="photoTitle">
+  <div class="layout-head"><h2 id="photoTitle">Зображення</h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-body">
+    <div class="photo-preview"><div id="photoPaper"><img id="photoSample" alt=""><div aria-hidden="true"></div></div></div>
+    <div class="photo-info">
+      <span id="photoDimensions"></span>
+      <button class="btn" id="replacePhoto"><span data-icon="image"></span>Замінити фото</button>
+      <input type="file" id="newPhoto" accept="image/*" hidden>
+    </div>
+    <div id="photoInGrid" hidden>
+      <label class="layout-label" for="photoFit">Вигляд у галереї</label>
+      <select id="photoFit" class="layout-input">
+        <option value="cover">Заповнити комірку</option>
+        <option value="contain">Показати фото повністю</option>
+      </select>
+      <p>Виберіть «Показати фото повністю», щоб краї скриншота залишалися видимими.</p>
+    </div>
+    <div id="photoOptions">
+      <div class="layout-label">Розташування</div>
+      <div id="photoPositions"></div>
+      <div class="photo-sizes">
+        <label class="layout-label" for="photoWidth">Ширина</label>
+        <input type="range" id="photoWidth" min="10" max="100" step="1">
+        <label class="photo-percent"><input type="number" inputmode="numeric" id="photoNumber" aria-label="Ширина у відсотках" min="10" max="100">%</label>
+      </div>
+      <div id="photoPresets"></div>
+    </div>
+    <label class="layout-label" for="photoCaption">Підпис під фото</label>
+    <input class="layout-input" id="photoCaption" placeholder="Додайте підпис">
+    <label class="layout-label" for="photoAlt">Опис для читача екрана</label>
+    <input class="layout-input" id="photoAlt" placeholder="Що зображено на фото?">
+    <label class="layout-label" for="photoDestination">Перемістити</label>
+    <select class="layout-input" id="photoDestination"></select>
+    <div role="status" id="photoNotice"></div>
+  </div>
+  <div class="layout-foot"><button class="btn btn-outline" data-dismiss>Скасувати</button><button class="btn btn-primary" id="applyPhoto">Застосувати</button></div>
+</dialog>
+<dialog class="layout-dialog" id="sectionDialog" aria-labelledby="sectionTitle">
+  <div class="layout-head"><h2 id="sectionTitle">Розділи документа</h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-body">
+    <section id="sectionComposer">
+      <div class="layout-label">Що додати?</div>
+      <div id="sectionTypes"></div>
+      <label class="layout-label" for="sectionName">Назва розділу</label>
+      <input class="layout-input" id="sectionName" placeholder="Введіть власну назву" autocomplete="off">
+      <label class="layout-label" for="sectionDestination">Куди вставити?</label>
+      <select class="layout-input" id="sectionDestination"></select>
+      <button class="btn btn-primary" id="sectionAdd"><span data-icon="plus"></span>Додати розділ</button>
+    </section>
+    <h3>Порядок розділів</h3>
+    <p class="layout-help">Кожен заголовок H2 починає розділ. Разом із ним переміщуються текст, фото, таблиці й підзаголовки до наступного H2 або H1.</p>
+    <div id="sectionList"></div>
+  </div>
+  <div class="layout-foot"><span role="status" id="sectionNotice"></span><button class="btn btn-outline" data-dismiss>Готово</button></div>
+</dialog>
+
 <dialog id="templates" aria-labelledby="templatesTitle">
   <div class="template-head"><h2 id="templatesTitle">Шаблони документів</h2><button class="tb" id="closeTemplates" aria-label="Закрити"><span data-icon="close"></span></button></div>
   <p>Оберіть шаблон, щоб створити новий документ. Поточний залишиться у списку.</p>
@@ -307,7 +366,7 @@
 <div class="fbar" id="imgBar" role="toolbar"></div>
 <div class="fbar" id="linkBar" role="toolbar"></div>
 <div id="figOutline"></div>
-<div id="figHandle" title="Потягніть, щоб змінити розмір"></div>
+<div id="figHandle" role="slider" tabindex="0" aria-label="Ширина зображення у відсотках"></div>
 <div id="figSizeBadge"></div>
 <div id="figDrop"></div>
 <div class="pop" id="pop"></div>
@@ -430,6 +489,7 @@
 <script src="textcraft/js/80-export.js"></script>
 <script src="textcraft/js/90-keys.js"></script>
 <script src="textcraft/js/95-studio.js"></script>
+<script src="textcraft/js/96-layout.js"></script>
 <script src="textcraft/js/99-init.js"></script>
 </body>
 </html>

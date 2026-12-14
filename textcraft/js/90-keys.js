@@ -96,6 +96,7 @@ editor.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('keydown', e => {
+  if (e.target.closest('dialog[open]')) return;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.code === 'KeyS') { e.preventDefault(); History.commit(); flushSave().then(ok => { if (ok && !Tabs.readOnly && Store.db) toast('Збережено в браузері', 'ok'); }); return; }
   if (e.key === 'Escape') {
@@ -155,52 +156,93 @@ editor.addEventListener('dblclick', e => { const img = e.target.closest && e.tar
 // Перетягування фото мишкою в інше місце документа.
 // Для фото з обтіканням ліва/права половина сторінки ще й вибирає бік.
 function startFigureDrag(e0, fig) {
-  const x0 = e0.clientX, y0 = e0.clientY;
+  if (Tabs.readOnly) return;
   const line = $('#figDrop');
-  let active = false, target = null, side = fig.dataset.wrap || '';
-  const blocks = () => Array.from(editor.children).filter(c => c !== fig);
+  let active = false, target = null, parent = editor, side = fig.dataset.wrap || '';
+  let frame, pointer;
+  const update = () => {
+    if (!editor.contains(fig) || Tabs.readOnly) { cancel(); return; }
+    const area = scrollArea.getBoundingClientRect();
+    const {clientX:x, clientY:y} = pointer;
+    const hit = document.elementFromPoint(x, y);
+    const box = hit?.closest('#editor .tc-block:not([data-collapsed])');
+    parent = box || editor;
+    const bounds = parent.getBoundingClientRect(), style = getComputedStyle(parent);
+    const left = bounds.left + parseFloat(style.paddingLeft), right = bounds.right - parseFloat(style.paddingRight);
+    const grid = hit?.closest('#editor figure.tc-figure[data-gal]');
+    if (grid && grid.parentNode === parent && fig.dataset.gal && grid.dataset.gal === fig.dataset.gal) {
+      const cell = grid.getBoundingClientRect();
+      const before = x < cell.left + cell.width/2;
+      target = before ? grid : grid.nextElementSibling;
+      line.style.left = (before ? cell.left-5 : cell.right+1)+'px';
+      line.style.top = cell.top+'px';
+      line.style.width = '4px';
+      line.style.height = cell.height+'px';
+    } else {
+      target = null;
+      let top = bounds.top + parseFloat(style.paddingTop);
+      for (const c of parent.children) {
+        if (c === fig) continue;
+        const r = c.getBoundingClientRect();
+        if (y < r.top + r.height/2 && !(parent.matches('.tc-toggle') && c === parent.firstElementChild)) {
+          target = c;
+          top = r.top-4;
+          break;
+        }
+        top = r.bottom+4;
+      }
+      if (fig.dataset.wrap) side = x < (left+right)/2 ? 'left' : 'right';
+      const width = fig.dataset.wrap ? (right-left)*(parseInt(fig.style.getPropertyValue('--w'),10)||40)/100 : right-left;
+      line.style.top = clamp(top,area.top+4,area.bottom-4)+'px';
+      line.style.width = width+'px';
+      line.style.height = '4px';
+      line.style.left = (side === 'right' ? right-width : left)+'px';
+    }
+    line.style.display = 'block';
+    const dy = y < area.top+40 ? -12 : y > area.bottom-40 ? 12 : 0;
+    const prev = scrollArea.scrollTop;
+    if (dy) scrollArea.scrollTop += dy;
+    if (scrollArea.scrollTop !== prev) frame = requestAnimationFrame(update);
+  };
   const move = e => {
     if (!active) {
-      if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
+      if (Math.hypot(e.clientX-e0.clientX,e.clientY-e0.clientY) < 6) return;
       active = true;
       document.body.classList.add('fig-dragging');
-      $('#imgBar').classList.remove('show');
     }
-    const ed = editor.getBoundingClientRect();
-    const cs = getComputedStyle(editor);
-    const left = ed.left + parseFloat(cs.paddingLeft), right = ed.right - parseFloat(cs.paddingRight);
-    target = null;
-    let y = null;
-    const list = blocks();
-    for (const c of list) { const r = c.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { target = c; y = r.top - 4; break; } }
-    if (!target && list.length) y = list[list.length - 1].getBoundingClientRect().bottom + 4;
-    if (fig.dataset.wrap) side = e.clientX < (left + right) / 2 ? 'left' : 'right';
-    const w = fig.dataset.wrap ? (right - left) * 0.42 : right - left;
-    line.style.top = y + 'px';
-    line.style.width = w + 'px';
-    line.style.left = (fig.dataset.wrap && side === 'right' ? right - w : left) + 'px';
-    line.style.display = 'block';
-    // автопрокрутка біля країв
-    const area = scrollArea.getBoundingClientRect();
-    if (e.clientY < area.top + 40) scrollArea.scrollTop -= 14; else if (e.clientY > area.bottom - 40) scrollArea.scrollTop += 14;
+    pointer = e;
+    cancelAnimationFrame(frame);
+    update();
   };
-  const up = () => {
-    document.removeEventListener('mousemove', move);
-    document.removeEventListener('mouseup', up);
+  const finish = commit => {
+    cancelAnimationFrame(frame);
+    document.removeEventListener('mousemove',move);
+    document.removeEventListener('mouseup',up);
+    document.removeEventListener('keydown',escape,true);
+    window.removeEventListener('blur',cancel);
     line.style.display = 'none';
     document.body.classList.remove('fig-dragging');
-    if (!active) return;
-    const sameSpot = target === fig.nextElementSibling || (!target && !fig.nextElementSibling);
-    if (sameSpot && side === (fig.dataset.wrap || '')) { UI.positionFigure(); return; }
+    if (!active || !commit || !editor.contains(fig) || !editor.contains(parent) || (target && target.parentNode !== parent)) return;
+    const unchanged = parent === fig.parentElement && (target === fig || target === fig.nextElementSibling);
+    if (unchanged && side === (fig.dataset.wrap || '')) return;
     mutate(() => {
-      if (target) target.before(fig); else editor.appendChild(fig);
+      parent.insertBefore(fig,target);
+      if (fig.dataset.gal && ![fig.previousElementSibling, fig.nextElementSibling].some(n => n?.dataset.gal === fig.dataset.gal)) delete fig.dataset.gal;
       if (fig.dataset.wrap) fig.dataset.wrap = side;
     });
-    UI.selectedFigure = null;
+    UI.deselectFigure();
     UI.selectFigure(fig);
   };
-  document.addEventListener('mousemove', move);
-  document.addEventListener('mouseup', up);
+  const up = e => {
+    const area = scrollArea.getBoundingClientRect();
+    finish(e.clientX >= area.left && e.clientX <= area.right && e.clientY >= area.top && e.clientY <= area.bottom);
+  };
+  const cancel = () => finish(false);
+  const escape = e => { if (e.key === 'Escape') { cancel(); e.preventDefault(); e.stopPropagation(); } };
+  document.addEventListener('mousemove',move);
+  document.addEventListener('mouseup',up);
+  document.addEventListener('keydown',escape,true);
+  window.addEventListener('blur',cancel);
 }
 let internalDrag = false;
 editor.addEventListener('dragstart', () => { internalDrag = true; });

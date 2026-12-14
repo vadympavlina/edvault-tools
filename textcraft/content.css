@@ -185,7 +185,7 @@
 .tc-content::after{content:'';display:block;clear:both}
 .tc-content h1,.tc-content hr{clear:both}
 .tc-content ul,.tc-content ol,.tc-content blockquote,.tc-content .tc-block,.tc-content pre.tc-code{display:flow-root}
-@media (max-width:640px){.tc-content figure.tc-figure[data-wrap]{float:none;width:auto;max-width:100%;margin:1.2em 0}}
+
 
 /* ── Таблиці: ширина стовпців, смуги, кольори клітинок ── */
 .tc-content table.tc-fixed{table-layout:fixed}
@@ -297,3 +297,22 @@
 .tc-content .tf-ptxt{flex:1;min-width:0;font-size:13px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:640px){.tc-content .tf-item{flex-wrap:wrap}.tc-content .tf-dl{margin-left:52px}}
 @media print{.tc-content .tf-btn,.tc-content .tf-prog{display:none!important}}
+
+/* Обтікання закінчується перед наступним розділом чи широким блоком. */
+.tc-content :is(h2,table,.tc-block,pre,figure:not([data-gal])){clear:both}
+.tc-content figure.tc-figure img,.tc-content figure.tc-figure figcaption{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.tc-content figure.tc-figure:not([data-wrap],[data-gal]) figcaption{width:var(--w,auto)}
+.tc-content figure.tc-figure[data-gal] figcaption{width:100%}
+@media(max-width:640px){
+  .tc-content figure.tc-figure[data-wrap]{width:var(--w,40%);max-width:70%;margin:.25em 0 .8em}
+  .tc-content figure.tc-figure[data-wrap="right"]{margin-left:.8em}
+  .tc-content figure.tc-figure[data-wrap="left"]{margin-right:.8em}
+}
+.tc-content figure.tc-figure[data-gal][data-fit="contain"] img{object-fit:contain}
+@media(min-width:641px){.tc-content figure.tc-figure[data-gal][data-row]{clear:both}}
+@media(max-width:640px){.tc-content figure.tc-figure[data-gal][data-narrow-row]{clear:both}}
+@media print {
+  .tc-content h1,.tc-content h2,.tc-content h3{break-after:avoid}
+  .tc-content figure.tc-figure,.tc-content tr{break-inside:avoid}
+  .tc-content figure.tc-figure:not([data-gal]) img{max-height:82vh;object-fit:contain}
+}

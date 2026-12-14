@@ -14,7 +14,7 @@
 | --- | --- |
 | [mindmap.html](mindmap.html) | [mindmap-app/](mindmap-app/) підключається через ES-модуль `app.js`. Окремо є `map.js`, `gesture.js`, `design.js` і `style.css`. |
 | [music-studio.html](music-studio.html) | [music-studio-app/](music-studio-app/) містить класичні скрипти в заданому порядку. Звіряйте модель `core.js`, відтворення `audio.js`, редагування `editor.js` і файли `files.js`. |
-| [text-craft.html](text-craft.html) | [textcraft/js/](textcraft/js/) має спільну область видимості та нумеровані скрипти до `99-init.js`. `70-docs.js` керує документами, `75-tabs.js` захищає роботу між вкладками, `80-export.js` формує експорт, `95-studio.js` містить шаблони й пошук. Для змін вмісту використовуйте `mutate` та історію. |
+| [text-craft.html](text-craft.html) | [textcraft/js/](textcraft/js/) має спільну область видимості та нумеровані скрипти до `99-init.js`. `70-docs.js` керує документами, `75-tabs.js` захищає роботу між вкладками, `80-export.js` формує експорт, `95-studio.js` містить шаблони й пошук, [96-layout.js](textcraft/js/96-layout.js) керує фото й розділами H2. Для змін вмісту використовуйте `mutate` та історію. |
 | [snap-editor.html](snap-editor.html) | Основний редактор у HTML. Мобільна панель у `snap-phone.js`, корекція фото в `snap-adjust.js` і `snap-adjust-ui.js`. Офлайн-режим має окремий крок оновлення. |
 | [whiteboard.html](whiteboard.html), [pixel-editor.html](pixel-editor.html) | Значна частина CSS та JS міститься в самій сторінці. Для спрайтів є [окремий опис](docs/sprite-editor.md). |
 | [videocut.html](videocut.html) | Лише перехід до [videocut.edvault.online](https://videocut.edvault.online/). Відеоредактор підтримується окремо. |
@@ -23,7 +23,7 @@
 
 - Орієнтири для нових інструментів — MindMap і Music Studio. Використовуйте Commissioner, світло-сіре тло, округлі панелі, компактні групи дій і виразний власний акцент. Дайте основній робочій області якомога більше місця. На телефоні згортайте другорядні дії, зберігаючи доступ до основних.
 - На сторінках із `data-ed-tool` атрибут кореневого `<html>` вибирає палітру в [shared/tool-ui.css](shared/tool-ui.css). Для нової палітри задайте `--ink-light`, `--ink-dark`, `--tint-light` і `--tint-dark`. Спільний шар іде після базових стилів. Локальні уточнення обмежуйте конкретною сторінкою. MindMap і Music Studio мають власні стилі.
-- У TextCraft [tokens.css](textcraft/tokens.css) та [content.css](textcraft/content.css) беруть участь в експорті. Зміни панелей тримайте в [app.css](textcraft/app.css) або [studio.css](textcraft/studio.css).
+- У TextCraft [tokens.css](textcraft/tokens.css) та [content.css](textcraft/content.css) беруть участь в експорті. Зміни панелей тримайте в [app.css](textcraft/app.css), [studio.css](textcraft/studio.css) і [layout.css](textcraft/layout.css).
 - Зберігайте ключі `localStorage`, структури IndexedDB і сумісність файлів. Перевіряйте вхідні дані перед заміною роботи. Помилка запису має бути видимою. Учень повинен мати змогу повторити запис або експортувати роботу.
 - **Snap Editor.** Перелік кешованих ресурсів задає [scripts/snap-sw-build.mjs](scripts/snap-sw-build.mjs), серед них `shared/tool-ui.css` і шрифти TextCraft. Після зміни таких файлів виконайте `npm run build:snap`, перевірте `node scripts/snap-sw-build.mjs --check` та `npm run test:e2e -- snap-pwa`. Додайте оновлений `snap-sw.js` до змін.
 

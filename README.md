@@ -16,7 +16,7 @@
 | `videocut.html` | Перенаправлення на відеоредактор, який тепер живе окремо: [videocut.edvault.online](https://videocut.edvault.online/) (репозиторій `videocut-edvault`) |
 | `snap-editor.html` | Редактор фото й скриншотів: стрілки, текст, розмиття, кроки |
 | `image-convert.html` | Конвертер зображень: JPG, PNG, WebP, AVIF, SVG, ICO |
-| `text-craft.html` | Текстовий редактор з блоками, шаблонами й експортом |
+| `text-craft.html` | Текстовий редактор із шаблонами, розділами, галереями, вкладеннями й експортом |
 | `web-editor.html` | Редактор коду HTML, CSS і JavaScript з живим переглядом |
 | `color-tool.html` | Кольори: палітри, гармонії й перевірка контрасту |
 | `pixel-editor.html` | Спрайт-редактор: піксельна графіка, шари, анімація з тегами, експорт у GIF та аркуш ([докладніше](docs/sprite-editor.md)) |
