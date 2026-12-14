@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MindMap · Карти думок · Edvault</title>
+<meta name="description" content="Створюйте карти думок, об'єднуйте ідеї в гілки та показуйте їх класу. Шаблони, презентації й експорт без реєстрації.">
+<meta name="theme-color" content="#f8f9fe">
+<link rel="canonical" href="https://tools.edvault.online/mindmap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Edvault">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="MindMap · Карти думок · Edvault">
+<meta property="og:description" content="Карти думок із кольоровими гілками, зображеннями, шаблонами й показом для класу.">
+<meta property="og:url" content="https://tools.edvault.online/mindmap">
+<meta property="og:image" content="https://tools.edvault.online/assets/og/tool-mindmap.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MindMap у Edvault. Карта думок про космічну місію з кольоровими гілками.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tools.edvault.online/assets/og/tool-mindmap.png">
+<link rel="apple-touch-icon" href="icons/mindmap-180.png">
+<link rel="icon" href="icons/mindmap.ico" sizes="32x32">
+<link rel="icon" href="icons/mindmap.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="textcraft/fonts.css">
+<link rel="stylesheet" href="mindmap-app/style.css">
+</head>
+<body>
+<header>
+  <button data-do="library" class="brand" title="Мої карти"><img src="icons/mindmap.svg" alt=""><strong>MindMap</strong></button>
+  <i></i>
+  <button data-do="library" id="title"><span></span><b data-icon="chevron"></b></button>
+  <span id="saved" role="status"></span>
+  <div class="grow"></div>
+  <button data-do="undo" title="Скасувати (Ctrl + Z)" data-icon="undo"></button>
+  <button data-do="redo" title="Повторити (Ctrl + Shift + Z)" data-icon="redo"></button>
+  <i></i>
+  <button data-do="templates" title="Створити карту" class="wide" data-icon="grid">Шаблони</button>
+  <button data-do="present" title="Показати карту" class="wide" data-icon="play">Показ</button>
+  <button data-do="export" title="Зберегти у файл" class="primary" data-icon="download"><span>Експорт</span></button>
+  <button data-do="menu" title="Меню" data-icon="more"></button>
+</header>
+<main id="board" aria-label="Карта думок">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"><g id="view"></g></svg>
+  <nav id="rail" aria-label="Карта">
+    <button data-do="new" data-icon="plus" title="Нова карта"></button>
+    <button data-do="find" data-icon="list" title="Структура й пошук"></button>
+    <button data-do="arrange" data-icon="layout" title="Розташування гілок"></button>
+    <button data-do="fit" data-icon="fit" title="Показати всю карту"></button>
+  </nav>
+  <nav id="zoom" aria-label="Масштаб">
+    <button data-do="minus" data-icon="minus" title="Зменшити"></button>
+    <button data-do="actual" title="Масштаб 100%">100%</button>
+    <button data-do="plus" data-icon="plus" title="Збільшити"></button>
+  </nav>
+  <nav id="dock" aria-label="Дії з ідеєю">
+    <button data-do="add" data-icon="plus" class="primary" title="Додати підгілку (Tab)">Гілка</button>
+    <button data-do="peer" data-icon="peer" title="Додати на тому ж рівні (Enter)">Поруч</button>
+    <button data-do="edit" data-icon="edit" title="Редагувати ідею (F2)">Змінити</button>
+    <button data-do="style" data-icon="palette" title="Оформлення ідеї й карти, значки та фото">Стиль</button>
+    <button data-do="fold" data-icon="fold" title="Згорнути або розгорнути"><span>Згорнути</span></button>
+    <button data-do="actions" data-icon="more" title="Інші дії з гілкою">Ще</button>
+  </nav>
+  <button id="help" data-do="help" data-icon="help" title="Як працювати з картою"></button>
+  <div id="hint">Двічі натисніть на ідею, щоб змінити її</div>
+  <nav id="showbar" hidden aria-label="Презентація">
+    <button data-do="prev" data-icon="left" title="Назад"></button>
+    <span id="step"></span>
+    <button data-do="next" data-icon="right" title="Далі"></button>
+    <button data-do="stop" data-icon="close" title="Завершити показ">Вийти</button>
+  </nav>
+</main>
+<dialog id="sheet" aria-labelledby="heading">
+  <section><div class="heading"><h2 id="heading"></h2><button data-do="close" title="Закрити" data-icon="close"></button></div>
+  <div id="content"></div></section>
+</dialog>
+<input id="file" type="file" accept=".json,.mindmap,application/json" hidden>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="mindmap-app/app.js"></script>
+</body></html>

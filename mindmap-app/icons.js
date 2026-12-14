@@ -1,0 +1,36 @@
+export const paths={
+ plus:'M12 5v14M5 12h14',minus:'M5 12h14',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',chevron:'M6 9l6 6 6-6',
+ undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6m6-6H10q-7 0-7 8',
+ close:'M6 6l12 12M18 6 6 18',more:'M5 12h.1m6.9 0h.1m6.9 0h.1',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ fit:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+ layout:'M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3V6h3m-3 6v6h3',
+ list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ upload:'M12 16V3M7 8l5-5 5 5M4 15v5h16v-5',
+ play:'M4 4h16a1 1 0 0 1 1 1v11H3V5a1 1 0 0 1 1-1M12 16v4m-4 0h8M10 8l4 2-4 2z',
+ edit:'M4 16 16 4q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4',
+ peer:'M4 5v12q0 2 2 2h4M4 7h6m5 8v7m-3.5-3.5h7M13 4h8v6h-8z',
+ palette:'M12 3a9 9 0 1 0 0 18c4 0-1-6 3-6h2c6 0 5-12-5-12zM7 12h.2M10 8h.2M15 8h.2',
+ fold:'M4 5h16v14H4zM8 12h8',help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01',
+ trash:'M3 6h18M6 6l1 15h10l1-15m-9 0V3h6v3m-5 4v7m4-7v7',copy:'M8 8h13v13H8zM4 16H3V3h13v1',
+ moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11z',
+ note:'M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8m-8 4h4',
+ rocket:'M8 9c3-4 7-7 13-6 0 6-2 10-6 13l-4 2-5-5zM8 9H5l-3 4h4m9 3v3l-4 3v-4M7 17l-4 4m11-12a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 0 0-2.8 0',
+ planet:'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0M5 12C-6 24 29 8 19 8',
+ team:'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 20v-2a7 5 0 0 1 14 0v2M17 5q5 3 0 6m2 3q3 1 2 6',
+ flag:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+ flask:'M9 3h6m-5 0v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 14h10',
+ compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-2 6-6 2 2-6z',
+ leaf:'M4 20 15 9M6 17C-1 6 13 5 20 3c0 10-3 20-14 14z',
+ gear:'M9 3h6l1 3 3-1 3 6-3 2v2l1 2-4 4-4-2-4 2-4-4 1-3-3-3 3-6 3 1zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+ check:'M4 12l5 5L20 6',heart:'M12 21 3 12C-2 4 8 1 12 7c4-6 14-3 9 5z',
+ home:'M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2'
+};
+export function icon(name,size=20){
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(name==='more'?3.6:1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+}

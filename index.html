@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Інструменти для уроку</title>
-<meta name="description" content="Дванадцять інструментів для вчителя й учнів у браузері: вайтборд, голосування, запис екрана, відеоредактор, аніматор, редактори тексту, коду й пікселів. Без встановлення і без реєстрації.">
+<meta name="description" content="Тринадцять інструментів для вчителя й учнів у браузері: вайтборд, карти думок, голосування, запис екрана, відеоредактор, аніматор, редактори тексту, коду й пікселів. Без встановлення і без реєстрації.">
 <meta name="theme-color" content="#EEF0F7">
 <link rel="icon" href="icons/tools.ico" sizes="32x32">
 <link rel="icon" href="icons/tools.svg" type="image/svg+xml">
@@ -48,7 +48,7 @@ body { font: 17px/1.55 'Golos Text', system-ui, sans-serif; color: var(--ink); b
 .cue i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: wheel 1.8s infinite; }
 @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
 
-/* хмара з дванадцяти інструментів */
+/* хмара з тринадцяти інструментів */
 .cloud12 { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .ti { width: var(--w, 86px); aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; color: #fff; background: var(--c); rotate: var(--rt, 0deg); box-shadow: 0 24px 44px -18px rgba(25, 29, 51, .45); animation: pop .8s cubic-bezier(.2, 1.4, .4, 1) both; }
 .ti svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -218,7 +218,7 @@ body { font: 17px/1.55 'Golos Text', system-ui, sans-serif; color: var(--ink); b
 <meta property="og:site_name" content="Edvault">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Інструменти для вчителя · Edvault">
-<meta property="og:description" content="Дванадцять інструментів для вчителя й учнів у браузері: вайтборд, голосування, запис екрана, відеоредактор, аніматор, редактори тексту, коду й пікселів. Без встановлення і без реєстрації.">
+<meta property="og:description" content="Тринадцять інструментів для вчителя й учнів у браузері: вайтборд, карти думок, голосування, запис екрана, відеоредактор, аніматор, редактори тексту, коду й пікселів. Без встановлення і без реєстрації.">
 <meta property="og:url" content="https://tools.edvault.online/">
 <link rel="canonical" href="https://tools.edvault.online/">
 <meta property="og:image" content="https://tools.edvault.online/assets/og/tools.png?v=2">
@@ -230,6 +230,7 @@ body { font: 17px/1.55 'Golos Text', system-ui, sans-serif; color: var(--ink); b
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mindmap" viewBox="0 0 24 24"><path d="M9 12C5 12 9 5 6 5M9 12C5 12 9 19 6 19M15 12C19 12 15 5 18 5M15 12C19 12 15 19 18 19"/><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="20" cy="19" r="2"/></symbol>
   <symbol id="whiteboard" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></symbol>
   <symbol id="vote" viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 9l-5 4.5 1.5 7L12 17l-5.5 3.5L8 13.5 3 9l6.5-.5z"/></symbol>
   <symbol id="class-manager" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
@@ -246,8 +247,8 @@ body { font: 17px/1.55 'Golos Text', system-ui, sans-serif; color: var(--ink); b
 
 <header class="hero">
   <div class="cloud12" aria-hidden="true" data-cloud></div>
-  <h1><span class="ln"><span>Дванадцять</span></span><span class="ln"><span>інструментів.</span></span><span class="ln"><span>Жодного встановлення.</span></span></h1>
-  <p class="lead">Дошка, голосування, запис екрана, відеоредактор, аніматор і ще сім інструментів для уроку. Усе працює просто в браузері, без реєстрації.</p>
+  <h1><span class="ln"><span>Тринадцять</span></span><span class="ln"><span>інструментів.</span></span><span class="ln"><span>Жодного встановлення.</span></span></h1>
+  <p class="lead">Дошка, карти думок, голосування, запис екрана, відеоредактор, аніматор і ще сім інструментів для уроку. Усе працює просто в браузері, без реєстрації.</p>
   <a class="allbtn" href="catalog">Усі інструменти<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <div class="cue" aria-hidden="true"><i></i>Гортайте вниз</div>
 </header>
@@ -364,6 +365,7 @@ body { font: 17px/1.55 'Golos Text', system-ui, sans-serif; color: var(--ink); b
   const fine = matchMedia('(pointer: fine)').matches;
   const T = [
     ['whiteboard', 'lesson', 'Вайтборд', '#0E7EB8', 'Дошка з олівцем, фігурами, стікерами й лазерною указкою. Відкриває PDF.'],
+    ['mindmap', 'lesson', 'MindMap', '#6943cf', 'Карти думок із кольоровими гілками, зображеннями, шаблонами й показом для класу.'],
     ['vote', 'lesson', 'Голосування', '#4F6BF4', 'Обрати кращу роботу: картки команд і підрахунок наживо.'],
     ['class-manager', 'lesson', 'Менеджер класу', '#0E8F66', 'Учні, розклад, відвідуваність і оцінки в одному місці.'],
     ['screen-recorder', 'media', 'Запис екрана', '#DC2E2E', 'Екран, мікрофон і веб-камера в кутку. MP4 або WebM.'],
@@ -381,8 +383,8 @@ body { font: 17px/1.55 'Golos Text', system-ui, sans-serif; color: var(--ink); b
     ul.innerHTML = T.filter(t => t[1] === ul.dataset.cat).map(([id, , n, , d]) => `<li><i aria-hidden="true">${ic(id)}</i><div><b>${n}</b><span>${d}</span></div></li>`).join('');
   });
   // хмара плиток на обкладинці: позиції підібрані так, щоб не закривати заголовок
-  const POS = [[66, 9, 92, -8], [79, 5, 70, 6], [90, 15, 100, -5], [70, 29, 66, 9], [82, 30, 116, -3], [93, 42, 62, 12], [66, 50, 82, 4], [76, 55, 62, -10], [87, 62, 94, 7], [68, 72, 70, -6], [79, 79, 104, 5], [92, 80, 66, -9]];
-  const POS_M = [[4, 6, 0, -8], [22, 3, 0, 6], [40, 7, 0, -5], [58, 3, 0, 9], [76, 6, 0, -3], [6, 17, 0, 12], [25, 14, 0, 4], [44, 18, 0, -10], [62, 14, 0, 7], [80, 17, 0, -6], [14, 26, 0, 5], [70, 26, 0, -9]];
+  const POS = [[66, 9, 92, -8], [79, 5, 70, 6], [90, 15, 100, -5], [70, 29, 66, 9], [82, 30, 116, -3], [93, 42, 62, 12], [66, 50, 82, 4], [76, 55, 62, -10], [87, 62, 94, 7], [68, 72, 70, -6], [79, 79, 104, 5], [92, 80, 66, -9], [78, 17, 60, 8]];
+  const POS_M = [[4, 6, 0, -8], [22, 3, 0, 6], [40, 7, 0, -5], [58, 3, 0, 9], [76, 6, 0, -3], [6, 17, 0, 12], [25, 14, 0, 4], [44, 18, 0, -10], [62, 14, 0, 7], [80, 17, 0, -6], [14, 26, 0, 5], [70, 26, 0, -9], [42, 26, 0, 3]];
   const narrow = innerWidth < 860;
   document.querySelector('[data-cloud]').innerHTML = T.map(([id, , , c], i) => { const [x, y, , r] = (narrow ? POS_M : POS)[i], w = POS[i][2]; return `<div class="L ti" style="left:${x}vw;top:${y}vh;--w:${w}px;--c:${c};--rt:${r}deg;--d:${-30 - (w - 60) * 1.4};animation-delay:${.3 + i * .05}s">${ic(id)}</div>`; }).join('');
   document.querySelector('[data-row]').innerHTML = T.map(([id, , , c]) => `<span class="ti" style="--c:${c}">${ic(id)}</span>`).join('');
