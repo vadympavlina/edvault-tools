@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-ed-tool="pixel-editor">
 <head>
 <link rel="icon" href="icons/pixel-editor.ico" sizes="32x32">
 <link rel="icon" href="icons/pixel-editor.svg" type="image/svg+xml">
@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Спрайт-редактор · Edvault</title>
-<meta name="theme-color" content="#1c2869">
+<meta name="theme-color" content="#f5f6fb">
 <!-- шрифти лежать поруч (спільні з текстовим редактором), тож вигляд однаковий і без інтернету -->
 <link rel="stylesheet" href="textcraft/fonts.css">
 <script>
@@ -639,6 +639,7 @@
 <meta property="og:image:alt" content="Спрайт-редактор — Edvault">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
+<link rel="stylesheet" href="shared/tool-ui.css">
 </head>
 <body>
 
@@ -646,9 +647,7 @@
 <div id="view-catalog">
   <div class="topbar">
     <div class="topbar-left">
-      <div class="topbar-logo">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" fill="white"/><rect x="13" y="4" width="7" height="7" fill="white" opacity=".55"/><rect x="4" y="13" width="7" height="7" fill="white" opacity=".55"/><rect x="13" y="13" width="7" height="7" fill="white"/></svg>
-      </div>
+      <img class="topbar-logo" src="icons/pixel-editor.svg" alt="">
       <div class="topbar-text">
         <h1>Спрайт-редактор</h1>
         <p>Піксель-арт і анімація для ігор</p>
@@ -684,7 +683,7 @@
 
     <div class="empty-state" id="empty-state">
       <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
-      <h3>Поки що порожньо</h3>
+      <h3>Створи перший спрайт</h3>
       <p>Намалюй персонажа, монетку чи тайл для гри — і оживи його анімацією</p>
       <button class="retry-btn" id="empty-new-btn" style="margin:0 auto">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2853,7 +2852,7 @@
     try{ localStorage.setItem('edvault-theme', dark ? 'dark' : 'light'); }catch(e){}
     $('theme-btn').innerHTML = svg(dark ? I.sun : I.moon);
     $('catalog-theme-btn').innerHTML = svg(dark ? I.sun : I.moon);
-    const mt = document.querySelector('meta[name="theme-color"]'); if(mt) mt.content = dark ? '#1e1e1e' : '#1c2869';
+    const mt = document.querySelector('meta[name="theme-color"]'); if(mt) mt.content = dark ? '#1e1e1e' : '#f5f6fb';
     checker = checkerDark = null;
     render();
     if(!viewCatalog.classList.contains('hidden')) renderCatalog();

@@ -43,7 +43,7 @@ function toast(msg, kind = '') {
 function syncTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('themeBtn').innerHTML = icon(dark ? 'sun' : 'moon');
-  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#1e1e1e' : '#1c2869';
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#1e1e1e' : '#f5f6fb';
 }
 $('themeBtn').onclick = () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

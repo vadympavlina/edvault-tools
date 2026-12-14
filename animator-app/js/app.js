@@ -258,7 +258,7 @@ function renderTop() {
   const t = $('#title'); if (document.activeElement !== t) t.value = P.title;
   $('#bUndo').disabled = !hist.canUndo; $('#bRedo').disabled = !hist.canRedo;
   $('#themeIco').innerHTML = icon(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon');
-  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = document.documentElement.dataset.theme === 'dark' ? '#1e1e1e' : '#1c2869';
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = document.documentElement.dataset.theme === 'dark' ? '#1e1e1e' : '#f5f6fb';
 }
 function renderRail() {
   $('#rail').innerHTML = TOOLS.map(t => t ? `<button class="tool ${S.tool === t[0] ? 'on' : ''}" data-tool="${t[0]}" data-tip="${esc(t[1])}" data-kbd="${t[3]}" aria-label="${esc(t[1])}" aria-pressed="${S.tool === t[0]}">${icon(t[2], 20)}<span class="key">${t[3]}</span></button>` : '<span class="rail-sep"></span>').join('');

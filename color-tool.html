@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-ed-tool="color-tool">
 <head>
 <link rel="icon" href="icons/color-tool.ico" sizes="32x32">
 <link rel="icon" href="icons/color-tool.svg" type="image/svg+xml">
@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Кольори · Edvault</title>
-<meta name="theme-color" content="#1c2869">
+<meta name="theme-color" content="#f5f6fb">
 <!-- шрифти лежать поруч (спільні з текстовим редактором), тож вигляд однаковий і без інтернету -->
 <link rel="stylesheet" href="textcraft/fonts.css">
 <script>
@@ -439,6 +439,7 @@
 <meta property="og:image:alt" content="Кольори — Edvault">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
+<link rel="stylesheet" href="shared/tool-ui.css">
 </head>
 <body>
 <header class="topbar">
@@ -860,7 +861,7 @@
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     try{ localStorage.setItem('edvault-theme', dark ? 'dark' : 'light'); }catch(e){}
     $('theme-btn').innerHTML = svg(dark ? I.sun : I.moon);
-    const mt = document.querySelector('meta[name="theme-color"]'); if(mt) mt.content = dark ? '#1e1e1e' : '#1c2869';
+    const mt = document.querySelector('meta[name="theme-color"]'); if(mt) mt.content = dark ? '#1e1e1e' : '#f5f6fb';
   }
   $('theme-btn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
   applyTheme(document.documentElement.getAttribute('data-theme') === 'dark');

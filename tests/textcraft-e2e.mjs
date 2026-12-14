@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startServer, launch, newPage, step } from './_harness.mjs';
 
+const selectAll = process.platform === 'darwin' ? 'Meta+A' : 'Control+A';
+const lineEnd = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';
 const server = await startServer();
 const URL_TC = server.url + '/text-craft.html';
 const browser = await launch();
@@ -207,11 +209,11 @@ await step('шапка правиться просто на сторінці; р
   assert.match(await page.locator('#docHeaderSlot .doc-student').innerText(), /Прізвище та ім’я[\s\S]*Клас[\s\S]*Дата/);
   // правка підзаголовка й заголовка на шапці
   await page.click('#docHeaderSlot [data-hf="subtitle"]');
-  await page.keyboard.press('Control+A'); await page.keyboard.type('Здати до п’ятниці');
+  await page.keyboard.press(selectAll); await page.keyboard.type('Здати до п’ятниці');
   await page.keyboard.press('Enter'); // Enter переводить курсор у текст документа
   assert.equal(await page.evaluate(() => document.activeElement.id), 'editor');
   await page.click('#docHeaderSlot [data-hf="title"]');
-  await page.keyboard.press('Control+A'); await page.keyboard.type('Тема уроку з шапки');
+  await page.keyboard.press(selectAll); await page.keyboard.type('Тема уроку з шапки');
   await page.keyboard.press('Escape');
   const h = await page.evaluate(() => window.TextCraft.state.header);
   assert.equal(h.subtitle, 'Здати до п’ятниці'); assert.equal(h.title, 'Тема уроку з шапки'); assert.equal(h.student, true);
@@ -221,7 +223,7 @@ await step('шапка правиться просто на сторінці; р
   assert.equal(await page.evaluate(() => document.querySelector('#tocList .toc-item .lbl').textContent), 'Тема уроку з шапки', 'шапка — перший пункт змісту');
   // порожня мітка показує підказку, в експорті порожніх полів і правки немає
   await page.click('#docHeaderSlot [data-hf="tag"]');
-  await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
+  await page.keyboard.press(selectAll); await page.keyboard.press('Backspace');
   assert.equal(await page.evaluate(() => document.querySelector('#docHeaderSlot [data-hf="tag"]').classList.contains('is-empty')), true);
   const x = await page.evaluate(() => headerMarkup(window.TextCraft.state.header, headerTitle(window.TextCraft.state.header)));
   assert.ok(!/contenteditable|doc-header-tag|Оформлення/.test(x)); assert.match(x, /doc-student/); assert.match(x, /id="doc-title"/);
@@ -251,14 +253,14 @@ await step('друга вкладка з тим самим документом 
   assert.equal(await p2.evaluate(() => document.getElementById('editor').isContentEditable), false);
   assert.equal(await page.evaluate(() => document.getElementById('editor').isContentEditable), true);
   // правка в першій вкладці з'являється в другій
-  await page.click('#editor h1'); await page.keyboard.press('End'); await page.keyboard.type(' (оновлено)');
+  await page.click('#editor h1'); await page.keyboard.press(lineEnd); await page.keyboard.type(' (оновлено)');
   await page.evaluate(() => window.TextCraft.flushSave());
   await p2.waitForFunction(() => /оновлено/.test(document.querySelector('#editor h1').textContent), null, { timeout: 5000 });
   // друга вкладка забирає редагування — перша переходить у перегляд
   await p2.click('.tc-lockbar-btn');
   await p2.waitForFunction(() => document.getElementById('editor').isContentEditable, null, { timeout: 5000 });
   await page.waitForFunction(() => !document.getElementById('editor').isContentEditable, null, { timeout: 5000 });
-  await p2.click('#editor h1'); await p2.keyboard.press('End'); await p2.keyboard.type(' 2');
+  await p2.click('#editor h1'); await p2.keyboard.press(lineEnd); await p2.keyboard.type(' 2');
   await p2.evaluate(() => window.TextCraft.flushSave());
   // перша вкладка не може затерти: її збереження вимкнено, а текст оновився
   await page.evaluate(() => window.TextCraft.saveNow());

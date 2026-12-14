@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-ed-tool="image-convert">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <link rel="icon" href="icons/image-convert.ico" sizes="32x32">
 <link rel="icon" href="icons/image-convert.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/image-convert-180.png">
-<meta name="theme-color" content="#1c2869">
+<meta name="theme-color" content="#f5f6fb">
 <!-- шрифти лежать поруч (спільні з текстовим редактором), тож вигляд однаковий і без інтернету -->
 <link rel="stylesheet" href="textcraft/fonts.css">
 <script>try { var t = localStorage.getItem('edvault-theme') || 'auto'; if (t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
@@ -26,12 +26,13 @@
 <meta property="og:image:alt" content="Конвертер зображень — Edvault">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
+<link rel="stylesheet" href="shared/tool-ui.css">
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark"><span data-icon="convert"></span></div>
+    <img class="brand-mark" width="32" height="32" src="icons/image-convert.svg" alt="">
     <div class="brand-text"><h1>Конвертер зображень</h1><p>PNG, JPG, WebP, AVIF, SVG, ICO · розмір і стиснення</p></div>
   </div>
   <span class="grow"></span>
@@ -44,10 +45,10 @@
     <label class="drop" id="drop" tabindex="0">
       <input type="file" id="fileInput" multiple accept="image/*,.svg,.heic,.heif,.ico,.avif">
       <span class="drop-ico"><span data-icon="upload"></span></span>
-      <b>Перетягніть зображення сюди</b>
-      <span class="drop-sub">або <u>виберіть файли</u> · можна вставити з буфера <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+      <b>Додай зображення</b>
+      <span class="drop-sub"><u>Вибрати файли</u><span>Перетягни їх сюди або натисни <kbd>Ctrl</kbd>+<kbd>V</kbd></span></span>
       <span class="drop-formats">JPG · PNG · WebP · AVIF · GIF · SVG · BMP · ICO · HEIC</span>
-      <span class="drop-safe"><span data-icon="shield"></span>Файли не покидають ваш комп’ютер — усе відбувається в браузері</span>
+      <span class="drop-safe"><span data-icon="shield"></span>Файли обробляються на твоєму пристрої</span>
     </label>
 
     <!-- список -->

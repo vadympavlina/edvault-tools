@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-ed-tool="screen-recorder">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Запис екрана — Edvault</title>
-<meta name="theme-color" content="#1c2869">
+<meta name="theme-color" content="#f5f6fb">
 <link rel="icon" href="icons/screen-recorder.ico" sizes="32x32">
 <link rel="icon" href="icons/screen-recorder.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/screen-recorder-180.png">
@@ -257,12 +257,13 @@ body.recording .rec-chip{display:inline-flex}
 <meta property="og:image:alt" content="Запис екрана — Edvault">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
+<link rel="stylesheet" href="shared/tool-ui.css">
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></div>
+    <img class="brand-mark" width="32" height="32" src="icons/screen-recorder.svg" alt="">
     <span class="brand-name">Запис екрана</span>
   </div>
   <span class="rec-chip" id="recChip"><i></i><span id="recChipTime">00:00</span></span>
@@ -520,7 +521,7 @@ body.recording .rec-chip{display:inline-flex}
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     $('btnTheme').innerHTML = dark ? SUN : MOON;
     $('btnTheme').title = dark ? 'Світла тема' : 'Темна тема';
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#1e1e1e' : '#1c2869';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#1e1e1e' : '#f5f6fb';
   }
   $('btnTheme').addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
