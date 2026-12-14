@@ -309,6 +309,10 @@ function renderHelp() {
   const k = s => s.split('+').map(x => '<span class="kbd">' + esc(IS_MAC ? x.replace('Ctrl', '⌘').replace('Alt', '⌥').replace('Shift', '⇧') : x) + '</span>').join('');
   const rows = [
     ['grp', 'Основне'],
+    ['Знайти в тексті', k('Ctrl+F')],
+    ['Знайти й замінити', k('Ctrl+H')],
+    ['Наступний / попередній збіг', k('Enter') + ' ' + k('Shift+Enter')],
+    ['Закрити пошук або вийти з фокуса', k('Esc')],
     ['Скасувати / повторити', k('Ctrl+Z') + ' ' + k('Ctrl+Shift+Z')],
     ['Зберегти (автозбереження й так працює)', k('Ctrl+S')],
     ['Вставити блок (промпт, callout, таблицю…)', k('/') + ' на порожньому рядку'],

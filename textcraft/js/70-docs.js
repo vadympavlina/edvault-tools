@@ -140,6 +140,7 @@ const Stats = {
     const chars = t.replace(/\s/g, '').length;
     $('#stWords').textContent = 'Слів: ' + this.words.toLocaleString('uk-UA');
     $('#stChars').textContent = 'Символів: ' + chars.toLocaleString('uk-UA');
+    $('#stRead').hidden = !this.words;
     $('#stRead').textContent = '~' + Math.max(1, Math.round(this.words / 180)) + ' хв читання';
   },
 };
@@ -210,20 +211,27 @@ function defaultHeader() { return { enabled: false, tag: '', title: '', subtitle
 function setSaveState(s) {
   const el = $('#saveState');
   if (Tabs.readOnly && s !== 'readonly') s = 'readonly';
+  const temporary = !Store.db && s === 'saved';
+  if (!Store.db) {
+    $('#storageHint').textContent = 'Перед закриттям експортуйте документ';
+    $('#drawerHint').textContent = 'Документи доступні лише у відкритій вкладці. Експортуйте їх перед закриттям.';
+  }
+  el.classList.toggle('temporary', temporary);
   el.classList.toggle('dirty', s === 'dirty' || s === 'saving');
   el.classList.toggle('error', s === 'error');
   el.classList.toggle('readonly', s === 'readonly');
-  $('#saveText').textContent = s === 'readonly' ? 'Лише перегляд' : s === 'error' ? 'Не збережено' : (s === 'saving' || s === 'dirty' ? 'Збереження…' : 'Збережено');
-  el.setAttribute('data-tip', s === 'readonly' ? 'Документ редагується в іншій вкладці — тут зміни не зберігаються' : s === 'error'
+  $('#saveText').textContent = temporary ? 'Лише у вкладці' : s === 'readonly' ? 'Лише перегляд' : s === 'error' ? 'Не збережено' : (s === 'saving' || s === 'dirty' ? 'Збереження…' : 'Збережено');
+  el.setAttribute('data-tip', temporary ? 'Сховище недоступне. Експортуйте документ перед закриттям вкладки.' : s === 'readonly' ? 'Документ редагується в іншій вкладці — тут зміни не зберігаються' : s === 'error'
     ? 'Не вдалося зберегти: сховище браузера переповнене або недоступне. Зробіть експорт документа, щоб не втратити зміни.'
     : 'Документ автоматично зберігається в цьому браузері');
 }
 function markDirty() {
-  if (state.error || Tabs.readOnly) return;
+  if (Tabs.readOnly) return;
   setSaveState('dirty');
   scheduleSave();
 }
 function onContentChanged() {
+  Studio.updateStarter();
   updateDocTitle();
   state.version++;
   markDirty();
@@ -291,13 +299,19 @@ function saveNow() {
     state.error = true;
     setSaveState('error');
     toast('Не вдалося зберегти документ. Зробіть експорт, щоб не втратити зміни.', 'err', { duration: 6000 });
-    setTimeout(() => { state.error = false; }, 4000);
+
   }).finally(() => { state.saving = null; });
   return state.saving;
 }
 async function flushSave() {
-  if (state.saving) await state.saving;
-  if (state.version !== state.savedVersion) await saveNow();
+  // Дочекайся також правок, які надійшли під час запису в IndexedDB.
+  const id = state.docId;
+  if (!id) return false;
+  while (id === state.docId && !Tabs.readOnly && (state.saving || state.version !== state.savedVersion)) {
+    await (state.saving || saveNow());
+    if (state.error) return false;
+  }
+  return id === state.docId && state.version === state.savedVersion;
 }
 async function createDoc(opts) {
   opts = opts || {};
@@ -311,6 +325,7 @@ async function createDoc(opts) {
   return rec;
 }
 function loadDoc(rec) {
+  Studio.reset();
   UI.hideTransient();
   Assets.clear();
   Files.clear();
@@ -351,19 +366,29 @@ function updateDocTitle() {
   document.title = (docLabel() !== 'Без назви' ? docLabel() + ' — ' : '') + 'TextCraft · Edvault'; }
 async function openDoc(id) {
   if (id === state.docId) { closeDrawer(); return; }
-  await flushSave();
+  if (!await flushSave()) return;
+  const previous = state.docId;
   const rec = await Store.get(id);
+  if (state.docId !== previous || !await flushSave()) return;
   if (!rec) { toast('Документ не знайдено', 'err'); renderDocList(); return; }
   loadDoc(rec);
   closeDrawer();
 }
-async function newDoc() {
-  await flushSave();
-  const rec = await createDoc({});
-  loadDoc(rec);
-  closeDrawer();
-  caretStart(editor.firstElementChild);
-  toast('Створено новий документ', 'ok');
+async function newDoc(options = {}) {
+  if (!await flushSave()) return;
+  const id = state.docId;
+  try {
+    const rec = await createDoc(options);
+    if (id !== state.docId || !await flushSave()) return;
+    loadDoc(rec);
+    closeDrawer();
+    $('#docFilter').value = '';
+    if (!coarse.matches || !options.html) caretStart(editor.firstElementChild);
+    toast(options.html ? 'Створено документ із шаблону' : 'Створено новий документ', 'ok');
+  } catch (err) {
+    console.error(err);
+    toast('Не вдалося створити документ. Перевірте вільне місце у браузері.', 'err');
+  }
 }
 // Очистити весь текст поточного документа (назва й шапка лишаються); повернути можна через Ctrl+Z
 async function clearDoc() {
@@ -377,7 +402,7 @@ async function clearDoc() {
   toast('Документ очищено. Ctrl+Z — повернути');
 }
 async function duplicateDoc(id) {
-  await flushSave();
+  if (!await flushSave()) return;
   const rec = await Store.get(id);
   if (!rec) return;
   const copy = Object.assign({}, rec, { id: uid('d'), title: (rec.title || rec.label || 'Документ') + ' (копія)', createdAt: Date.now(), updatedAt: Date.now() });
@@ -419,9 +444,9 @@ async function renderDocList() {
   $('#docList').innerHTML = items.length ? items.map(d =>
     '<div class="doc-item' + (d.id === state.docId ? ' active' : '') + '" data-id="' + esc(d.id) + '">' +
       '<span class="di-ico">' + icon('file') + '</span>' +
-      '<div class="di-txt"><div class="di-title">' + esc(d.title || d.label || 'Без назви') + '</div>' +
-      '<div class="di-meta">' + esc(fmtDate(d.updatedAt)) + ' · ' + (d.words || 0).toLocaleString('uk-UA') + ' сл.</div></div>' +
-      '<button class="tb" data-doc-menu="' + esc(d.id) + '" data-tip="Дії з документом">' + icon('more') + '</button>' +
+      '<button class="di-txt"><span class="di-title">' + esc(d.title || d.label || 'Без назви') + '</span>' +
+      '<span class="di-meta">' + esc(fmtDate(d.updatedAt)) + ' · ' + (d.words || 0).toLocaleString('uk-UA') + ' сл.</span></button>' +
+      '<button class="tb" data-doc-menu="' + esc(d.id) + '" aria-label="Дії з документом" data-tip="Дії з документом">' + icon('more') + '</button>' +
     '</div>').join('') : '<div class="toc-empty">' + (q ? 'Нічого не знайдено' : 'Документів ще немає') + '</div>';
 }
 function openDrawer() {
@@ -490,7 +515,8 @@ async function importFile(file) {
   try {
     const text = await file.text();
     const name = file.name.replace(/\.[^.]+$/, '');
-    await flushSave();
+    if (!await flushSave()) return;
+    const previous = state.docId;
     let rec;
     if (/\.(md|markdown|txt)$/i.test(file.name) || /markdown|plain/.test(file.type)) {
       const nodes = sanitizeHTML(/\.txt$/i.test(file.name) ? '<p>' + esc(text).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>') + '</p>' : mdToHtml(text), { own: false });
@@ -505,6 +531,7 @@ async function importFile(file) {
       const nodes = sanitizeHTML(root.innerHTML, { own, legacy });
       rec = await docFromNodes(nodes, title, hdrEl ? parseHeaderEl(hdrEl) : null);
     }
+    if (state.docId !== previous || !await flushSave()) return;
     loadDoc(rec);
     closeDrawer();
     toast('Документ «' + (rec.title || rec.label) + '» імпортовано', 'ok');

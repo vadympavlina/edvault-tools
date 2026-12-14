@@ -54,6 +54,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
 <link rel="stylesheet" href="shared/tool-ui.css">
+<link rel="stylesheet" href="textcraft/studio.css">
 </head>
 <body>
 
@@ -61,10 +62,16 @@
 <header class="topbar">
   <button class="btn btn-icon docs-btn" data-act="docs" data-tip="Мої документи"><span data-icon="docs"></span></button>
   <img class="brand-mark" width="32" height="32" src="icons/text-craft.svg" alt="">
+  <strong class="tc-brand">TextCraft</strong>
   <input type="text" class="doc-title" id="docTitle" placeholder="Без назви" spellcheck="false" autocomplete="off" aria-label="Назва документа">
   <span class="save-state" id="saveState" data-tip="Документ автоматично зберігається в цьому браузері"><span class="dot"></span><span class="txt" id="saveText">Збережено</span></span>
   <span class="grow"></span>
-  <button class="btn btn-primary" data-act="export" data-tip="Зберегти як HTML, PDF або Markdown"><span data-icon="download"></span><span class="hide-sm">Зберегти як…</span></button>
+  <button class="tb" data-cmd="undo" data-tip="Скасувати" data-kbd="Ctrl+Z" id="btnUndo"><span data-icon="undo"></span></button>
+  <button class="tb" data-cmd="redo" data-tip="Повторити" data-kbd="Ctrl+Shift+Z" id="btnRedo"><span data-icon="redo"></span></button>
+  <span class="tc-divider"></span>
+  <button class="tb" id="findToggle" aria-expanded="false" aria-controls="findPanel" data-tip="Пошук і заміна" data-kbd="Ctrl+F"><span data-icon="search"></span></button>
+  <button class="tb" id="focusToggle" aria-pressed="false" data-tip="Режим зосередження"><span data-icon="focus"></span><span>Фокус</span></button>
+  <button class="btn btn-primary" data-act="export" data-tip="Зберегти як HTML, PDF або Markdown"><span data-icon="download"></span><span class="hide-sm">Експорт</span></button>
 </header>
 
 <!-- ═══════ СТРІЧКА: вкладки й кнопки з підписами ═══════ -->
@@ -79,16 +86,9 @@
 
   <div class="rb-panel on" data-panel="home" role="tabpanel">
     <div class="rg">
-      <div class="rg-body">
-        <button class="rb-big" data-cmd="undo" data-tip="Скасувати" data-kbd="Ctrl+Z" id="btnUndo"><span data-icon="undo"></span><span>Скасувати</span></button>
-        <button class="rb-big" data-cmd="redo" data-tip="Повторити" data-kbd="Ctrl+Shift+Z" id="btnRedo"><span data-icon="redo"></span><span>Повторити</span></button>
-      </div>
-      <div class="rg-cap">Дії</div>
-    </div>
-    <div class="rg">
       <div class="rg-body rg-stack">
         <div class="rg-line">
-          <button class="tb-drop" data-act="blockStyle" id="blockStyleBtn" data-tip="Тип тексту"><span id="blockStyleLabel">Звичайний текст</span><span data-icon="chevron" data-cls="chev"></span></button>
+          <button class="tb-drop" data-act="blockStyle" id="blockStyleBtn" data-tip="Тип тексту"><span class="short-style" aria-hidden="true">Tт</span><span class="style-title" id="blockStyleLabel">Звичайний текст</span><span data-icon="chevron" data-cls="chev"></span></button>
           <div class="size-ctrl">
             <button class="tb" data-cmd="fontDown" data-tip="Зменшити розмір виділеного тексту"><span data-icon="minus"></span></button>
             <button class="size-val" data-act="fontSize" id="sizeVal" data-tip="Розмір тексту">17</button>
@@ -140,6 +140,7 @@
       </div>
       <div class="rg-cap">Вставити</div>
     </div>
+    <button class="tb" id="formatMore" data-tip="Усі інструменти форматування" aria-expanded="false"><span data-icon="more"></span></button>
   </div>
 
   <div class="rb-panel" data-panel="insert" role="tabpanel" hidden>
@@ -184,6 +185,7 @@
   <div class="rb-panel" data-panel="view" role="tabpanel" hidden>
     <div class="rg">
       <div class="rg-body">
+        <button class="rb-big" data-focus><span data-icon="focus"></span><span>Фокус</span></button>
         <button class="rb-big" data-act="toc" data-tip="Зміст документа праворуч" id="tocToggle"><span data-icon="toc"></span><span>Зміст</span></button>
         <button class="rb-big" data-act="docsPanel" data-tip="Список документів ліворуч" id="docsToggle"><span data-icon="docs"></span><span>Документи</span></button>
       </div>
@@ -201,6 +203,7 @@
   <div class="rb-panel" data-panel="file" role="tabpanel" hidden>
     <div class="rg">
       <div class="rg-body">
+        <button class="rb-big" data-templates><span data-icon="templates"></span><span>Шаблони</span></button>
         <button class="rb-big" data-act="newDoc" data-tip="Створити новий документ"><span data-icon="plus"></span><span>Новий</span></button>
         <button class="rb-big" data-act="docs" data-tip="Мої документи"><span data-icon="docs"></span><span>Мої документи</span></button>
         <button class="rb-big" data-act="import" data-tip="Відкрити файл HTML, Markdown або TXT"><span data-icon="upload"></span><span>Відкрити файл</span></button>
@@ -224,24 +227,45 @@
   <aside class="drawer" id="drawer" aria-label="Мої документи">
     <div class="drawer-head">
       <h3>Мої документи</h3>
+      <button class="tb dock-hide" data-act="docsPanel" data-tip="Сховати документи"><span data-icon="panel"></span></button>
       <button class="tb" data-act="closeDrawer" data-tip="Закрити"><span data-icon="close"></span></button>
     </div>
-    <div class="search-box"><span data-icon="search"></span><input type="text" id="docFilter" placeholder="Пошук документів…" autocomplete="off"></div>
+    <div class="search-box"><span data-icon="search"></span><input type="text" id="docFilter" aria-label="Пошук документів" placeholder="Пошук документів…" autocomplete="off"></div>
     <div class="drawer-actions">
       <button class="btn btn-new" data-act="newDoc"><span data-icon="plus"></span>Новий документ</button>
     </div>
+    <button class="btn tc-gallery-btn" data-templates><span data-icon="templates"></span>Шаблони</button>
     <div class="doc-list" id="docList"></div>
     <div class="drawer-foot">
       <button class="btn btn-outline" data-act="import"><span data-icon="upload"></span>Відкрити файл</button>
-      Документи зберігаються тільки в цьому браузері.
+      <span id="drawerHint">Документи зберігаються тільки в цьому браузері.</span>
     </div>
   </aside>
   <!-- список документів: ліворуч на широкому екрані, висувна панель на вузькому -->
     <main class="scroll-area" id="scrollArea">
+    <section id="findPanel" role="search" aria-label="Пошук у тексті" hidden>
+      <div class="find-row">
+        <button class="tb" id="showReplace" data-tip="Заміна тексту" aria-controls="replaceRow" aria-expanded="false"><span data-icon="expand"></span><span>Заміна</span></button>
+        <label class="find-box"><input type="text" id="findText" placeholder="Знайти в тексті" aria-label="Знайти в тексті" autocomplete="off"><output id="findCount" aria-live="polite"></output></label>
+        <button class="tb" id="findCase" aria-pressed="false" data-tip="Враховувати регістр">Aa</button>
+        <button class="tb" id="findPrev" data-tip="Попередній збіг"><span data-icon="arrowUp"></span></button>
+        <button class="tb" id="findNext" data-tip="Наступний збіг"><span data-icon="down"></span></button>
+        <button class="tb" id="findClose" data-tip="Закрити пошук"><span data-icon="close"></span></button>
+      </div>
+      <div class="find-row" id="replaceRow" hidden>
+        <input type="text" id="replaceText" placeholder="Замінити на…" aria-label="Замінити на" autocomplete="off">
+        <button class="btn" id="replaceOne">Замінити</button>
+        <button class="btn btn-primary" id="replaceAll">Замінити всі</button>
+      </div>
+    </section>
     <div class="page-wrap">
       <div class="page" id="page">
         <div id="docHeaderSlot"></div>
         <div class="editor tc-content" id="editor" contenteditable="true" spellcheck="true" lang="uk" role="textbox" aria-multiline="true" aria-label="Текст документа"></div>
+        <section id="starter" hidden aria-label="Почати з шаблону">
+          <div class="starter-head">Почати з шаблону<button data-templates>Усі шаблони <span aria-hidden="true">→</span></button></div>
+          <div class="tc-cards" id="quickTemplates"></div>
+        </section>
       </div>
     </div>
     <div class="drop-hint" id="dropHint">Відпустіть, щоб вставити зображення</div>
@@ -253,7 +277,7 @@
     </div>
     <div class="search-box">
       <span data-icon="search"></span>
-      <input type="text" id="tocFilter" placeholder="Пошук у змісті…" autocomplete="off">
+      <input type="text" id="tocFilter" aria-label="Пошук у змісті" placeholder="Пошук у змісті…" autocomplete="off">
     </div>
     <div class="toc-list" id="tocList"></div>
   </aside>
@@ -263,12 +287,18 @@
 <!-- ═══════ STATUS BAR ═══════ -->
 <footer class="statusbar">
   <span id="stWords">Слів: 0</span>
-  <span id="stChars" class="hide-sm">Символів: 0</span>
+  <span id="stChars">Символів: 0</span>
   <span id="stRead" class="hide-sm">~1 хв читання</span>
   <span id="stSel" class="sel-count"></span>
   <span class="grow"></span>
-  <span class="hide-sm">Зберігається в цьому браузері</span>
+  <span class="hide-sm" id="storageHint">Зберігається в цьому браузері</span>
 </footer>
+
+<dialog id="templates" aria-labelledby="templatesTitle">
+  <div class="template-head"><h2 id="templatesTitle">Шаблони документів</h2><button class="tb" id="closeTemplates" aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <p>Оберіть шаблон, щоб створити новий документ. Поточний залишиться у списку.</p>
+  <div class="tc-cards" id="allTemplates"></div>
+</dialog>
 
 <!-- ═══════ FLOATING UI ═══════ -->
 <div class="fbar dark" id="selBar" role="toolbar" aria-label="Форматування виділеного"></div>
@@ -399,6 +429,7 @@
 <script src="textcraft/js/75-tabs.js"></script>
 <script src="textcraft/js/80-export.js"></script>
 <script src="textcraft/js/90-keys.js"></script>
+<script src="textcraft/js/95-studio.js"></script>
 <script src="textcraft/js/99-init.js"></script>
 </body>
 </html>

@@ -97,7 +97,7 @@ editor.addEventListener('keydown', e => {
 });
 document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
-  if (mod && e.code === 'KeyS') { e.preventDefault(); History.commit(); saveNow().then(() => { if (!state.error) toast('Збережено в браузері', 'ok'); }); return; }
+  if (mod && e.code === 'KeyS') { e.preventDefault(); History.commit(); flushSave().then(ok => { if (ok && !Tabs.readOnly && Store.db) toast('Збережено в браузері', 'ok'); }); return; }
   if (e.key === 'Escape') {
     if ($('#lightbox').classList.contains('open')) { $('#lightbox').classList.remove('open'); return; }
     if (Pop.isOpen()) { Pop.close(); return; }

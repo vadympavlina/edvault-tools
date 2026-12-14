@@ -264,6 +264,7 @@ function needsFullNormalize() {
   return false;
 }
 function onTyped() {
+  updateUndoButtons();
   state.version++;
   markDirty();
   UI.refreshSoon();

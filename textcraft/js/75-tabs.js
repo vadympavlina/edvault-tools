@@ -20,6 +20,7 @@ const Tabs = {
   claim(docId) {
     if (this.silent) return;
     if (this.docId && this.docId !== docId && !this.readOnly) this.post({ t: 'leave', doc: this.docId });
+    clearTimeout(this.takeTimer);
     this.docId = docId;
     this.since = Date.now();
     this.setReadOnly(false);
@@ -37,7 +38,17 @@ const Tabs = {
       case 'busy': if (m.to === this.id) this.setReadOnly(true, 'other'); break;
       case 'take':
         if (this.readOnly) return;
-        flushSave().then(() => { this.setReadOnly(true, 'taken'); this.post({ t: 'released', doc: m.doc, to: m.from }); });
+        flushSave().then(ok => {
+          if (m.doc !== this.docId) return;
+          if (ok) this.setReadOnly(true, 'taken');
+          this.post({ t: ok ? 'released' : 'saveFailed', doc: m.doc, to: m.from });
+        });
+        break;
+      case 'saveFailed':
+        if (m.to === this.id) {
+          clearTimeout(this.takeTimer);
+          toast('В іншій вкладці є незбережені зміни. Спочатку збережіть їх там.', 'err');
+        }
         break;
       case 'released': if (m.to === this.id) this.becomeWriter(); break;
       case 'saved': if (this.readOnly) this.reloadFromStore(); break;

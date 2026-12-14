@@ -1,0 +1,219 @@
+/* TextCraft · робочий простір. Стилі документа та експорту відокремлені. */
+::highlight(tc-match) { background:#ffeb93; color:#422a0b }
+::highlight(tc-current) { background:#7533bf; color:white }
+@media screen {
+  .topbar { height:60px; padding:0 18px; gap:6px }
+  .tc-brand { font-size:18px; letter-spacing:-.5px; padding:2px 17px 2px 3px; border-right:1px solid var(--border); margin-right:4px }
+  .doc-title { width:clamp(125px,25vw,330px); font-size:16px }
+  .tc-divider { width:1px; height:22px; background:var(--border); margin-inline:5px }
+  .topbar .tb { width:38px; height:38px; border-radius:10px }
+  .topbar .tb .ico { width:18px; height:18px }
+  #focusToggle { width:auto; gap:7px; padding-inline:11px; font-weight:600; margin-right:6px }
+  .topbar .tb[aria-pressed=true], #findToggle[aria-expanded=true], #findCase[aria-pressed=true], #formatMore[aria-expanded=true] { background:var(--accent-light); color:var(--accent) }
+  .save-state.temporary .dot { background:#d97706 }
+  #saveState.temporary .txt,#saveState.error .txt { display:inline }
+  .ribbon { box-shadow:0 2px 5px #1d224506 }
+  .rb-tabs { padding:0 12px; border:0 }
+  .rb-panel { min-height:52px; align-items:center; padding:6px 8px; flex-wrap:wrap; gap:4px 0; max-height:35dvh; overflow-y:auto }
+  .rg { padding:0 8px; flex-shrink:1; min-width:0 }
+  .rg:last-of-type { border:0 }
+  .rg-stack { flex-direction:row; align-items:center; gap:8px }
+  .rg-cap,.rg-styles,.short-style,#formatMore,.dock-hide { display:none }
+  .rb-big { flex-direction:row; min-width:0; height:36px; padding:0 9px; font-size:13.5px; font-weight:550; gap:7px }
+  .rb-big .ico { width:18px; height:18px }
+  .rb-hint { flex:1; min-width:220px; max-width:600px }
+  [data-panel=insert] .rb-hint { display:none }
+  [data-panel=home] :is(.tb,.rb-big) { height:36px; width:36px; padding:0; border-radius:9px }
+  [data-panel=home] :is(.tb,.rb-big) .ico { width:17px; height:17px }
+  [data-panel=home] .rb-big span:last-child { display:none }
+  #toolbar .size-ctrl .tb { width:28px; height:32px }
+  #toolbar .size-ctrl, #blockStyleBtn { height:36px; border-radius:9px }
+  #blockStyleBtn { min-width:146px }
+  .rb-panel .rg-line { gap:2px }
+  .rb-panel .tb:hover:not(:disabled),.topbar .tb:hover:not(:disabled) { background:var(--accent-light); color:var(--accent) }
+  .drawer-head { display:flex; padding:12px 15px 15px 18px }
+  .drawer-head h3 { font-size:16px }
+  .drawer .search-box { margin-inline:14px }
+  .drawer-actions { padding:2px 14px 8px }
+  .drawer-actions .btn-new { height:40px; border:0; background:var(--accent); color:var(--on-accent) }
+  .drawer-actions .btn-new:hover { background:var(--accent-hover) }
+  .tc-gallery-btn { height:40px; margin:0 14px 14px; color:var(--accent); background:var(--accent-light); flex-shrink:0 }
+  .tc-gallery-btn:hover { box-shadow:inset 0 0 0 1px var(--accent-border); color:var(--accent) }
+  .doc-list { padding-top:10px; border-top:1px solid var(--border) }
+  .doc-item { border-radius:12px; min-height:58px; margin-bottom:3px }
+  .doc-item .di-ico { border-radius:9px!important }
+  .doc-item .di-txt { text-align:left }
+  .doc-item .di-txt span { display:block }
+  .doc-item:focus-within .tb { opacity:1 }
+  .page-wrap { padding-top:26px }
+  .page { border-radius:14px; box-shadow:0 6px 24px #20265a09,0 2px 5px #20265a08; min-height:calc(100dvh - 230px); --pad-y:50px }
+  .page .doc-header { border-radius:13px 13px 0 0 }
+  .page #editor>h1:first-child+p:last-child:has(>br:only-child)::before { content:'Почніть писати або натисніть «/» для вставки блоку'; font-style:normal; font-size:16px }
+  .page #editor>h1:first-child:has(>br:only-child)::before { opacity:.68 }
+  .page #editor:has(+ #starter:not([hidden])) { min-height:0 }
+  .tc-focus :is(.drawer,.toc,.ribbon,.statusbar,.docs-btn,#starter) { display:none!important }
+  .tc-focus #page { min-height:calc(100dvh - 110px) }
+  .tc-focus #editor { min-height:60vh }
+  .tc-focus #page #editor>h1:first-child+p:last-child:has(>br:only-child)::before { content:'Почніть писати…' }
+  /* Картки є частиною інтерфейсу й завжди поза редагованим текстом. */
+  #starter { margin-top:46px; border-top:1px solid var(--border); padding-top:20px; font:14px/1.45 'Commissioner',system-ui,sans-serif; color:var(--text2) }
+  .starter-head,.template-head { display:flex; align-items:center; justify-content:space-between; font-weight:650; gap:8px }
+  .starter-head button { color:#7c36b4; padding:6px 0 6px 6px; font-weight:600 }
+  .starter-head button:hover { text-decoration:underline }
+  .tc-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:12px }
+  .tc-card { display:flex; flex-direction:column; align-items:stretch; text-align:left; overflow:hidden; background:var(--surface); border:1px solid var(--border); border-radius:14px; transition:border-color .15s, box-shadow .15s }
+  .tc-card:hover,.tc-card:focus-visible { border-color:var(--tone); box-shadow:0 4px 16px color-mix(in srgb,var(--tone) 14%,transparent) }
+  .tc-art { position:relative; color:var(--tone); height:92px; flex:none; overflow:hidden; background:radial-gradient(color-mix(in srgb,var(--tone) 13%,transparent) 1px,transparent 1.2px) center/13px 13px,color-mix(in srgb,var(--tone) 10%,white) }
+  .tc-paper { display:flex; flex-direction:column; gap:6px; position:absolute; left:50%; top:17px; transform:translateX(-50%) rotate(-8deg); background:white; width:78px; height:100px; padding:13px 11px; border-radius:8px; box-shadow:0 4px 16px #1321531c; border:1px solid #2020500a }
+  .tc-paper:before,.tc-paper i { content:''; display:block; height:4px; border-radius:6px; background:currentColor; opacity:.22 }
+  .tc-paper:before { width:67%; height:7px; opacity:.84; margin-bottom:4px }
+  .tc-paper i:last-child { width:74% }
+  .tc-card:nth-child(2n) .tc-paper { transform:translateX(-50%) rotate(7deg) }
+  .tc-card:nth-child(3n) .tc-paper i { border-left:6px solid currentColor; background:linear-gradient(90deg,transparent 4px,currentColor 4px); height:6px }
+  .tc-badge { position:absolute; top:40px; left:calc(50% + 10px); display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--tone); color:white; box-shadow:0 4px 8px #1424581c; transform:rotate(6deg) }
+  .tc-badge .ico { width:22px; height:22px }
+  .tc-caption { display:grid; gap:4px; padding:12px 14px; font-size:14px; line-height:1.35; color:var(--text) }
+  .tc-caption small { color:var(--muted); font-size:12.5px }
+  .tc-caption b { font-weight:650 }
+  #starter small { display:none }
+  #templates { width:min(760px,94vw); padding:24px; max-height:90dvh; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-lg); color:var(--text); border-radius:20px; overscroll-behavior:contain }
+  #templates::backdrop { background:#11172a75 }
+  #templates h2 { font-size:21px; margin:0 }
+  #templates p { color:var(--muted); margin:6px 0 20px; line-height:1.5 }
+  #templates .tc-art { height:102px }
+  #findPanel { position:sticky; top:6px; z-index:12; width:min(510px,calc(100% - 20px)); margin:6px 10px 0 auto; padding:7px; border:1px solid var(--border); background:var(--surface); border-radius:14px; box-shadow:var(--shadow-md) }
+  .find-row:not([hidden]),.find-box { display:flex; align-items:center; gap:3px }
+  .find-row .tb { width:36px; height:36px; flex-shrink:0; font-weight:600; border-radius:9px }
+  .find-box,.find-row input { flex:1; width:0; min-width:0; height:37px; border:1px solid var(--border); border-radius:9px; padding:0 9px; background:var(--surface2); outline:0 }
+  .find-box:focus-within, #replaceText:focus { border-color:var(--accent) }
+  .find-box input { border:0; padding:0; height:100%; background:none }
+  #findCount { color:var(--muted); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums }
+  #replaceRow { margin:6px 0 0 39px; gap:6px }
+  #replaceRow .btn { padding-inline:10px; font-size:13px }
+  #showReplace[aria-expanded=true] svg { transform:rotate(90deg) }
+  body:has(#findPanel:not([hidden]) input:focus) .fbar { display:none }
+}
+@media screen and (min-width:1100px) {
+  .drawer-head { padding-top:2px; padding-bottom:12px }
+  .dock-hide { display:inline-flex }
+  .drawer [data-act=closeDrawer] { display:none }
+  [data-docs=off] .topbar .docs-btn { display:inline-flex }
+}
+@media screen and (max-width:1199px) {
+  .rb-panel:not([data-panel=home]) .rg, .rb-panel:not([data-panel=home]) .rg-body { display:contents }
+  .rb-panel:not([data-panel=home],[hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:3px }
+  .rb-hint { display:none }
+  .rb-big { white-space:normal; height:40px; justify-content:flex-start }
+}
+@media screen and (max-width:1023px) {
+  .topbar { padding-inline:9px; gap:3px }
+  .tc-brand, #focusToggle span:last-child { display:none }
+  #focusToggle { margin:0; width:38px; padding:0 }
+  .rb-panel[data-panel=home]:not([hidden]) { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); padding:4px 7px; gap:4px 2px }
+  [data-panel=home] :is(.rg:not(.rg-styles),.rg-body,.rg-line) { display:contents }
+  #toolbar [data-panel=home] :is(.tb,.rb-big,#blockStyleBtn) { justify-content:center; height:41px; width:100%; min-width:0; border-radius:9px }
+  #blockStyleBtn { font-size:17px; padding:0; font-weight:650; border:0 }
+  .short-style { display:inline }
+  #blockStyleBtn :is(.style-title,.ico) { display:none!important }
+  #formatMore { display:inline-flex; grid-area:1/8; background:var(--surface2) }
+  #blockStyleBtn,#tb-bold,#tb-italic,#tb-underline,[data-act=color],#tb-ul,#tb-align { order:-1 }
+  .ribbon [data-panel=home]:not(.expanded) :is(.size-ctrl,#tb-strike,#tb-code,[data-cmd=clear],#tb-ol,#tb-check,#tb-quote,[data-cmd=hr],.rb-big) { display:none }
+  .ribbon [data-panel=home] .size-ctrl { grid-column:span 3; width:100%; margin:0; height:40px }
+  #toolbar .size-ctrl .tb,#toolbar .size-val { flex:1; min-width:0 }
+  .color-ico .bar { width:21px; left:calc(50% - 10.5px); bottom:6px }
+  #toolbar [data-panel=home] :is(.tb,.rb-big) .ico { width:18px; height:18px }
+  #toolbar [data-panel=home].expanded { max-height:39dvh }
+  .tc-cards { gap:9px }
+  .tc-caption { padding:10px }
+}
+@media screen and (max-width:740px) {
+  .topbar .tc-divider,.topbar .brand-mark,.topbar .grow,#saveState .txt,body:not(.tc-focus) #focusToggle { display:none }
+  .topbar .doc-title { flex:1; font-size:16px; padding-inline:4px }
+  .topbar .tb,.topbar .btn { flex:none; width:39px; padding:0; height:40px }
+  .topbar [data-act=export] .hide-sm { display:none }
+  .topbar { height:54px; padding:0 7px; gap:2px }
+  .topbar .docs-btn { color:var(--accent); background:var(--accent-light) }
+  #saveState { padding-inline:3px }
+  .rb-panel:not([data-panel=home],[hidden]) { grid-template-columns:repeat(3,minmax(0,1fr)); padding:5px; max-height:32dvh }
+  .rb-panel .rb-big { justify-content:center; flex-direction:column; font-size:12px; height:57px; padding:2px; gap:4px }
+  .page-wrap { padding:12px 8px 38vh }
+  .page { --pad-y:28px; --pad-x:20px; min-height:calc(100dvh - 206px); border-radius:12px }
+  .page #editor>h1:first-child:has(>br:only-child)::before { font-size:clamp(23px,6.4vw,31px) }
+  .page #editor>h1:first-child+p:last-child:has(>br:only-child)::before { content:'Торкніться, щоб почати писати…'; font-size:15px }
+  #starter { margin-top:32px; padding-top:12px }
+  .starter-head { font-size:13px }
+  .starter-head button { min-height:40px }
+  #templates { padding:16px }
+  #templates h2 { font-size:18px }
+  #templates p { margin-bottom:14px; font-size:13px }
+  .tc-cards { grid-template-columns:1fr; margin-top:6px }
+  .tc-card { flex-direction:row; align-items:center }
+  #templates .tc-art,.tc-art { width:76px; height:68px }
+  .tc-paper { transform-origin:top center; scale:.7; left:35%; top:9px }
+  .tc-badge { top:25px; left:49%; width:30px; height:30px; border-radius:10px }
+  .tc-badge .ico { width:18px; height:18px }
+  .tc-caption { padding:8px 12px; gap:3px; font-size:14px }
+  #starter small { display:block }
+  #findPanel { width:calc(100% - 10px); margin:4px auto 0; padding:4px; top:3px }
+  .find-row input { font-size:16px }
+  .find-row { gap:1px }
+  #replaceRow { margin-left:0 }
+  #replaceRow .btn { padding-inline:7px; font-size:12px }
+  .find-box { padding:0 6px }
+  #findCount { font-size:11px }
+  body:has(#findPanel:not([hidden])) #toolbar { display:none }
+}
+@media screen and (max-width:380px) {
+  .topbar .tb,.topbar .btn { width:36px }
+  #saveState.error .txt,#saveState.temporary .txt { font-size:10px; max-width:46px; white-space:normal }
+  .find-row .tb { width:32px }
+  #starter small { display:none }
+  #starter .tc-art { height:59px }
+  .starter-head { font-size:12px }
+  .page { --pad-x:16px }
+  [data-ed-tool="text-craft"] .rb-tab { padding-inline:4px; font-size:12px }
+}
+@media print {
+  #templates, #starter, #findPanel, .tc-brand { display:none!important }
+  ::highlight(tc-match),::highlight(tc-current) { color:inherit;background:transparent }
+}
+@media screen {
+  body.tc-keyboard { height:var(--visible-height) }
+  .tc-keyboard .statusbar { display:none }
+  .tc-keyboard .rb-panel:not([hidden]), .tc-keyboard #toolbar [data-panel=home].expanded { max-height:max(50px,calc(var(--visible-height) * .35)) }
+  .tc-keyboard #templates { max-height:calc(var(--visible-height) - 16px) }
+  .tc-keyboard .page-wrap { padding-bottom:90px }
+  .tc-keyboard .page #starter { display:none }
+  .tc-keyboard .page #editor { min-height:calc(var(--visible-height) - 180px) }
+  .tc-keyboard .rb-tabs { border-bottom:1px solid var(--border) }
+  .topbar .btn, .rb-panel button, .tc-card, .rb-tab { touch-action:manipulation }
+}
+@media screen and (min-width:1200px) {
+  .rg-styles { display:flex }
+  .rg-styles .rg-body { gap:2px }
+  .rg-styles .rb-style { align-items:center; width:38px; height:36px; border:0; color:var(--text2); font-weight:620; padding:0 }
+  .rg-styles .rb-style.on, .rg-styles .rb-style:hover { background:var(--accent-light); color:var(--accent); box-shadow:none }
+  .rg-styles .rb-style :is(b,small) { display:none }
+  .rg-styles .rb-style::before { content:attr(data-cmd); text-transform:uppercase }
+  .rg-styles .rb-style:first-child::before { content:'¶'; font-size:17px }
+}
+@media screen {
+  #showReplace { width:auto; gap:3px; font-size:13px; padding-inline:6px; color:var(--accent) }
+  #showReplace svg { transition:transform .15s }
+  #replaceRow { margin-left:0 }
+  .tc-readonly #showReplace { display:none }
+  .tc-readonly .topbar :is(#btnUndo,#btnRedo) { visibility:hidden }
+  .tc-readonly #starter { display:none }
+  .tc-readonly #editor { min-height:50vh }
+  .topbar .tb[aria-pressed=true] { color:var(--accent) }
+}
+@media screen and (max-width:440px) {
+  #showReplace { font-size:12px; padding:0 3px }
+  #showReplace svg { display:none }
+  #showReplace[aria-expanded=true] { background:var(--accent-light) }
+  #findPanel .find-row .tb:not(#showReplace) { width:32px }
+  #findPanel .find-row { gap:0 }
+  #findPanel #replaceRow { gap:4px }
+  #stSel:not(:empty) ~ .grow { display:none }
+  .statusbar:has(#stSel:not(:empty)) #stChars { display:none }
+}

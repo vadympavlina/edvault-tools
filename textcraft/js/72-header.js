@@ -65,6 +65,7 @@ function studentLine() {
 }
 function headerTitle(h) { return (h.title || $('#docTitle').value.trim() || docLabel()).trim(); }
 function renderHeader() {
+  Studio.updateStarter();
   const slot = $('#docHeaderSlot');
   const h = state.header || defaultHeader();
   if (!h.enabled) { slot.innerHTML = ''; Toc.schedule(); return; }

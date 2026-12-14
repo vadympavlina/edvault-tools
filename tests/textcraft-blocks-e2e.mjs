@@ -249,9 +249,13 @@ await step('експорт: «Усе одним архівом» збирає к
   const { spawnSync } = await import('node:child_process');
   const t = spawnSync('unzip', ['-t', path], { encoding: 'utf8' });
   assert.match(t.stdout + t.stderr, /No errors detected/, t.stdout + t.stderr);
-  const l = spawnSync('unzip', ['-Z1', path], { encoding: 'utf8' }).stdout;
-  assert.ok(l.includes('схема.png') && l.includes('аркуш.pdf') && l.includes('матеріали.zip'), l);
-  spawnSync('unzip', ['-o', '-d', dir, path]);
+  // Apple unzip 6.0 спотворює назви UTF-8. Перевіряємо реальні імена після розпакування.
+  const extract = process.platform === 'darwin' ? spawnSync('ditto', ['-x', '-k', path, dir])
+    : spawnSync('unzip', ['-o', '-d', dir, path]);
+  assert.equal(extract.status, 0, String(extract.stderr));
+  const { readdir } = await import('node:fs/promises');
+  const names = (await readdir(dir)).filter(n => n !== 'a.zip').sort();
+  assert.deepEqual(names, ['аркуш.pdf', 'матеріали.zip', 'схема.png']);
   assert.equal((await readFile(join(dir, 'аркуш.pdf'))).toString(), '%PDF-1.4 test pdf content');
   await p.close();
 });

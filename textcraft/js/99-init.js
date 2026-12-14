@@ -9,7 +9,7 @@ function bindUi() {
   // вкладки стрічки: Файл · Головна · Вставлення · Шапка · Вигляд
   const setRibbonTab = name => {
     if (!$('.rb-panel[data-panel="' + name + '"]')) name = 'home';
-    $$('.rb-tab').forEach(t => { const on = t.dataset.rtab === name; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+    $$('.rb-tab').forEach(t => { const on = t.dataset.rtab === name; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
     $$('.rb-panel').forEach(p => { p.hidden = p.dataset.panel !== name; });
   };
   $$('.rb-tab').forEach(t => t.addEventListener('click', () => { setRibbonTab(t.dataset.rtab); setViewPref('tab', t.dataset.rtab); }));
