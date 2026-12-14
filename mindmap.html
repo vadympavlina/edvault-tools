@@ -41,13 +41,22 @@
   <button data-do="export" title="Зберегти у файл" class="primary" data-icon="download"><span>Експорт</span></button>
   <button data-do="menu" title="Меню" data-icon="more"></button>
 </header>
+<div id="workspace">
 <main id="board" aria-label="Карта думок">
   <svg id="stage" xmlns="http://www.w3.org/2000/svg"><g id="view"></g></svg>
+  <button id="sprout" hidden data-icon="plus" title="Додати гілку до вибраної ідеї"></button>
+  <div id="guideX" hidden></div><div id="guideY" hidden></div>
+  <div id="dragHint" role="status" hidden></div>
   <nav id="rail" aria-label="Карта">
     <button data-do="new" data-icon="plus" title="Нова карта"></button>
     <button data-do="find" data-icon="list" title="Структура й пошук"></button>
     <button data-do="arrange" data-icon="layout" title="Розташування гілок"></button>
     <button data-do="fit" data-icon="fit" title="Показати всю карту"></button>
+  </nav>
+  <nav id="tools" aria-label="Керування полотном">
+    <button data-do="pan" data-icon="hand" aria-pressed="false" title="Рухати лише карту (пробіл)"></button>
+    <button data-do="snap" data-icon="magnet" aria-pressed="true" title="Вирівнювати під час руху"></button>
+    <button data-do="focus" data-icon="target" title="Наблизити вибрану ідею"></button>
   </nav>
   <nav id="zoom" aria-label="Масштаб">
     <button data-do="minus" data-icon="minus" title="Зменшити"></button>
@@ -71,6 +80,17 @@
     <button data-do="stop" data-icon="close" title="Завершити показ">Вийти</button>
   </nav>
 </main>
+<aside id="stylebar" aria-label="Оформлення" hidden>
+  <div class="heading"><div><h3>Оформлення</h3><h2></h2></div>
+    <button data-do="dismiss" data-icon="close" title="Закрити оформлення"></button>
+  </div>
+  <div id="inspector"></div>
+  <div id="paintTools">
+    <button data-do="pickStyle" data-icon="copy">Копіювати стиль</button>
+    <button data-do="pasteStyle" data-icon="palette" disabled>Вставити</button>
+  </div>
+</aside>
+</div>
 <dialog id="sheet" aria-labelledby="heading">
   <section><div class="heading"><h2 id="heading"></h2><button data-do="close" title="Закрити" data-icon="close"></button></div>
   <div id="content"></div></section>

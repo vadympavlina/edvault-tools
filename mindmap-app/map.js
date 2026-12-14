@@ -142,6 +142,17 @@ export function bounds(items){
  return {x,y,w:Math.max(...items.map(i=>i.x+i.w/2))-x,h:Math.max(...items.map(i=>i.y+i.h/2))-y};
 }
 export const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export function connector({x,y,w,parent:p},{tree,root,design}){
+ const sign=x>=p.x?1:-1;
+ const x1=p.x+sign*(p.w/2-4),x2=x-sign*(w/2-4),mid=(x1+x2)/2;
+ const start='M'+x1+' '+p.y, end=x2+' '+y;
+ const path=tree&&p===root?
+   'M17 '+p.y+(design.line==='step'?'V'+y:design.line==='straight'?'V'+(y-13)+'L30 '+y:'V'+(y-14)+'Q17 '+y+' 31 '+y)+'H'+x2:
+   design.line==='straight'?start+'L'+end:
+   design.line==='step'?start+'H'+mid+'V'+y+'H'+x2:
+   start+' C'+mid+' '+p.y+' '+mid+' '+y+' '+end;
+ return path;
+}
 export function graphic(scene,selected,drop,ui=true){
  const {items,root,tree,design}=scene;
  const links=[],nodes=[];
@@ -152,16 +163,9 @@ export function graphic(scene,selected,drop,ui=true){
    const tint=(!design.palette&&!n.custom&&color===colors[it.col][0])?colors[it.col][1]:light(color);
    const central=!d;
    if(p){
-     const sign=x>=p.x?1:-1;
-     const x1=p.x+sign*(p.w/2-4),x2=x-sign*(w/2-4),mid=(x1+x2)/2;
-     const start='M'+x1+' '+p.y, end=x2+' '+y;
-     const path=tree&&p===root?
-       'M17 '+p.y+(design.line==='step'?'V'+y:design.line==='straight'?'V'+(y-13)+'L30 '+y:'V'+(y-14)+'Q17 '+y+' 31 '+y)+'H'+x2:
-       design.line==='straight'?start+'L'+end:
-       design.line==='step'?start+'H'+mid+'V'+y+'H'+x2:
-       start+' C'+mid+' '+p.y+' '+mid+' '+y+' '+end;
+     const path=connector(it,scene);
      const dash=design.line==='dash'?' stroke-dasharray="7 7"':'';
-     links.push('<path fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="'+((d===1&&!tree?5:2.6)*design.weight/2)+'"'+dash+' opacity="'+(d===1?.88:.67)+'" d="'+path+'"/>');
+     links.push('<path '+(ui?'data-link="'+n.id+'" ':'')+'fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="'+((d===1&&!tree?5:2.6)*design.weight/2)+'"'+dash+' opacity="'+(d===1?.88:.67)+'" d="'+path+'"/>');
    }
    const r=n.shape==='box'?5:n.shape==='pill'?Math.min(h/2,photo?22:34):tree?11:central?23:d===1?17:13;
    const primary=central&&!design.palette&&n.color==null&&!n.custom?'#283b9f':color;

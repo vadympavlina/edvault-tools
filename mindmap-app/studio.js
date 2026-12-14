@@ -28,9 +28,9 @@ async function resizePhoto(file){
  }finally{image.close()}
 }
 
-export function studio(content,map,it,commit){
+export function studio(content,map,it,commit,live){
  const item={...it.n},design=scheme(map);
- let tab='idea';
+ let tab=live?.tab||'idea';
  const f=content.querySelector('form');
  const preview=f.querySelector('.sample'),controls=f.querySelector('.controls');
  const submit=f.querySelector('[type=submit]');
@@ -60,6 +60,7 @@ export function studio(content,map,it,commit){
      const active=prop==='bold'?!!item.bold:prop==='color'?(!item.custom&&item.color===+value):String(state[prop])===value;
      btn.setAttribute('aria-pressed',active);
    }
+   if(live)return;
    const example={...map,...design,nodes:map.nodes.map(n=>n.id===item.id?item:n)};
    const sc=layout(example,false);
    if(tab!=='map'){
@@ -77,8 +78,8 @@ export function studio(content,map,it,commit){
    if(btn.hasAttribute('data-upload'))return controls.querySelector('[type=file]').click();
    const {prop,value}=btn.dataset;
    if(!prop)return;
-   if(prop==='tab'){tab=value;render();return}
-   if(prop==='remove'){delete item.photo;render();return}
+   if(prop==='tab'){tab=value;if(live)live.tab=tab;render();return}
+   if(prop==='remove'){delete item.photo;render();if(live)commit(item,design);return}
    if(prop==='color'||prop==='resetColor'){
      delete item.custom;delete item.color;
      if(prop==='color')item.color=+value;
@@ -87,14 +88,16 @@ export function studio(content,map,it,commit){
    else if(prop in design)design[prop]=['palette','weight'].includes(prop)?+value:value;
    else item[prop]=value;
    update();
+   if(live)commit(item,design);
  };
  f.oninput=e=>{
    if(e.target.type==='color'){item.custom=e.target.value;update()}
  };
  f.onchange=async e=>{
+   if(e.target.type==='color'&&live){item.custom=e.target.value;commit(item,design)}
    if(e.target.type!=='file'||!e.target.files.length)return;
    submit.disabled=true;
-   try{item.photo=await resizePhoto(e.target.files[0]);render()}
+   try{item.photo=await resizePhoto(e.target.files[0]);if(!f.isConnected)return;render();if(live)commit(item,design)}
    catch{if(tab==='art')controls.querySelector('p').textContent='Не вдалося додати фото. Виберіть JPG, PNG або WebP до 16 МБ.'}
    finally{submit.disabled=false}
  };

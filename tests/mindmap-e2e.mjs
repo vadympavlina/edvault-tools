@@ -35,16 +35,21 @@ try{
    await step(width+' · додавання, історія, редагування',async()=>{
      await run('add');await p.fill('#idea','Супутник');await p.fill('#note','Тест');await click('form .primary');
      assert.equal(await nodes.count(),20);await run('undo');assert.equal(await nodes.count(),19);await run('redo');
-     await run('style');await pick('shape','tag');await pick('fill','solid');await run('close');
+     await run('style');await pick('shape','tag');await pick('fill','solid');
+     if(phone)await run('close');
+     else{
+       assert.equal((await active()).nodes.at(-1).shape,'tag');
+       await run('undo');await run('undo');await run('dismiss');
+     }
      assert.ok(!(await active()).nodes.at(-1).shape);
    });
    await step(width+' · оформлення, фото й відновлення',async()=>{
      await run('style');await pick('shape','hex');await pick('fill','solid');await pick('size','large');
      await pick('tab','art');await pick('mark','star');
      await p.setInputFiles('.controls input[type=file]','icons/mindmap-180.png');
-     await p.waitForSelector('.sample image');
+     await p.waitForSelector(phone?'.sample image':'#view image');
      await pick('tab','map');await pick('palette',3);await pick('line','dash');await pick('weight',3);await pick('paper','grid');
-     await click('form .primary');
+     if(phone)await click('form .primary');else await run('dismiss');
      await p.reload();await nodes.first().waitFor();
      const m=await active(),n=m.nodes.at(-1);
      assert.equal(m.paper,'grid');assert.equal(m.palette,3);assert.equal(m.weight,3);assert.equal(m.line,'dash');

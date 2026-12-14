@@ -169,3 +169,74 @@ h2{overflow-wrap:anywhere;max-height:3.6em;overflow:auto}
  [data-kind=style] footer{grid-column:1/-1}
  .controls .choices button{min-height:40px}
 }
+
+/* Desktop workspace */
+#workspace{display:flex;min-height:0;flex:1}
+#board{min-width:0}
+#tools,#sprout,.showing #stylebar{display:none}
+@media(min-width:960px) and (min-height:540px){
+ #stage{-webkit-touch-callout:none}
+ #stage [data-id]{cursor:grab}
+ #stage:active [data-id]{cursor:grabbing}
+ #board.pan #stage,#board.pan #stage *{cursor:move}
+ #rail,#tools{left:15px;flex-direction:column;gap:3px}
+ #rail{top:15px}
+ #tools{display:flex;top:228px}
+ #tools button,#rail button,#zoom button,header button.icon-only,#help{width:46px;height:46px}
+ #tools button[aria-pressed=true],#dock [aria-pressed=true]{box-shadow:none}
+ #zoom{left:15px;bottom:25px}
+ #dock{gap:4px}
+ #dock button{min-width:78px;height:64px;font-size:13px}
+ #dock button svg{height:23px;width:23px}
+ #hint{bottom:112px}
+ #sprout{position:absolute;display:flex;width:46px;height:46px;border:4px solid white;border-radius:50%;color:white;background:#3045bb;box-shadow:0 3px 12px #1f368c35;transform:translate(-50%,-50%);touch-action:manipulation}
+ #sprout:hover{background:#1b2f9c}
+ #sprout:active{transform:translate(-50%,-50%) scale(.93)}
+ #sprout svg{width:23px;height:23px}
+ .inspecting #zoom{left:auto;right:13px;top:14px;bottom:auto}
+ .inspecting #help{display:none}
+ .inspecting #dock button{min-width:70px}
+ #stylebar{width:clamp(350px,27vw,406px);display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--border);background:var(--panel);padding:0 15px}
+ #stylebar .heading{padding:16px 0 13px}
+ #stylebar .heading>div{min-width:0}
+ #stylebar h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}
+ #stylebar .heading h3{font-size:12px;margin:0 0 3px}
+ #stylebar button{min-height:44px}
+ #stylebar .icon-only{flex:none;width:44px;background:var(--soft)}
+ #inspector,#inspector form{display:flex;flex-direction:column;min-height:0;flex:1}
+ #inspector .tabs{margin-bottom:12px;flex:none}
+ #inspector .tabs button{font-size:13px}
+ #inspector .controls{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;padding:2px 0 12px}
+ #inspector .choices{grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin-bottom:16px}
+ #inspector .choices:has([data-prop=color]){gap:2px}
+ #inspector button[data-prop=bold]{background:var(--soft);width:100%}
+ #inspector .strip .sw{width:16px;height:16px}
+ #paintTools{display:flex;gap:6px;border-top:1px solid var(--border);padding:12px 0}
+ #paintTools button{background:var(--soft);flex:auto;padding:0 6px;font-size:13px}
+ #paintTools button:last-child{background:var(--tint);color:var(--a)}
+ #sheet[data-kind=quick]{width:360px;border:1px solid var(--border);border-radius:18px;position:fixed;margin:0}
+ #sheet[data-kind=quick]::backdrop{background:#10193612;backdrop-filter:none}
+ #sheet[data-kind=quick] h2{font-size:17px}
+ #sheet[data-kind=quick] input{padding:13px;margin-bottom:10px}
+ #sheet[data-kind=quick] footer{gap:8px;margin-top:8px}
+ #sheet[data-kind=quick] footer button{flex:1;min-height:46px}
+ #sheet[data-kind=quick] .heading{padding:8px 12px 6px 20px}
+ #sheet[data-kind=quick] #content{padding:0 16px 16px}
+}
+@media(min-width:960px) and (max-width:1090px) and (min-height:540px){
+ #dock button{min-width:70px}
+}
+@media(min-width:960px) and (min-height:540px) and (max-height:595px){
+ #rail button,#tools button{height:42px}
+ #tools{top:212px}
+}
+#guideX,#guideY,#dragHint{position:absolute;pointer-events:none}
+#guideX{inset-block:0;border-left:1.5px dashed #5065ed}
+#guideY{inset-inline:0;border-top:1.5px dashed #5065ed}
+#dragHint{top:16px;left:50%;transform:translateX(-50%);background:#202841;color:white;border-radius:13px;padding:11px 17px;max-width:70%;text-align:center;box-shadow:var(--shadow)}
+#dragHint.ready{background:#08765e}
+#stage .dropTarget> :first-child{stroke:#07936d;stroke-width:5;opacity:1;vector-effect:non-scaling-stroke}
+#stage .waiting> :first-child{stroke:#d38a0e;stroke-width:4;opacity:1;vector-effect:non-scaling-stroke}
+#stage .moving{opacity:.65}
+#sheet[data-kind=quick]{left:var(--left);top:var(--top);right:auto;bottom:auto}
+#sheet[data-kind=quick] h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

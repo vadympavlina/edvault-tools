@@ -1,3 +1,4 @@
+import {branchDrag} from './gesture.js';
 import {studio} from './studio.js';
 import {canvasFill,papers} from './design.js';
 import {icon} from './icons.js';
@@ -67,6 +68,7 @@ function frame(){
  const w=board.clientWidth,h=board.clientHeight;
  if(show)return {x:18,y:14,w:w-36,h:h-106};
  if(innerHeight<=510&&innerWidth>innerHeight)return{x:70,y:12,w:w-158,h:h-24};
+ if(!stylebar.hidden)return{x:86,y:81,w:w-111,h:h-222};
  if(w<=875)return{x:14,y:72,w:w-28,h:h-175};
  return{x:83,y:36,w:w-166,h:h-178};
 }
@@ -74,6 +76,7 @@ function transform(){
  view.setAttribute('transform','translate('+cam.x+' '+cam.y+') scale('+cam.z+')');
  action('actual').textContent=Math.round(cam.z*100)+'%';
  board.style.backgroundPosition=cam.x+'px '+cam.y+'px';
+ placePlus();
 }
 function fit(items=scene.items){
  const b=bounds(items),f=frame();
@@ -92,7 +95,7 @@ function reveal(){
 function zoom(z,x=board.clientWidth/2,y=board.clientHeight/2){
  z=clamp(z,.01,4);
  cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;
- cam.z=z;fitted=false;transform();
+ cam.z=z;fitted=false;if(!stylebar.hidden)restoreFit=false;transform();
 }
 function paint(auto=false){
  board.dataset.paper=map.paper;
@@ -107,7 +110,8 @@ function paint(auto=false){
  action('undo').disabled=!past.length;action('redo').disabled=!future.length;
  action('fold').disabled=!children(sel).length;
  action('fold').querySelector('span').textContent=n.fold?'Розкрити':'Згорнути';
- $('#hint').textContent=n.note||'Двічі натисніть на ідею, щоб змінити її';
+ updateHint();
+ syncInspector();placePlus();
 }
 function draw(drop){
  view.innerHTML=graphic(scene,sel,drop);
@@ -142,17 +146,21 @@ function editor(mode){
    if(!edit&&depth(parent)>=100)return notify('Виберіть гілку ближче до центру.');
    change(()=>{
      if(edit){Object.assign(n,{text,note});return}
-     const peers=children(parent);
-     const item={id:uid(),text,note,parent};
-     map.nodes.find(o=>o.id===parent).fold=false;
-     if(parent==='root'){
-       item.side=(mode==='peer'&&n.parent)?n.side:peers.filter(o=>o.side===1).length<=peers.length/2?1:-1;
-       item.color=peers.length%colors.length;
-     }
-     const index=mode==='peer'&&n.parent?map.nodes.indexOf(n)+1:map.nodes.length;
-     map.nodes.splice(index,0,item);sel=item.id;
+     insertIdea(text,note,parent,mode==='peer'&&!!n.parent);
    },fitted);
  },edit?'Зберегти':'Додати');
+}
+function insertIdea(text,note,parent,peer){
+ const n=current(),peers=children(parent);
+ const item={id:uid(),text,note,parent};
+ map.nodes.find(o=>o.id===parent).fold=false;
+ if(parent==='root'){
+   const right=peers.filter(o=>o.side===1).length;
+   item.side=peer?n.side:right<=peers.length/2?1:-1;
+   item.color=peers.length%colors.length;
+ }
+ const index=peer?map.nodes.indexOf(n)+1:map.nodes.length;
+ map.nodes.splice(index,0,item);sel=item.id;
 }
 function depth(id){
  let d=0;
@@ -163,7 +171,124 @@ function toggle(){
  if(!children(sel).length)return;
  change(()=>current().fold=!current().fold,fitted);
 }
+const desktop=matchMedia('(min-width:960px) and (min-height:540px)');
+const stylebar=$('#stylebar'), inspector=$('#inspector'), sprout=$('#sprout');
+const live={tab:'idea'};
+let restoreFit=false,editingStyle=false,clipboardStyle,pan=false,space=false,snap=true;
+function setInspector(open){
+ const previous=board.clientWidth;
+ if(open)restoreFit=fitted;
+ stylebar.hidden=!open;
+ document.body.classList.toggle('inspecting',open);
+ action('style').setAttribute('aria-pressed',open);
+ if(!open){
+   inspector.replaceChildren();
+   if(restoreFit)fitted=true;
+ }
+ if(!fitted)cam.x+=(board.clientWidth-previous)/2;
+ paint(fitted);
+ if(open&&cam.z<.86){
+   const f=frame(),x=f.x+f.w/2,y=f.y+f.h/2;
+   cam.x=x-(x-cam.x)*.86/cam.z;cam.y=y-(y-cam.y)*.86/cam.z;
+   cam.z=.86;fitted=false;
+ }
+ reveal();
+}
+function syncInspector(){
+ if(stylebar.hidden||editingStyle)return;
+ const name=current().text;
+ stylebar.querySelector('h2').textContent=name;
+ stylebar.querySelector('h2').title=name;
+ const scroll=inspector.querySelector('.controls')?.scrollTop||0;
+ inspector.innerHTML='<form><div class="tabs"></div><div class="controls"></div><button type="submit" hidden></button></form>';
+ studio(inspector,map,selected(),(item,design)=>{
+   if(item.id!==sel)return;
+   editingStyle=true;
+   try{
+     change(()=>{
+       map.nodes[map.nodes.indexOf(current())]={...item};
+       Object.assign(map,design);
+     },fitted);
+   }finally{editingStyle=false}
+ },live);
+ inspector.querySelector('.controls').scrollTop=scroll;
+}
+function copyStyle(){
+ const n=current();
+ clipboardStyle=Object.fromEntries(['color','custom','shape','fill','size','bold'].map(k=>[k,n[k]]));
+ if(n.color==null&&!n.custom)clipboardStyle.custom=n.parent?selected().color:map.palette?selected().color:'#283b9f';
+ if(!n.fill||n.fill==='auto')clipboardStyle.fill=['solid','tint','white'][Math.min(2,selected().depth)];
+ action('pasteStyle').disabled=false;
+ notify('Стиль скопійовано. Виберіть іншу ідею та натисніть «Вставити».');
+}
+function pasteStyle(){
+ if(!clipboardStyle)return;
+ change(()=>Object.assign(current(),clipboardStyle),fitted);
+}
+function focusIdea(){
+ const i=selected(),f=frame();
+ cam.z=Math.max(.05,Math.min(1.55,f.w/(i.w+110),f.h/(i.h+90)));
+ cam.x=f.x+f.w/2-i.x*cam.z;cam.y=f.y+f.h/2-i.y*cam.z;fitted=false;transform();
+}
+function updateHint(){
+ $('#hint').textContent=pan||space?'Долоня · Уся карта рухається разом. Натисніть долоню ще раз, щоб рухати гілки.':
+ current().note||(desktop.matches?'«+» додає гілку · Подвійний дотик відкриває ідею · Тягніть тло, щоб рухати карту':'Двічі натисніть на ідею, щоб змінити її');
+}
+function updatePan(){
+ updateHint();
+ board.classList.toggle('pan',pan||space);
+ action('pan').setAttribute('aria-pressed',pan||space);
+ placePlus();
+}
+function placePlus(){
+ sprout.hidden=true;
+ if(!desktop.matches||show||pan||space||!scene||pointers.size)return;
+ const it=selected();if(!it)return;
+ const x=cam.x+it.x*cam.z,y=cam.y+it.y*cam.z;
+ const dx=it.w*cam.z/2+32,dy=it.h*cam.z/2+32;
+ const side=it.sign||1;
+ const candidates=[[x+side*dx,y],[x,y+dy],[x,y-dy],[x-side*dx,y],
+   [x+side*dx,y+dy],[x+side*dx,y-dy],[x-side*dx,y+dy],[x-side*dx,y-dy]];
+ const pos=candidates.find(([u,v])=>{
+   if(u<28||u>board.clientWidth-28||v<28||v>board.clientHeight-113)return false;
+   if(u<105&&v<425||!stylebar.hidden&&v<102&&u>board.clientWidth-205)return false;
+   return !scene.items.some(j=>j!==it&&Math.abs(u-cam.x-j.x*cam.z)<j.w*cam.z/2+25&&Math.abs(v-cam.y-j.y*cam.z)<j.h*cam.z/2+25);
+ });
+ if(!pos)return;
+ sprout.style.left=pos[0]+'px';sprout.style.top=pos[1]+'px';sprout.hidden=false;
+}
+function quick(parent){
+ const label=map.nodes.find(n=>n.id===parent).text;
+ panel('quick','Гілка до «'+label+'»','<form><input id="quickName" aria-label="Назва ідеї" maxlength="120" required autocomplete="off" placeholder="Введіть ідею"><footer><button type="submit" value="again">'+icon('peer')+'Ще одну</button><button class="primary" type="submit">Додати</button></footer></form>');
+ const input=$('#quickName');
+ const place=()=>{
+   const i=scene.items.find(j=>j.n.id===parent);
+   const r=stage.getBoundingClientRect(),w=sheet.offsetWidth,h=sheet.offsetHeight;
+   const cx=cam.x+i.x*cam.z,cy=r.top+cam.y+i.y*cam.z;
+   const below=cy+i.h*cam.z/2+14;
+   sheet.style.setProperty('--left',clamp(cx-w/2,10,board.clientWidth-w-10)+'px');
+   sheet.style.setProperty('--top',clamp(below+h<innerHeight-10?below:cy-i.h*cam.z/2-h-14,8,innerHeight-h-10)+'px');
+ };
+ const submit=again=>{
+   const text=input.value.trim();if(!text){input.focus();return}
+   if(map.nodes.length>=1000||depth(parent)>=100){sheet.close();return notify('Виберіть коротшу гілку або створіть нову карту.')}
+   change(()=>insertIdea(text,'',parent,false),fitted);
+   if(!again){sheet.close();return}
+   input.value='';input.focus();place();
+ };
+ input.form.onsubmit=e=>{e.preventDefault();submit(e.submitter?.value==='again')};
+ input.onkeydown=e=>{
+   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit(e.shiftKey)}
+ };
+ place();input.focus();
+}
+sprout.onclick=()=>quick(sel);
+
 function style(){
+ if(desktop.matches){
+   if(pan){pan=false;updatePan()}
+   return setInspector(stylebar.hidden);
+ }
  panel('style','Оформлення','<form><div class="tabs"></div><div class="sample"></div><div class="controls"></div>'+ok('Застосувати')+'</form>');
  studio(content,map,selected(),(item,design)=>{
    sheet.close();
@@ -255,6 +380,7 @@ function expanded(id){
  return layout({...map,nodes:map.nodes.filter(n=>!keep||!n.parent||keep.has(n.id)).map(n=>({...n,fold:false}))},portrait());
 }
 function slide(i){
+ if(!stylebar.hidden)setInspector(false);
  const steps=[null,...children('root').map(n=>n.id)];
  show=clamp(i,0,steps.length-1)+1;
  document.body.classList.add('showing');$('#showbar').hidden=false;
@@ -345,8 +471,15 @@ function command(a){
  case 'plus':return zoom(cam.z*1.25);
  case 'actual':return zoom(1);
  case 'style':return style();
+ case 'dismiss':return setInspector(false);
+ case 'pickStyle':return copyStyle();
+ case 'pasteStyle':return pasteStyle();
+ case 'focus':return focusIdea();
+ case 'pan':pan=!pan;updatePan();return notify(pan?'Тягніть за будь-яке місце, щоб рухати карту':'Гілки знову можна переміщати');
+ case 'snap':snap=!snap;action('snap').setAttribute('aria-pressed',snap);return notify(snap?'Вирівнювання ввімкнено':'Вільне переміщення');
  case 'fold':return toggle();
- case 'actions':return panel(a,n.text,button('copy',n.parent?'Дублювати гілку':'Копіювати карту','copy')+(n.parent?button('move','Перенести під іншу ідею','layout')+(n.parent==='root'&&!scene.tree&&map.layout!=='right'?button('flip','На інший бік','peer'):'')+button('delete','Видалити гілку','trash'):''));
+ case 'actions':return panel(a,n.text,button('copy',n.parent?'Дублювати гілку':'Копіювати карту','copy')+(n.parent?button('move','Перенести під іншу ідею','layout')+([n.dx,n.dy,n.tx,n.ty].some(Boolean)?button('unpin','Повернути на автоматичне місце','fit'):'')+(n.parent==='root'&&!scene.tree&&map.layout!=='right'?button('flip','На інший бік','peer'):'')+button('delete','Видалити гілку','trash'):''));
+ case 'unpin':return change(()=>resetPos(current()),true);
  case 'flip':return change(()=>{n.side*=-1;resetPos(n)},true);
  case 'copy':return duplicate();
  case 'delete':return removeBranch();
@@ -355,17 +488,21 @@ function command(a){
  case 'prev':return slide(show-2);
  case 'next':return slide(show);
  case 'stop':return stop();
- case 'help':return panel(a,'Як створити карту','<h3>1. Назвіть тему</h3><p>Двічі натисніть на центральну ідею. Додайте назву та за бажанням нотатку.</p><h3>2. Розвивайте ідеї</h3><p>Виберіть ідею й натисніть «Гілка» (Tab), щоб її доповнити, або «Поруч» (Enter) для ідеї того ж рівня.</p><h3>3. Упорядкуйте карту</h3><p>Перетягніть гілку на іншу ідею, щоб їх об’єднати. У меню «Стиль» можна додати значок або фото, а на вкладці «Уся карта» змінити палітру, лінії й тло. Для переміщення карти тягніть за тло. Масштабуйте двома пальцями або коліщатком.</p><p>Ctrl / ⌘ + Z скасовує дію, + F відкриває пошук, + S завантажує проєкт. Стрілки перемикають ідеї, F2 відкриває редактор.</p>');
+ case 'help':return panel(a,'Як створити карту','<h3>1. Назвіть тему</h3><p>Двічі натисніть на центральну ідею. Додайте назву та за бажанням нотатку.</p><h3>2. Розвивайте ідеї</h3><p>Виберіть ідею й натисніть «Гілка» (Tab), щоб її доповнити, або «Поруч» (Enter) для ідеї того ж рівня.</p><h3>3. Упорядкуйте карту</h3><p>На ПК натисніть «+» біля ідеї. «Ще одну» додає кілька гілок по черзі. Для зміни зв’язку затримайте гілку над іншою ідеєю до зеленого підсвічування. Пробіл і перетягування рухають усю карту. Магніт вмикає вирівнювання. У меню «Стиль» можна додати значок або фото, а на вкладці «Уся карта» змінити палітру, лінії й тло. Для переміщення карти тягніть за тло. Масштабуйте двома пальцями або коліщатком.</p><p>Ctrl / ⌘ + Z скасовує дію, + F відкриває пошук, + S завантажує проєкт. Стрілки перемикають ідеї, F2 відкриває редактор.</p>');
  }
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');
- if(b&&!b.disabled)command(b.dataset.do);
+ if(b&&!b.disabled&&!pointers.size)command(b.dataset.do);
 
 });
 sheet.onpointerdown=e=>{if(e.target===sheet)sheet.close()};
 const pointers=new Map();
-let drag,pinch,tap;
+let drag,pinch,tap,editTimer;
+document.addEventListener('pointerdown',e=>{
+ clearTimeout(editTimer);
+ if(!stage.contains(e.target))tap=null;
+},true);
 function point(e){
  const r=stage.getBoundingClientRect();
  return {x:e.clientX-r.left,y:e.clientY-r.top};
@@ -374,17 +511,32 @@ function pair(){
  const [a,b]=pointers.values();
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
 }
+function cancelDrag(){
+ if(drag?.motion){drag.motion.finish(true);paint()}
+ drag=tap=pinch=null;
+}
+function touchItem(p){
+ let best,dist=Infinity;
+ for(const i of scene.items){
+   const dx=Math.abs(p.x-cam.x-i.x*cam.z),dy=Math.abs(p.y-cam.y-i.y*cam.z);
+   if(dx>Math.max(23,i.w*cam.z/2)||dy>Math.max(23,i.h*cam.z/2))continue;
+   if(dx+dy<dist){dist=dx+dy;best=i.n.id}
+ }
+ return best;
+}
+stage.oncontextmenu=e=>e.preventDefault();
 stage.onpointerdown=e=>{
- if(e.button!==0)return;
- e.preventDefault();document.activeElement.blur();
+ if(e.button!==0&&e.button!==1)return;
+ if(e.cancelable)e.preventDefault();
+ document.activeElement.blur();
  stage.setPointerCapture(e.pointerId);
  const p=point(e);pointers.set(e.pointerId,p);
  if(pointers.size>1){
-   if(drag?.offset)paint();
-   drag=tap=null;pinch={...pair(),cam:{...cam}};return;
+   cancelDrag();pinch={...pair(),cam:{...cam}};return;
  }
- const id=!show&&e.target.closest('[data-id]')?.dataset.id;
- drag={...p,id,base:{...cam},expand:e.target.closest('[data-expand]')};
+ const touch=e.pointerType==='touch';
+ const id=!show&&!pan&&!space&&e.button===0&&(e.target.closest('[data-id]')?.dataset.id||(touch&&desktop.matches&&touchItem(p)));
+ drag={...p,id,touch,base:{...cam},expand:e.target.closest('[data-expand]')};
 };
 stage.onpointermove=e=>{
  if(!pointers.has(e.pointerId))return;
@@ -392,37 +544,40 @@ stage.onpointermove=e=>{
  if(pinch){
    const mid=pair(),c=pinch.cam,z=clamp(c.z*mid.d/pinch.d,.01,4);
    cam={x:mid.x-(pinch.x-c.x)*z/c.z,y:mid.y-(pinch.y-c.y)*z/c.z,z};
-   fitted=false;transform();return;
+   fitted=false;if(!stylebar.hidden)restoreFit=false;transform();return;
  }
  if(!drag)return;
  const dx=p.x-drag.x,dy=p.y-drag.y;
- if(!drag.moved&&Math.hypot(dx,dy)<5)return;
- drag.moved=true;tap=null;
+ if(!drag.moved&&Math.hypot(dx,dy)<(drag.touch?10:4))return;
+ drag.moved=true;tap=null;sprout.hidden=true;
  if(!drag.id||drag.id==='root'){
    cam.x=drag.base.x+dx;cam.y=drag.base.y+dy;fitted=false;transform();return;
  }
- sel=drag.id;
- const n=current(),kx=scene.tree?'tx':'dx',ky=scene.tree?'ty':'dy';
- drag.offset={[kx]:clamp((n[kx]||0)+dx/cam.z,-1e5,1e5),[ky]:clamp((n[ky]||0)+dy/cam.z,-1e5,1e5)};
- drag.skip??=descendants(map.nodes,sel);
- scene=layout({...map,nodes:map.nodes.map(o=>o===n?{...o,...drag.offset}:o)},portrait());
- drag.drop=scene.items.find(i=>!drag.skip.has(i.n.id)&&Math.abs((p.x-cam.x)/cam.z-i.x)<i.w/2&&Math.abs((p.y-cam.y)/cam.z-i.y)<i.h/2)?.n.id;
- draw(drag.drop);
+ if(!drag.motion){
+   sel=drag.id;draw();syncInspector();
+   drag.motion=branchDrag(scene,view,cam,selected(),desktop.matches,desktop.matches&&snap,transform);
+ }
+ drag.motion.move({...p,dx,dy,alt:e.altKey});
 };
 stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
  if(!pointers.delete(e.pointerId))return;
  if(pointers.size<2)pinch=null;
  const d=drag;drag=null;
- if(!d||show)return;
- if(e.type!=='pointerup'){paint();return}
- if(d.offset){
-   if(d.drop)return reparent(d.drop);
-   fitted=false;return change(()=>Object.assign(current(),d.offset));
+ if(!d||show){placePlus();return}
+ if(d.motion){
+   const result=d.motion.finish(e.type!=='pointerup');
+   if(result.parent){paint();return reparent(result.parent)}
+   if(result.offset){fitted=false;if(!stylebar.hidden)restoreFit=false;return change(()=>Object.assign(current(),result.offset))}
+   if(result.blocked)notify('Гілка повернулася на місце. Для приєднання дочекайтеся зеленого контуру.');
+   paint();reveal();return;
  }
- if(d.moved||!d.id)return;
+ placePlus();
+ if(e.type!=='pointerup')return;
+ if(d.moved){fitted=false;if(!stylebar.hidden)restoreFit=false}
+ if(d.moved||!d.id){tap=null;return}
  sel=d.id;paint();
- if(d.expand)return toggle();
- if(tap?.id===sel&&performance.now()-tap.time<390){tap=null;setTimeout(()=>editor('edit'),40)}
+ if(d.expand){tap=null;return toggle()}
+ if(tap?.id===sel&&performance.now()-tap.time<390){tap=null;editTimer=setTimeout(()=>editor('edit'),40)}
  else tap={id:sel,time:performance.now()};
 };
 stage.onwheel=e=>{
@@ -430,7 +585,22 @@ stage.onwheel=e=>{
  const p=point(e);zoom(cam.z*Math.exp(-clamp(e.deltaY,-240,240)*.002),p.x,p.y);
 };
 document.onkeydown=e=>{
- if(!map||sheet.open||pointers.size)return;
+ if(!map||sheet.open||e.target.closest('input,textarea'))return;
+ clearTimeout(editTimer);tap=null;
+ if(pointers.size){
+   if(e.key==='Escape')cancelDrag();
+   return;
+ }
+ if(desktop.matches&&!show){
+   if(e.key==='Escape'&&pan){pan=false;updatePan();return}
+   if(e.key==='Escape'&&!stylebar.hidden){setInspector(false);return}
+   if(e.code==='Space'&&!e.target.closest('button,input')){
+     e.preventDefault();space=true;updatePan();return;
+   }
+   if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['KeyC','KeyV'].includes(e.code)){
+     e.preventDefault();if(e.code==='KeyC')copyStyle();else pasteStyle();return;
+   }
+ }
  const mod=e.ctrlKey||e.metaKey;
  let a;
  if(show)a={Escape:'stop',ArrowLeft:'prev',ArrowRight:'next',' ':'next'}[e.key];
@@ -447,12 +617,18 @@ document.onkeydown=e=>{
  else if(!e.shiftKey&&!(e.key==='Tab'&&e.target.closest('button')))a={Tab:'add',Enter:'peer',F2:'edit',Delete:'delete',Escape:'fit'}[e.key];
  if(a){e.preventDefault();command(a)}
 };
+window.addEventListener('keyup',e=>{if(e.code==='Space'&&space){space=false;updatePan()}});
+window.addEventListener('blur',()=>{if(space){space=false;updatePan()}});
 let resizeTimer;
 window.onresize=()=>{
+ if(pointers.size)cancelDrag();
  clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
    if(!map)return;
-   if(sheet.open){sheet.addEventListener('close',()=>paint(true),{once:true});return}
-   if(show)slide(show-1);else paint(true);
+   if(sheet.open){sheet.addEventListener('close',window.onresize,{once:true});return}
+   if(!desktop.matches){pan=space=false;updatePan();if(!stylebar.hidden)setInspector(false)}
+   if(show)slide(show-1);
+   else if(stylebar.hidden)paint(true);
+   else {paint();reveal()}
  },100);
 };
 await document.fonts.load('600 16px Commissioner','Карта').catch(()=>{});
