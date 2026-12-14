@@ -131,6 +131,7 @@ function grid() {
             '" aria-label="' +
             padLabel(r, j, n) +
             '"' +
+            (pitched(r) ? ' aria-haspopup="dialog" title="Натисни, щоб обрати ноту"' : '') +
             (padText(r, n) ? ' data-letter="' + letter(n) + '"' : '') +
             '>' +
             padText(r, n) +
@@ -149,6 +150,7 @@ function grid() {
           color = colors[r];
         return (
           '<div class="row' +
+          (pitched(r) ? ' melody' : '') +
           (song.muted[r] ? ' off' : '') +
           '" style="--color:' +
           color +
@@ -198,6 +200,127 @@ function chooseTone(r) {
   octave = clamp(Math.floor(chosen[r] / 12) - 1, 2, 5);
   keyboard();
 }
+// Keep editing the tapped step even when playback advances to a different bar.
+function pickNote(cell) {
+  const r = +cell.dataset.r,
+    j = +cell.dataset.j,
+    bar = page;
+  const original = song.bars[bar][r][j];
+  const initial = original || chosen[r];
+  let base = clamp(Math.floor(initial / 12) * 12, 24, 96);
+  const natural = [0, 2, 4, 5, 7, 9, 11, 12];
+  const sharps = [1, 3, 6, 8, 10];
+  let expanded = sharps.includes(initial % 12);
+
+  cell.classList.add('editing');
+  popup(
+    original ? 'Зміни ноту' : 'Обери ноту',
+    `
+    <div class="noteContext"><i></i>${soundName(r)} · такт ${bar + 1} · крок ${j + 1}</div>
+    <div class="noteChoices"></div>
+    <div class="noteChoices sharps"></div>
+    <div class="noteTools">
+      <button id="accidentals" aria-label="Дієзи">♯ Дієзи</button>
+      <div>
+        <button id="octDown" aria-label="На октаву нижче">${icon('minus')}</button>
+        <span id="register"></span>
+        <button id="octUp" aria-label="На октаву вище">${icon('plus')}</button>
+      </div>
+    </div>
+    ${original ? '<button id="removeNote">' + icon('erase') + 'Прибрати ноту</button>' : ''}
+  `,
+    () => {
+      cell.classList.remove('editing');
+      window.removeEventListener('resize', position);
+      modal.removeEventListener('keydown', shortcut);
+      if (playing) last = -1;
+    },
+  );
+  modal.className = 'notes';
+  modal.style.setProperty('--track', colors[r]);
+  const choices = body.querySelector('.noteChoices');
+  const extra = body.querySelector('.sharps');
+  const input = (offset) => {
+    const n = base + offset;
+    const index = offset === 12 ? 7 : natural.indexOf(offset);
+    return `<button data-pitch="${n}" style="--shade:${index}" aria-label="${pitch(n)}, октава ${Math.floor(n / 12) - 1}"
+      aria-pressed="${n === original}">${pitch(n)}<small>${letter(n)}${Math.floor(n / 12) - 1}</small></button>`;
+  };
+  function position() {
+    const rect = cell.getBoundingClientRect();
+    const w = modal.offsetWidth,
+      h = modal.offsetHeight;
+    modal.classList.toggle('dockTop', rect.bottom + 12 + h > innerHeight && rect.top >= h + 12);
+    const x = rect.left + (rect.width - w) / 2;
+    const above = rect.top - h - 12,
+      below = rect.bottom + 12;
+    const y = above >= 8 ? above : below + h + 8 <= innerHeight ? below : (innerHeight - h) / 2;
+    modal.style.setProperty('--noteX', Math.round(clamp(x, 8, innerWidth - w - 8)) + 'px');
+    modal.style.setProperty('--noteY', Math.max(6, Math.round(y)) + 'px');
+  }
+  function renderNotes() {
+    choices.innerHTML = natural.map(input).join('');
+    extra.innerHTML = sharps.map(input).join('');
+    extra.hidden = !expanded;
+    $('accidentals').setAttribute('aria-pressed', expanded);
+    $('register').textContent = 'Октава ' + (base / 12 - 1);
+    $('octDown').disabled = base === 24;
+    $('octUp').disabled = base === 96;
+    position();
+  }
+  function put(n) {
+    if (n !== original) {
+      remember();
+      song.bars[bar][r][j] = n;
+      if (bar === page && cell.isConnected) updatePad(cell, n);
+      wave();
+    }
+    shut();
+    if (n) {
+      chosen[r] = n;
+      chooseTone(r);
+      preview(r, n, true);
+      lightKey(n);
+    }
+  }
+  function shortcut(e) {
+    const k = hotkeys.indexOf(e.code);
+    if (k < 0 || e.repeat || e.altKey || e.ctrlKey || e.metaKey || base + k > 108) return;
+    e.preventDefault();
+    e.stopPropagation();
+    put(base + k);
+  }
+  choices.onclick = extra.onclick = (e) => {
+    const button = e.target.closest('[data-pitch]');
+    if (button) put(+button.dataset.pitch);
+  };
+  $('accidentals').onclick = () => {
+    expanded = !expanded;
+    renderNotes();
+  };
+  $('octDown').onclick = () => {
+    base -= 12;
+    renderNotes();
+  };
+  $('octUp').onclick = () => {
+    base += 12;
+    renderNotes();
+  };
+  if (original) $('removeNote').onclick = () => put(0);
+  modal.addEventListener('keydown', shortcut);
+  window.addEventListener('resize', position);
+  renderNotes();
+  (modal.querySelector('[data-pitch][aria-pressed=true]') || choices.firstElementChild).focus({
+    preventScroll: true,
+  });
+}
+
+function tapPad(el) {
+  if (pitched(+el.dataset.r)) return pickNote(el);
+  remember();
+  setStep(el, el.getAttribute('aria-pressed') !== 'true');
+}
+
 function setStep(el, add) {
   const r = +el.dataset.r;
   if (pitched(r) && tone !== r) chooseTone(r);
@@ -207,9 +330,11 @@ function setStep(el, add) {
 }
 // A vertical swipe scrolls the page. A tap or horizontal stroke paints the beat.
 let paint = null;
+let painted = false;
 function beginStroke() {
   if (!paint.pending) return;
   paint.pending = false;
+  painted = true;
   remember();
   setStep(paint.last, paint.add);
 }
@@ -217,6 +342,7 @@ matrix.onpointerdown = (e) => {
   const el = e.target.closest('.pad');
   if (!el || e.button !== 0 || paint) return;
   e.preventDefault();
+  painted = false;
   paint = {
     pointer: e.pointerId,
     add: el.getAttribute('aria-pressed') !== 'true',
@@ -225,16 +351,17 @@ matrix.onpointerdown = (e) => {
     x: e.clientX,
     y: e.clientY,
   };
-  matrix.setPointerCapture(e.pointerId);
-  if (e.pointerType !== 'touch') beginStroke();
+  el.setPointerCapture(e.pointerId);
+  if (e.pointerType !== 'touch' && !pitched(+el.dataset.r)) beginStroke();
 };
 matrix.onpointermove = (e) => {
   if (!paint || paint.pointer !== e.pointerId) return;
   if (paint.pending) {
     const dx = Math.abs(e.clientX - paint.x),
       dy = Math.abs(e.clientY - paint.y);
-    if (dy > dx && dy > 7) {
+    if (e.pointerType === 'touch' && dy > dx && dy > 7) {
       paint = null;
+      painted = true;
       return;
     }
     if (dx < 7) return;
@@ -255,8 +382,10 @@ matrix.onpointermove = (e) => {
 };
 matrix.onpointerup = (e) => {
   if (paint?.pointer !== e.pointerId) return;
-  beginStroke();
+  const { pending, last: cell } = paint;
   paint = null;
+  // Open dialogs on click so the touch-generated click cannot close the new dialog.
+  if (pending && !pitched(+cell.dataset.r)) tapPad(cell);
 };
 matrix.onpointercancel = matrix.onlostpointercapture = () => {
   paint = null;
@@ -275,9 +404,8 @@ matrix.onclick = (e) => {
     grid();
     wave();
     if (!e.detail) matrix.querySelector('[data-mute="' + r + '"]').focus();
-  } else if (!e.detail && el.classList.contains('pad')) {
-    remember();
-    setStep(el, el.getAttribute('aria-pressed') !== 'true');
+  } else if (el.classList.contains('pad') && (!e.detail || (!painted && pitched(+el.dataset.r)))) {
+    tapPad(el);
   }
 };
 const piano = $('keyboard'),
@@ -343,24 +471,18 @@ function changeOct(d) {
 }
 $('higher').onclick = () => changeOct(1);
 $('lower').onclick = () => changeOct(-1);
-function playNote(n) {
-  chosen[tone] = n;
-  preview(tone, n);
-  if (!recording)
-    $('tip').textContent =
-      soundName(tone) +
-      ' · ' +
-      pitch(n) +
-      ' (' +
-      letter(n) +
-      (Math.floor(n / 12) - 1) +
-      '). Торкнися порожньої клітинки цієї доріжки.';
+function lightKey(n) {
   const el = piano.querySelector('[data-note="' + n + '"]');
   if (el) {
     el.classList.add('lit');
     clearTimeout(el.fade);
     el.fade = setTimeout(() => el.classList.remove('lit'), 220);
   }
+}
+function playNote(n) {
+  chosen[tone] = n;
+  preview(tone, n);
+  lightKey(n);
   if (recording && playing) {
     const pos = clamp(Math.round((ctx.currentTime - anchor) / step()), 0, 100000000) % size();
     song.bars[Math.floor(pos / 16)][tone][pos % 16] = n;
@@ -447,7 +569,7 @@ $('instrument').onclick = () => {
           '</button>',
       )
       .join('') +
-      '<p>Зіграй ноту, а потім торкнися порожньої клітинки на цій доріжці. Або увімкни запис нот і грай під біт.</p>',
+      '<p>Торкнися клітинки мелодії та вибери ноту. Щоб зіграти мелодію наживо, увімкни «Запис нот».</p>',
   );
   body.querySelectorAll('[data-sel]').forEach(
     (b) =>

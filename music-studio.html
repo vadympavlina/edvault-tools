@@ -25,7 +25,7 @@
 <link rel="icon" href="icons/music-studio.ico" sizes="32x32">
 <link rel="icon" href="icons/music-studio.svg" type="image/svg+xml">
 <link rel="stylesheet" href="textcraft/fonts.css">
-<link rel="stylesheet" href="music-studio-app/studio.css">
+<link rel="stylesheet" href="music-studio-app/studio.css?v=2">
 <script>
 try {
  const theme=localStorage.getItem('edvault-theme')||'auto';
@@ -81,7 +81,7 @@ try {
    </div>
   </div>
   <div id="matrix"></div>
-  <div class="hint"><button id="extra"><i data-i="plus"></i>Доріжка</button><span><i data-i="tap"></i> <span id="tip">Торкнися клітинки, щоб змінити ритм.</span></span>
+  <div class="hint"><button id="extra"><i data-i="plus"></i>Доріжка</button><span><i data-i="tap"></i> <span id="tip">Торкнися клітинки мелодії та вибери ноту.</span></span>
    <div class="halves"><button id="left">1–8</button><button id="right">9–16</button></div>
    <button id="clear" title="Очистити такт"><i data-i="erase"></i>Очистити такт</button>
   </div>
@@ -106,8 +106,8 @@ try {
 <div id="status" role="status"></div>
 <script src="music-studio-app/bank.js"></script>
 <script src="music-studio-app/core.js"></script>
-<script src="music-studio-app/audio.js"></script>
-<script src="music-studio-app/editor.js"></script>
+<script src="music-studio-app/audio.js?v=2"></script>
+<script src="music-studio-app/editor.js?v=2"></script>
 <script src="music-studio-app/library.js"></script>
-<script src="music-studio-app/files.js"></script>
+<script src="music-studio-app/files.js?v=2"></script>
 </body></html>

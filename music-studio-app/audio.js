@@ -462,11 +462,11 @@ function animate() {
   if (!playing) return;
   const pos = Math.max(cycleStart, (ctx.currentTime - anchor) / step());
   if (!repeat && pos >= size()) {
-    halt();
+    halt(!modal.classList.contains('notes'));
     return;
   }
   current = Math.floor(pos) % size();
-  if (current !== last) {
+  if (current !== last && !modal.classList.contains('notes')) {
     last = current;
     const bar = Math.floor(current / 16),
       side = Math.floor((current % 16) / 8);
@@ -489,7 +489,7 @@ function transport() {
   $('noteRec').setAttribute('aria-pressed', recording);
   $('tip').textContent = recording
     ? 'Грай на клавішах. Ноти з’являються в такті.'
-    : 'Торкнися клітинки, щоб змінити ритм.';
+    : 'Торкнися клітинки мелодії та вибери ноту.';
 }
 function start(pos = current) {
   unlock();
