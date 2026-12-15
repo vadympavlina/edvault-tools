@@ -52,7 +52,9 @@ export function computeSize(W, H, rs) {
     let sw = W, sh = H;
     if (W / H > ar) sw = H * ar; else sh = W / ar;
     if (r.noUpscale && (tw > sw || th > sh)) { const k = Math.min(sw / tw, sh / th); tw *= k; th *= k; }
-    const crop = { sx: (W - sw) / 2, sy: (H - sh) / 2, sw, sh };
+    // Опорна точка обрізання у відсотках, після повороту.
+    const anchor = v => Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : .5;
+    const crop = { sx: (W - sw) * anchor(r.x), sy: (H - sh) * anchor(r.y), sw, sh };
     const same = Math.abs(sw - W) < 0.5 && Math.abs(sh - H) < 0.5;
     return { w: round(tw), h: round(th), crop: same ? null : crop };
   }
@@ -110,32 +112,56 @@ export function crc32(bytes, crc = 0) {
 // ── ZIP без стиснення (зображення вже стиснуті) ──
 // files: [{ name, data: Uint8Array, date? }] → Uint8Array
 export function makeZip(files) {
+  return concat(zipParts(files));
+}
+
+// Для великих пакетів у пам’яті тримаємо лише заголовки та один блок для CRC.
+export async function zipBlob(files, progress = () => {}) {
+  const entries = [];
+  for (const file of files) {
+    const reader = file.blob.stream().getReader();
+    let crc = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      crc = crc32(value, crc);
+    }
+    entries.push({ name: file.name, data: file.blob, crc });
+    progress(entries.length);
+  }
+  return new Blob(zipParts(entries), { type: 'application/zip' });
+}
+
+function zipParts(files) {
   const enc = new TextEncoder();
   const parts = [], central = [];
   let offset = 0;
   const dosTime = d => ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff;
   const dosDate = d => (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
   for (const f of files) {
-    const name = enc.encode(f.name), data = f.data, crc = crc32(data), d = f.date || new Date();
+    const name = enc.encode(f.name), data = f.data, size = data.size ?? data.length, crc = f.crc ?? crc32(data), d = f.date || new Date();
+    if (name.length > 65535) throw new Error('Скоротіть назви файлів.');
     const lh = new DataView(new ArrayBuffer(30));
     lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); // UTF-8 назви
     lh.setUint16(8, 0, true); lh.setUint16(10, dosTime(d), true); lh.setUint16(12, dosDate(d), true);
-    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
     lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
     parts.push(new Uint8Array(lh.buffer), name, data);
     const ch = new DataView(new ArrayBuffer(46));
     ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
     ch.setUint16(10, 0, true); ch.setUint16(12, dosTime(d), true); ch.setUint16(14, dosDate(d), true);
-    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
     ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
     central.push(new Uint8Array(ch.buffer), name);
-    offset += 30 + name.length + data.length;
+    offset += 30 + name.length + size;
   }
   const cdSize = central.reduce((s, p) => s + p.length, 0);
   const end = new DataView(new ArrayBuffer(22));
   end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
   end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
-  return concat([...parts, ...central, new Uint8Array(end.buffer)]);
+  if (files.length > 65535 || offset + cdSize + 22 > 0xffffffff)
+    throw new Error('Завеликий архів. Завантажте файли меншими групами.');
+  return [...parts, ...central, new Uint8Array(end.buffer)];
 }
 export function concat(arrs) {
   const out = new Uint8Array(arrs.reduce((s, a) => s + a.length, 0));
@@ -171,7 +197,7 @@ export function svgSize(text) {
   else if (w && !h) h = vh && vw ? w * vh / vw : w;
   else if (h && !w) w = vh && vw ? h * vw / vh : h;
   if (!w || !h) { w = 1024; h = 1024; }
-  return { w: Math.round(w), h: Math.round(h) };
+  return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
 }
 // стиснення SVG без зміни вигляду: коментарі, службові дані редакторів, зайві пробіли, довгі дроби
 export function minifySvg(text, size) {
@@ -196,7 +222,7 @@ export function minifySvg(text, size) {
 export const DEFAULTS = {
   format: 'same', quality: 80, png8: true,
   target: { on: false, kb: 200 },
-  resize: { mode: 'none', percent: 50, w: 1920, h: 1080, noUpscale: true },
+  resize: { mode: 'none', percent: 50, w: 1920, h: 1080, x: 50, y: 50, noUpscale: true },
   rotate: 0, flipH: false, flipV: false,
   bg: '#ffffff', name: '{name}', keepSmaller: true,
 };
@@ -204,11 +230,17 @@ export function normSettings(s) {
   const d = JSON.parse(JSON.stringify(DEFAULTS));
   if (!s || typeof s !== 'object') return d;
   const o = Object.assign(d, s, { target: Object.assign(d.target, s.target || {}), resize: Object.assign(d.resize, s.resize || {}) });
-  if (!FORMATS[o.format]) o.format = 'same';
+  if (!Object.hasOwn(FORMATS, o.format)) o.format = 'same';
   o.quality = Math.min(100, Math.max(5, Math.round(+o.quality || 80)));
   o.rotate = [0, 90, 180, 270].includes(+o.rotate) ? +o.rotate : 0;
   if (!['none', 'percent', 'fit', 'exact'].includes(o.resize.mode)) o.resize.mode = 'none';
   if (!/^#[0-9a-f]{6}$/i.test(o.bg)) o.bg = '#ffffff';
+  const limit = (n, min, max) => Math.max(min, Math.min(max, Math.round(+n || 0)));
+  for (const key of ['w', 'h']) o.resize[key] = limit(o.resize[key], 0, 16384);
+  for (const key of ['x', 'y']) o.resize[key] = limit(o.resize[key], 0, 100);
+  o.resize.percent = limit(o.resize.percent, 5, 200);
+  o.target.kb = limit(o.target.kb, 1, 999999);
+  o.name = typeof o.name === 'string' ? o.name.slice(0, 150) : '{name}';
   return o;
 }
 // кількість кольорів для стиснення PNG за «якістю»

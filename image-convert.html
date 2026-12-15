@@ -33,23 +33,35 @@
 <header class="topbar">
   <div class="brand">
     <img class="brand-mark" width="32" height="32" src="icons/image-convert.svg" alt="">
-    <div class="brand-text"><h1>Конвертер зображень</h1><p>PNG, JPG, WebP, AVIF, SVG, ICO · розмір і стиснення</p></div>
+    <div class="brand-text"><h1>Конвертер зображень</h1></div>
   </div>
   <span class="grow"></span>
+  <div class="history">
+    <button class="icon-btn" id="undo" title="Скасувати зміну налаштувань (Ctrl+Z)" disabled><span data-icon="undo"></span></button>
+    <button class="icon-btn" id="redo" title="Повторити зміну (Ctrl+Shift+Z)" disabled><span data-icon="undo"></span></button>
+  </div>
   <button class="icon-btn" id="themeBtn" title="Світла / темна тема"></button>
 </header>
 
 <div class="layout">
   <main class="work">
-    <!-- порожньо -->
-    <label class="drop" id="drop" tabindex="0">
-      <input type="file" id="fileInput" multiple accept="image/*,.svg,.heic,.heif,.ico,.avif">
-      <span class="drop-ico"><span data-icon="upload"></span></span>
-      <b>Додай зображення</b>
-      <span class="drop-sub"><u>Вибрати файли</u><span>Перетягни їх сюди або натисни <kbd>Ctrl</kbd>+<kbd>V</kbd></span></span>
-      <span class="drop-formats">JPG · PNG · WebP · AVIF · GIF · SVG · BMP · ICO · HEIC</span>
-      <span class="drop-safe"><span data-icon="shield"></span>Файли обробляються на твоєму пристрої</span>
-    </label>
+    <input type="file" id="fileInput" multiple accept="image/*,.svg,.heic,.heif,.ico,.avif" hidden>
+    <section class="drop" id="drop">
+      <div class="postcards" aria-hidden="true">
+        <div class="postcard"></div><div class="postcard"></div>
+        <div class="postcard"><img src="imgconv/coast.svg" alt=""></div>
+        <span class="badge from">PNG</span><span class="badge to">WebP</span>
+        <svg viewBox="0 0 220 134"><path d="M16 39v16m-8-8h16m162 48v14m-7-7h14M173 4v10m-5-5h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <h2>Додайте зображення</h2>
+      <p class="lead">Змініть формат, розмір або якість одного чи кількох фото.</p>
+      <div class="upload-actions">
+        <button class="btn btn-primary" id="pick"><span data-icon="upload"></span>Вибрати файли</button>
+        <button class="btn" id="example"><span data-icon="image"></span>Спробувати на прикладі</button>
+      </div>
+      <p class="paste-hint">Перетягніть файли сюди або вставте через <kbd id="pasteKey">Ctrl</kbd> + <kbd>V</kbd></p>
+      <p class="drop-formats">JPG · PNG · WebP · AVIF · GIF · SVG · BMP · ICO · HEIC</p>
+    </section>
 
     <!-- список -->
     <section class="files" id="files" hidden>
@@ -58,30 +70,72 @@
         <span class="grow"></span>
         <button class="btn" id="addBtn"><span data-icon="plus"></span>Додати</button>
         <button class="btn" id="clearBtn"><span data-icon="trash"></span>Очистити</button>
-        <button class="btn btn-primary" id="zipBtn"><span data-icon="download"></span><span id="zipLabel">Завантажити все</span></button>
+      </div>
+      <progress id="progress" aria-label="Оброблено файлів" hidden></progress>
+      <div class="viewer" id="viewer" hidden>
+        <div class="viewer-top">
+          <button class="icon-btn" id="prevFile" title="Попереднє зображення"><span data-icon="prev"></span></button>
+          <strong id="currentName"></strong>
+          <button class="icon-btn" id="nextFile" title="Наступне зображення"><span data-icon="next"></span></button>
+          <span class="grow"></span>
+          <button class="btn" id="expand" title="Розгорнути порівняння"><span data-icon="expand"></span><span>Розгорнути</span></button>
+        </div>
+        <div class="preview" id="preview">
+          <div class="split-box" id="inlineBox">
+            <img id="original" alt="Оригінал" draggable="false">
+            <img id="result" alt="Результат" draggable="false">
+            <div class="cmp-line" id="divider"><span data-icon="split"></span></div>
+            <input id="splitRange" type="range" min="0" max="100" value="50" aria-label="Порівняти до та після">
+          </div>
+          <span class="cmp-tag l" id="before"></span><span class="cmp-tag r" id="after"></span>
+        </div>
+        <div class="viewer-bottom">
+          <div class="seg" id="modes" role="group" aria-label="Режим перегляду">
+            <button data-mode="100">До</button><button data-mode="50">Порівняти</button><button data-mode="0">Після</button>
+          </div>
+          <div id="dimensions"></div>
+        </div>
+      </div>
+      <div class="selection" id="selection" hidden>
+        <label><input type="checkbox" id="selectAll" checked> Вибрати всі</label>
+        <span id="selectionInfo"></span>
       </div>
       <div class="list" id="list"></div>
     </section>
+    <section class="quick" aria-label="Швидкі налаштування">
+      <h2>Швидкі налаштування</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+    <div class="local-note"><span data-icon="shield"></span>Файли обробляються на вашому пристрої</div>
+    <div class="dock" id="dock">
+      <button class="btn" id="options" aria-expanded="false" aria-controls="side"><span data-icon="adjust"></span><span>Налаштування<small id="optionInfo"></small></span></button>
+      <span class="dock-info" id="dockInfo"></span>
+      <button class="btn btn-primary" id="zipBtn"><span data-icon="download"></span><span id="zipLabel">Завантажити</span></button>
+    </div>
   </main>
 
+  <div id="shade" hidden></div>
   <aside class="side" id="side">
-    <div class="side-sec">
-      <div class="lbl">Швидкі налаштування</div>
-      <div class="presets" id="presets"></div>
+    <div class="side-head">
+      <h2 id="optionsTitle">Налаштування</h2>
+      <button class="btn" id="resetBtn" title="Скинути налаштування"><span data-icon="reset"></span>Скинути</button>
+      <button class="icon-btn" id="closeOptions" title="Закрити"><span data-icon="x"></span></button>
     </div>
-
     <div class="side-sec">
-      <div class="lbl">Формат</div>
+      <select class="inp" id="fastPreset" aria-label="Швидкі налаштування"></select>
+      <div class="lbl">Формат результату</div>
       <div class="fmt" id="fmt"></div>
       <p class="hint" id="fmtHint"></p>
     </div>
 
     <div class="side-sec" id="qualSec">
       <div class="lbl-row"><span class="lbl">Якість</span><span class="val" id="qVal"></span></div>
-      <input type="range" id="quality" min="5" max="100" step="1">
+      <input type="range" id="quality" aria-label="Якість" min="5" max="100" step="1">
       <div class="scale"><span>менший файл</span><span>краща якість</span></div>
-      <label class="check" id="png8Wrap"><input type="checkbox" id="png8"><span>Сильне стиснення PNG <em>до 256 кольорів, як TinyPNG</em></span></label>
-      <label class="check"><input type="checkbox" id="targetOn"><span>Не більше <input type="number" class="inp inp-sm" id="targetKb" min="5" step="10"> КБ <em>якість підбирається сама</em></span></label>
+      <label class="check" id="png8Wrap"><input type="checkbox" id="png8"><span>Стиснути PNG до 256 кольорів <em>Деякі відтінки можуть змінитися</em></span></label>
+      <div class="check target"><label><input type="checkbox" id="targetOn"> Цільовий розмір</label>
+        <input type="number" class="inp inp-sm" id="targetKb" aria-label="Цільовий розмір у КБ" min="1" max="999999" inputmode="numeric"> КБ
+      </div>
     </div>
 
     <div class="side-sec">
@@ -104,20 +158,20 @@
     <details class="side-sec more">
       <summary>Назви файлів, тло й інше</summary>
       <div class="lbl">Назва файлу</div>
-      <input type="text" class="inp" id="namePat" spellcheck="false">
+      <input type="text" class="inp" id="namePat" maxlength="150" aria-label="Шаблон назви" spellcheck="false">
       <div class="tokens" id="tokens"></div>
       <div class="lbl" style="margin-top:14px">Тло замість прозорого <span class="opt">для JPG</span></div>
       <div class="bg-row" id="bgRow"></div>
       <label class="check"><input type="checkbox" id="keepSmaller"><span>Якщо файл став більшим — залишити оригінал <em>коли формат і розмір не змінюються</em></span></label>
-      <p class="hint"><span data-icon="shield"></span>Дані з фото (місце зйомки, модель телефону, дата) у результат не потрапляють.</p>
-      <button class="link-btn" id="resetBtn">Скинути налаштування</button>
+      <p class="hint"><span data-icon="shield"></span>Після перекодування фото дані камери видаляються. Якщо залишити оригінал, його метадані збережуться.</p>
     </details>
+    <div id="applyRow"><button class="btn btn-primary" id="closeDone">Готово</button></div>
   </aside>
 </div>
 
 <div class="dragover" id="dragover"><div><span data-icon="upload"></span>Відпустіть, щоб додати</div></div>
 
-<div class="modal" id="cmp" hidden>
+<div class="modal" id="cmp" role="dialog" aria-modal="true" aria-labelledby="cmpTitle" hidden>
   <div class="cmp-top">
     <div class="cmp-title" id="cmpTitle"></div>
     <span class="grow"></span>
@@ -125,15 +179,21 @@
     <button class="icon-btn" id="cmpClose" title="Закрити (Esc)"><span data-icon="x"></span></button>
   </div>
   <div class="cmp-stage" id="cmpStage">
-    <div class="cmp-box" id="cmpBox">
-      <img id="cmpA" alt=""><img id="cmpB" alt="">
+    <div class="cmp-box" id="cmpBox" tabindex="0" role="slider" aria-label="Порівняти зображення" aria-valuemin="0" aria-valuemax="100">
+      <img id="cmpA" draggable="false" alt="До"><img id="cmpB" draggable="false" alt="Після">
       <div class="cmp-line" id="cmpLine"><span data-icon="split"></span></div>
       <span class="cmp-tag l" id="cmpTagA"></span><span class="cmp-tag r" id="cmpTagB"></span>
     </div>
   </div>
+  <div class="compare-range"><span>Після</span><input id="fullRange" type="range" min="0" max="100" aria-label="Позиція розділювача"><span>До</span></div>
 </div>
 
-<div class="toast" id="toast"></div>
+<dialog id="clearDialog" aria-labelledby="clearTitle">
+  <h2 id="clearTitle">Очистити список?</h2>
+  <p>Незавантажені результати зникнуть. Оригінали залишаться на пристрої.</p>
+  <form method="dialog"><button class="btn" value="cancel" autofocus>Скасувати</button><button class="btn btn-primary" value="clear">Очистити</button></form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module" src="imgconv/js/main.js"></script>
 </body>

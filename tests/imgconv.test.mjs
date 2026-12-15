@@ -88,3 +88,32 @@ test('PNG до 256 кольорів: коректний файл, прозорі
   assert.equal(inflateSync(seen.IDAT).length, (Math.ceil(W * depth / 8) + 1) * H);
   assert.equal(seen.tRNS[0], 0, 'перший колір палітри — прозорий');
 });
+
+test('обрізання з прив’язкою до краю кадру та перевірка меж', () => {
+  const rs = {mode:'exact', w:500, h:500, x:100, y:0};
+  assert.equal(c.computeSize(1920,1080,rs).crop.sx,840);
+  assert.equal(c.computeSize(1080,1920,rs).crop.sy,0);
+  assert.equal(c.computeSize(1080,1920,{...rs,y:130}).crop.sy,840);
+  const s = c.normSettings({resize:{w:99e9,h:-7,x:-1},target:{kb:0},name:42});
+  assert.deepEqual([s.resize.w,s.resize.h,s.resize.x,s.resize.y,s.target.kb,s.name],[16384,0,0,50,1,'{name}']);
+});
+
+test('ZIP з Blob зберігає вміст, CRC та кириличні назви без дублювання', async () => {
+  const data = Uint8Array.from({length: 380000}, (_,i) => i % 253);
+  const names = c.uniqueNames(['Маяк.png','Маяк.png']);
+  const calls = [];
+  const file = await c.zipBlob(names.map(name => ({name,blob:new Blob([data])})), n => calls.push(n));
+  assert.deepEqual(calls,[1,2]);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  let pos = 0;
+  for(const name of names){
+    assert.equal(view.getUint32(pos,true),0x04034b50);
+    assert.equal(view.getUint32(pos+14,true),c.crc32(data));
+    const start = pos+30+view.getUint16(pos+26,true);
+    assert.equal(new TextDecoder().decode(bytes.subarray(pos+30,start)),name);
+    assert.deepEqual(bytes.subarray(start,start+data.length),data);
+    pos = start+data.length;
+  }
+  assert.equal(view.getUint32(bytes.length-6,true),pos);
+});

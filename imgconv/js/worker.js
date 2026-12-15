@@ -30,15 +30,22 @@ async function orientBitmap(bmp, rotate, flipH, flipV) {
 async function resize(bmp, rs, scale = 1) {
   const lw = bmp.width / scale, lh = bmp.height / scale;
   const sz = computeSize(lw, lh, rs);
+  if (sz.w > 16384 || sz.h > 16384 || sz.w * sz.h > 50000000) {
+    throw new Error('Завелике зображення. Зменште ширину або висоту.');
+  }
   const crop = sz.crop ? { sx: sz.crop.sx * scale, sy: sz.crop.sy * scale, sw: sz.crop.sw * scale, sh: sz.crop.sh * scale } : { sx: 0, sy: 0, sw: bmp.width, sh: bmp.height };
   if (!sz.crop && sz.w === bmp.width && sz.h === bmp.height) return bmp;
   // сильне зменшення — у кілька кроків, щоб не було «сходинок»
   let src = bmp, c = crop;
   while (c.sw / sz.w > 2.5 && c.sh / sz.h > 2.5) {
+    const prev = src;
     src = await createImageBitmap(src, Math.round(c.sx), Math.round(c.sy), Math.round(c.sw), Math.round(c.sh), { resizeWidth: Math.max(sz.w, Math.round(c.sw / 2)), resizeHeight: Math.max(sz.h, Math.round(c.sh / 2)), resizeQuality: 'high' });
+    if (prev !== bmp) prev.close();
     c = { sx: 0, sy: 0, sw: src.width, sh: src.height };
   }
-  return createImageBitmap(src, Math.round(c.sx), Math.round(c.sy), Math.max(1, Math.round(c.sw)), Math.max(1, Math.round(c.sh)), { resizeWidth: sz.w, resizeHeight: sz.h, resizeQuality: 'high' });
+  const result = await createImageBitmap(src, Math.round(c.sx), Math.round(c.sy), Math.max(1, Math.round(c.sw)), Math.max(1, Math.round(c.sh)), { resizeWidth: sz.w, resizeHeight: sz.h, resizeQuality: 'high' });
+  if (src !== bmp) src.close();
+  return result;
 }
 
 function draw(bmp, bg) {
@@ -57,7 +64,7 @@ async function encodeTarget(c, fmt, bytes) {
     if (!small || b.size < small.size) small = b;
     if (b.size <= bytes) { best = b; lo = q; } else hi = q;
   }
-  if (!best) { const b = await encode(c, fmt, 0.03); return { blob: b.size < small.size ? b : small, miss: true }; }
+  if (!best) { const b = await encode(c, fmt, 0.03); const blob = b.size < small.size ? b : small; return { blob, miss: blob.size > bytes }; }
   return { blob: best, miss: false };
 }
 
@@ -80,26 +87,38 @@ async function ico(bmp) {
     const k = n / side, w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
     const sm = await createImageBitmap(bmp, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
     const c = canvas(n, n); c.getContext('2d').drawImage(sm, (n - w) / 2, (n - h) / 2);
+    sm.close();
     imgs.push({ size: n, data: new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()) });
   }
   return { blob: new Blob([makeIco(imgs)], { type: 'image/x-icon' }), miss: false, w: sizes[sizes.length - 1], h: sizes[sizes.length - 1] };
 }
 
 async function convert({ src, scale, fmt, s }) {
-  let bmp = src instanceof Blob ? await createImageBitmap(src) : src;
-  const srcW = Math.round(bmp.width / (scale || 1)), srcH = Math.round(bmp.height / (scale || 1));
-  bmp = await orientBitmap(bmp, s.rotate, s.flipH, s.flipV);
-  bmp = await resize(bmp, s.resize, scale || 1);
-  const target = s.target.on && fmt !== 'ico' ? Math.max(1, s.target.kb) * 1024 : 0;
-  let r;
-  if (fmt === 'ico') r = await ico(bmp);
-  else {
-    const c = draw(bmp, FORMATS[fmt].alpha ? null : s.bg);
-    if (fmt === 'png') r = await png(c, s, target);
-    else if (target) r = await encodeTarget(c, fmt, target);
-    else r = { blob: await encode(c, fmt, s.quality / 100), miss: false };
+  let bmp = src;
+  if (src instanceof Blob) {
+    try { bmp = await createImageBitmap(src); }
+    catch { throw new Error('decode'); }
   }
-  return { blob: r.blob, miss: r.miss, w: r.w || bmp.width, h: r.h || bmp.height, srcW, srcH };
+  const srcW = Math.round(bmp.width / (scale || 1)), srcH = Math.round(bmp.height / (scale || 1));
+  try {
+    const turned = await orientBitmap(bmp, s.rotate, s.flipH, s.flipV);
+    if (turned !== bmp) bmp.close();
+    bmp = turned;
+    const scaled = await resize(bmp, s.resize, scale || 1);
+    if (scaled !== bmp) bmp.close();
+    bmp = scaled;
+    const target = s.target.on && fmt !== 'ico' ? Math.max(1, s.target.kb) * 1024 : 0;
+    let r;
+    if (fmt === 'ico') r = await ico(bmp);
+    else {
+      const c = draw(bmp, FORMATS[fmt].alpha ? null : s.bg);
+      if (fmt === 'png') r = await png(c, s, target);
+      else if (target) r = await encodeTarget(c, fmt, target);
+      else r = { blob: await encode(c, fmt, s.quality / 100), miss: false };
+    }
+    if (r.blob.type !== FORMATS[fmt].mime) throw new Error('Браузер не підтримує цей формат. Виберіть PNG або JPG.');
+    return { blob: r.blob, miss: r.miss, w: r.w || bmp.width, h: r.h || bmp.height, srcW, srcH };
+  } finally { bmp.close(); }
 }
 
 self.onmessage = async e => {
