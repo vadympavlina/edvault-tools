@@ -260,6 +260,10 @@ const Pop = {
     pop.style.minWidth = (opts.minWidth || 200) + 'px';
     pop.classList.add('open');
     if (opts.onMount) opts.onMount(pop);
+    if (anchor.closest('#toolbar, .topbar')) {
+      anchor.setAttribute('aria-expanded','true');
+      for (const opt of $$('[data-v][data-tip]',pop)) opt.setAttribute('aria-label',opt.dataset.tip);
+    }
     const r = anchor.getBoundingClientRect();
     const w = pop.offsetWidth, h = pop.offsetHeight;
     let top = r.bottom + 6;
@@ -269,7 +273,7 @@ const Pop = {
     pop.style.left = clamp(left, 8, window.innerWidth - w - 8) + 'px';
     Tip.hide();
   },
-  close() { $('#pop').classList.remove('open'); this.anchor = null; this.onPick = null; },
+  close() { this.anchor?.removeAttribute('aria-expanded'); $('#pop').classList.remove('open'); this.anchor = null; this.onPick = null; },
   isOpen() { return $('#pop').classList.contains('open'); },
 };
 $('#pop').addEventListener('mousedown', e => { if (!e.target.closest('input,select')) e.preventDefault(); });
@@ -421,6 +425,7 @@ const UI = {
   sync() {
     const r = editorRange();
     this.syncToolbar(r);
+    Ribbon.sync(r);
     // Панель виділення
     const sb = $('#selBar');
     const showSel = r && !r.collapsed && !mouseDown && !this.selectedFigure && !closestIn(r.commonAncestorContainer, 'pre') && r.toString().trim().length > 0 && !Modal.isOpen();
@@ -886,12 +891,15 @@ editor.addEventListener('mousemove', e => {
 editor.addEventListener('mouseleave', () => { if (UI.hoverBlock) scheduleHoverClear(); });
 
 /* ═══════════════════════════ ПОПОВЕРИ ПАНЕЛІ ІНСТРУМЕНТІВ ═══════════════════════════ */
-function openColorPop(anchor) {
+function openColorPop(anchor, mode) {
   const sw = (list, kind) => '<div class="swatch-grid">' + list.map(c =>
     '<button class="swatch' + (c[0] ? '' : ' none') + '" data-v="' + kind + '|' + c[0] + '" data-tip="' + esc(c[1]) + '" style="' + (kind === 'fore' ? 'color:' + (c[0] || 'var(--text)') + ';background:var(--surface)' : 'background:' + (c[0] || 'var(--surface)')) + '">' + (kind === 'fore' ? 'A' : (c[0] ? '' : '⌀')) + '</button>').join('') + '</div>';
-  Pop.open(anchor, '<div class="menu-label">Колір тексту</div>' + sw(TEXT_COLORS, 'fore') + '<div class="menu-label">Виділення маркером</div>' + sw(HL_COLORS, 'back'), v => {
+  const fore = '<div class="menu-label">Колір тексту</div>' + sw(TEXT_COLORS, 'fore');
+  const back = '<div class="menu-label">Виділення маркером</div>' + sw(HL_COLORS, 'back');
+  Pop.open(anchor, mode === 'back' ? back : mode === 'fore' ? fore : fore + back, v => {
     const [kind, color] = v.split('|');
     applyColor(kind, color);
+    if (kind === 'back') $('#marker .bar').style.background = color || '#facc15';
   }, { minWidth: 250 });
 }
 function openBlockStylePop(anchor) {
@@ -930,14 +938,14 @@ function openFontSizePop(anchor) {
 }
 function openTablePop(anchor) {
   let cells = '';
-  for (let r = 1; r <= 8; r++) for (let c = 1; c <= 8; c++) cells += '<button class="grid-cell" data-v="' + r + 'x' + c + '" data-r="' + r + '" data-c="' + c + '"></button>';
+  for (let r = 1; r <= 8; r++) for (let c = 1; c <= 8; c++) cells += '<button class="grid-cell" aria-label="' + r + ' × ' + c + '" data-v="' + r + 'x' + c + '" data-r="' + r + '" data-c="' + c + '"></button>';
   Pop.open(anchor, '<div class="grid-picker"><div class="grid-cells">' + cells + '</div><div class="grid-label" id="gridLabel">Оберіть розмір</div></div>', v => {
     const [r, c] = v.split('x').map(Number);
     insertAtom(() => doInsertTable(r, c));
   }, {
     minWidth: 0,
     onMount: pop => {
-      pop.addEventListener('mouseover', e => {
+      $('.grid-cells', pop).addEventListener('mouseover', e => {
         const cell = e.target.closest('.grid-cell');
         if (!cell) return;
         const R = +cell.dataset.r, C = +cell.dataset.c;

@@ -17,6 +17,7 @@ function bindUi() {
   syncPanelButtons();
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-cmd]');
+    if (Tabs.readOnly && e.target.closest('#toolbar .rb-panel')) return;
     if (c && !c.disabled) { run(c.dataset.cmd); return; }
     const a = e.target.closest('[data-act]');
     if (!a) return;
@@ -24,7 +25,7 @@ function bindUi() {
     switch (act) {
       case 'blockStyle': openBlockStylePop(a); break;
       case 'fontSize': openFontSizePop(a); break;
-      case 'color': openColorPop(a); break;
+      case 'color': openColorPop(a, Ribbon.wide() ? 'fore' : null); break;
       case 'align': openAlignPop(a); break;
       case 'callout': openCalloutPop(a); break;
       case 'table': openTablePop(a); break;

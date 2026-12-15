@@ -155,7 +155,12 @@ function cleanNode(n, ctx) {
   if (/display\s*:\s*none/i.test(style)) return null;
   const kids = () => { const f = document.createDocumentFragment(); cleanChildren(n, f, ctx); return f; };
   const wrap = (t, attrs) => { const el = document.createElement(t); if (attrs) Object.keys(attrs).forEach(k => el.setAttribute(k, attrs[k])); el.appendChild(kids()); return el; };
-  const align = el => { const m = style.match(/text-align\s*:\s*(center|right|justify)/i) || [null, n.getAttribute('align')]; if (m[1] && /^(center|right|justify)$/i.test(m[1])) el.style.textAlign = m[1].toLowerCase(); return el; };
+  const align = el => {
+    if (ctx.own && TC_SPACING.includes(n.dataset.spacing)) el.dataset.spacing = n.dataset.spacing;
+    const m = style.match(/text-align\s*:\s*(center|right|justify)/i) || [null, n.getAttribute('align')];
+    if (m[1] && /^(center|right|justify)$/i.test(m[1])) el.style.textAlign = m[1].toLowerCase();
+    return el;
+  };
   switch (tag) {
     case 'B': case 'STRONG':
       if (/font-weight\s*:\s*(normal|[1-5]00)\b/i.test(style)) return inlineStyled(kids(), style, ctx);
@@ -186,7 +191,7 @@ function cleanNode(n, ctx) {
       return l;
     }
     case 'LI': {
-      const li = wrap('li');
+      const li = align(wrap('li'));
       if (ctx.own && n.dataset && n.dataset.checked) li.dataset.checked = n.dataset.checked === 'true' ? 'true' : 'false';
       return li;
     }
@@ -270,17 +275,19 @@ function preTextOf(pre) {
   pre.childNodes.forEach(walk);
   return out.join('').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
 }
-function inlineStyled(frag, style, ctx) {
+function inlineStyled(frag, style, ctx, source) {
   let node = frag;
   const w = el => { el.appendChild(node); node = el; };
   if (ctx.own) {
     const color = (style.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i) || [])[1];
     const bg = (style.match(/background(?:-color)?\s*:\s*([^;]+)/i) || [])[1];
     const fs = (style.match(/font-size\s*:\s*(\d+(?:\.\d+)?)px/i) || [])[1];
-    if (color || bg || fs) {
+    const font = allowedFont(source?.style.fontFamily);
+    if (color || bg || fs || font) {
       const s = document.createElement('span');
       if (color) s.style.color = color.trim();
       if (bg && !/transparent|initial|inherit/.test(bg)) s.style.backgroundColor = bg.trim();
+      if (font) s.style.fontFamily = font;
       if (fs) s.style.fontSize = Math.round(parseFloat(fs)) + 'px';
       if (s.getAttribute('style')) w(s);
     }

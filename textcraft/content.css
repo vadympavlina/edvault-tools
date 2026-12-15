@@ -350,3 +350,10 @@
 .tc-content blockquote { background:color-mix(in srgb,var(--accent-light) 32%,var(--surface)); border-radius:0 12px 12px 0; border-left:3px solid var(--accent-border); padding:.8em 1em .8em 3em }
 .tc-content blockquote::before { top:0; left:8px; font-size:3.7em }
 .tc-content hr { border:0; height:2px; background:linear-gradient(to right,var(--accent-border) 0 15%,var(--border) 15%); border-radius:2px }
+
+/* Міжрядковий інтервал абзаців. */
+.tc-content :is(p,h1,h2,h3,li)[data-spacing="1"] { line-height:1 }
+.tc-content :is(p,h1,h2,h3,li)[data-spacing="1.15"] { line-height:1.15 }
+.tc-content :is(p,h1,h2,h3,li)[data-spacing="1.5"] { line-height:1.5 }
+.tc-content :is(p,h1,h2,h3,li)[data-spacing="2"] { line-height:2 }
+.tc-content :is(p,h1,h2,h3,li)[data-spacing="2.5"] { line-height:2.5 }

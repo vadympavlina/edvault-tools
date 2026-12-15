@@ -178,6 +178,7 @@ function normalize() {
     const st = s.style;
     const keep = {};
     ['color', 'background-color', 'font-size'].forEach(p => { const v = st.getPropertyValue(p); if (v) keep[p] = v; });
+    if (allowedFont(st.fontFamily)) keep['font-family'] = st.fontFamily;
     const cur = s.getAttribute('style') || '';
     const next = Object.keys(keep).map(k => k + ': ' + keep[k]).join('; ');
     if (!next) { if (!s.attributes.length || (s.attributes.length === 1 && s.hasAttribute('style'))) { unwrap(s); return; } }

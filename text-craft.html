@@ -57,6 +57,7 @@
 <link rel="stylesheet" href="textcraft/studio.css">
 <link rel="stylesheet" href="textcraft/layout.css">
 <link rel="stylesheet" href="textcraft/format.css">
+<link rel="stylesheet" href="textcraft/ribbon.css">
 </head>
 <body>
 
@@ -71,13 +72,14 @@
   <button class="tb" data-cmd="undo" data-tip="Скасувати" data-kbd="Ctrl+Z" id="btnUndo"><span data-icon="undo"></span></button>
   <button class="tb" data-cmd="redo" data-tip="Повторити" data-kbd="Ctrl+Shift+Z" id="btnRedo"><span data-icon="redo"></span></button>
   <span class="tc-divider"></span>
-  <button class="tb" id="findToggle" aria-expanded="false" aria-controls="findPanel" data-tip="Пошук і заміна" data-kbd="Ctrl+F"><span data-icon="search"></span></button>
+  <button class="tb" id="findToggle" aria-expanded="false" aria-controls="findPanel" data-tip="Пошук і заміна" data-kbd="Ctrl+F"><span data-icon="search"></span><span class="pc-only">Знайти</span></button>
   <button class="tb" id="focusToggle" aria-pressed="false" data-tip="Режим зосередження"><span data-icon="focus"></span><span>Фокус</span></button>
   <button class="btn btn-primary" data-act="export" data-tip="Зберегти як HTML, PDF або Markdown"><span data-icon="download"></span><span class="hide-sm">Експорт</span></button>
 </header>
 
 <!-- ═══════ СТРІЧКА: вкладки й кнопки з підписами ═══════ -->
 <div class="ribbon" id="toolbar">
+  <div class="rb-head">
   <div class="rb-tabs" role="tablist" aria-label="Розділи панелі">
     <button class="rb-tab" role="tab" data-rtab="file">Файл</button>
     <button class="rb-tab on" role="tab" data-rtab="home" aria-selected="true">Головна</button>
@@ -85,14 +87,23 @@
     <button class="rb-tab" role="tab" data-rtab="header">Шапка</button>
     <button class="rb-tab" role="tab" data-rtab="view">Вигляд</button>
   </div>
+  <div class="pc-only rb-tools">
+    <button id="objectEdit" hidden></button>
+    <button id="commandSearch" data-tip="Пошук команд" data-kbd="Alt+Q" aria-haspopup="dialog"><span data-icon="search"></span>Знайти команду<kbd>Alt Q</kbd></button>
+    <button id="ribbonMode" class="tb" aria-pressed="false" data-tip="Компактна стрічка"><span data-icon="collapseRibbon"></span></button>
+  </div>
+  </div>
 
   <div class="rb-panel on" data-panel="home" role="tabpanel">
     <div class="rg">
       <div class="rg-body rg-stack">
         <div class="rg-line">
+          <button class="tb-drop rb-wide" id="fontFamily" data-tip="Шрифт виділеного тексту"><span id="fontName">Literata</span><span data-icon="chevron" data-cls="chev"></span></button>
           <button class="tb-drop" data-act="blockStyle" id="blockStyleBtn" data-tip="Тип тексту"><span class="short-style" aria-hidden="true">Tт</span><span class="style-title" id="blockStyleLabel">Звичайний текст</span><span data-icon="chevron" data-cls="chev"></span></button>
           <div class="size-ctrl">
             <button class="tb" data-cmd="fontDown" data-tip="Зменшити розмір виділеного тексту"><span data-icon="minus"></span></button>
+            <input type="number" class="rb-wide" min="10" max="72" id="fontNumber" aria-label="Розмір шрифту в пікселях" data-tip="Від 10 до 72 пкс · Enter для застосування">
+            <button class="tb rb-wide" id="sizeList" data-act="fontSize" data-tip="Вибрати розмір"><span data-icon="chevron"></span></button>
             <button class="size-val" data-act="fontSize" id="sizeVal" data-tip="Розмір тексту">17</button>
             <button class="tb" data-cmd="fontUp" data-tip="Збільшити розмір виділеного тексту"><span data-icon="plus"></span></button>
           </div>
@@ -104,10 +115,11 @@
           <button class="tb" data-cmd="strike" data-tip="Закреслення" data-kbd="Ctrl+Shift+S" id="tb-strike"><span data-icon="strike"></span></button>
           <button class="tb" data-cmd="code" data-tip="Код у рядку" data-kbd="Ctrl+E" id="tb-code"><span data-icon="code"></span></button>
           <button class="tb color-ico" data-act="color" data-tip="Колір тексту та виділення маркером"><span data-icon="color"></span><span class="bar"></span></button>
+          <button class="tb rb-wide color-ico" id="marker" data-tip="Виділення маркером"><span data-icon="marker"></span><span class="bar"></span></button>
           <button class="tb" data-cmd="clear" data-tip="Очистити форматування" data-kbd="Ctrl+\"><span data-icon="eraser"></span></button>
         </div>
       </div>
-      <div class="rg-cap">Текст</div>
+      <div class="rg-cap">Шрифт</div>
     </div>
     <div class="rg">
       <div class="rg-body rg-stack">
@@ -115,8 +127,15 @@
           <button class="tb" data-cmd="ul" data-tip="Маркований список" data-kbd="Ctrl+Shift+8" id="tb-ul"><span data-icon="ul"></span></button>
           <button class="tb" data-cmd="ol" data-tip="Нумерований список" data-kbd="Ctrl+Shift+7" id="tb-ol"><span data-icon="ol"></span></button>
           <button class="tb" data-cmd="check" data-tip="Чекліст" data-kbd="Ctrl+Shift+9" id="tb-check"><span data-icon="checklist"></span></button>
+          <button class="tb rb-wide" data-cmd="quote" data-tip="Цитата"><span data-icon="quote"></span></button>
+          <button class="tb rb-wide" data-cmd="hr" data-tip="Розділювач"><span data-icon="hr"></span></button>
         </div>
         <div class="rg-line">
+          <button class="tb rb-wide" data-cmd="alignLeft" data-tip="Ліворуч"><span data-icon="alignLeft"></span></button>
+          <button class="tb rb-wide" data-cmd="alignCenter" data-tip="По центру"><span data-icon="alignCenter"></span></button>
+          <button class="tb rb-wide" data-cmd="alignRight" data-tip="Праворуч"><span data-icon="alignRight"></span></button>
+          <button class="tb rb-wide" data-cmd="alignJustify" data-tip="По ширині"><span data-icon="alignJustify"></span></button>
+          <button class="tb rb-wide" id="lineSpacing" data-tip="Міжрядковий інтервал"><span data-icon="spacing"></span></button>
           <button class="tb" data-act="align" data-tip="Вирівнювання" id="tb-align"><span data-icon="alignLeft" id="alignIco"></span></button>
           <button class="tb" data-cmd="quote" data-tip="Цитата" id="tb-quote"><span data-icon="quote"></span></button>
           <button class="tb" data-cmd="hr" data-tip="Розділювач"><span data-icon="hr"></span></button>
@@ -126,10 +145,10 @@
     </div>
     <div class="rg rg-styles">
       <div class="rg-body">
-        <button class="rb-style" data-cmd="p" data-tip="Звичайний текст" data-kbd="Ctrl+Alt+0"><b>Текст</b><small>звичайний абзац</small></button>
-        <button class="rb-style s1" data-cmd="h1" data-tip="Заголовок 1" data-kbd="Ctrl+Alt+1"><b>Заголовок</b><small>назва розділу</small></button>
-        <button class="rb-style s2" data-cmd="h2" data-tip="Заголовок 2" data-kbd="Ctrl+Alt+2"><b>Підзаголовок</b><small>частина розділу</small></button>
-        <button class="rb-style s3" data-cmd="h3" data-tip="Заголовок 3" data-kbd="Ctrl+Alt+3"><b>Пункт</b><small>малий заголовок</small></button>
+        <button class="rb-style" data-cmd="p" data-tip="Звичайний текст" data-kbd="Ctrl+Alt+0"><b>Текст</b><small>Абзац</small></button>
+        <button class="rb-style s1" data-cmd="h1" data-tip="Заголовок 1" data-kbd="Ctrl+Alt+1"><b>Назва</b><small>Заголовок 1</small></button>
+        <button class="rb-style s2" data-cmd="h2" data-tip="Заголовок 2" data-kbd="Ctrl+Alt+2"><b>Розділ</b><small>Заголовок 2</small></button>
+        <button class="rb-style s3" data-cmd="h3" data-tip="Заголовок 3" data-kbd="Ctrl+Alt+3"><b>Пункт</b><small>Заголовок 3</small></button>
       </div>
       <div class="rg-cap">Стилі</div>
     </div>
@@ -138,7 +157,8 @@
         <button class="rb-big" data-cmd="link" data-tip="Посилання" data-kbd="Ctrl+K" id="tb-link"><span data-icon="link"></span><span>Посилання</span></button>
         <button class="rb-big" data-cmd="image" data-tip="Зображення (або Ctrl+V / перетягніть файл)"><span data-icon="image"></span><span>Малюнок</span></button>
         <button class="rb-big" data-act="table" data-tip="Таблиця"><span data-icon="table"></span><span>Таблиця</span></button>
-        <button class="rb-big" data-act="callout" data-tip="Виділений блок: порада, увага, важливо"><span data-icon="bulb"></span><span>Порада</span></button>
+        <button class="rb-big" data-act="callout" data-tip="Виділений блок: порада, увага, важливо"><span data-icon="bulb"></span><span>Блок</span></button>
+        <button class="rb-big rb-wide" data-sections data-tip="Додати або впорядкувати розділи"><span data-icon="sections"></span><span>Розділи</span></button>
       </div>
       <div class="rg-cap">Вставити</div>
     </div>
@@ -161,6 +181,7 @@
         <button class="rb-big" data-act="callout" data-tip="Виділений блок: порада, увага, важливо"><span data-icon="bulb"></span><span>Виділений блок</span></button>
         <button class="rb-big" data-cmd="quote" data-tip="Цитата"><span data-icon="quote"></span><span>Цитата</span></button>
         <button class="rb-big" data-cmd="prompt" data-tip="Блок промпту з кнопкою «Копіювати»"><span data-icon="prompt"></span><span>Промпт</span></button>
+        <button class="rb-big rb-wide" data-cmd="toggle" data-tip="Блок із прихованою відповіддю"><span data-icon="toggleBlock"></span><span>Відповідь</span></button>
         <button class="rb-big" data-cmd="codeblock" data-tip="Блок коду"><span data-icon="codeblock"></span><span>Код</span></button>
         <button class="rb-big" data-cmd="hr" data-tip="Розділювач"><span data-icon="hr"></span><span>Розділювач</span></button>
       </div>
@@ -182,6 +203,7 @@
       </div>
       <div class="rg-cap">Шапка</div>
     </div>
+    <div class="rg rb-wide"><div class="rg-body" id="quickHeaders"></div><div class="rg-cap">Готові шаблони шапки</div></div>
     <p class="rb-hint">Кольорова шапка над текстом: назва, мітка класу чи уроку, підзаголовок, логотип і рядок «Прізвище та ім’я, клас, дата» для роздруківок. Є готові шаблони.</p>
   </div>
 
@@ -201,6 +223,8 @@
       </div>
       <div class="rg-cap">Сторінка</div>
     </div>
+    <div class="rg rb-wide"><div class="rg-body" id="quickWidths"></div><div class="rg-cap">Ширина сторінки</div></div>
+    <div class="rg rb-wide"><div class="rg-body" id="quickThemes"></div><div class="rg-cap">Тема редактора</div></div>
   </div>
 
   <div class="rb-panel" data-panel="file" role="tabpanel" hidden>
@@ -360,6 +384,15 @@
   <div class="tc-cards" id="allTemplates"></div>
 </dialog>
 
+<dialog id="commands" aria-label="Знайти команду">
+  <div class="command-field"><span data-icon="search"></span>
+    <input id="commandQuery" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="commandOptions" aria-label="Пошук команд" placeholder="Знайти інструмент або дію…">
+    <button class="tb" aria-label="Закрити" id="commandClose"><span data-icon="close"></span></button>
+  </div>
+  <div id="commandOptions" role="listbox" aria-label="Команди"></div>
+  <div class="command-info"><kbd>↑</kbd><kbd>↓</kbd> Вибрати <kbd>Enter</kbd> Виконати <kbd>Esc</kbd> Закрити</div>
+</dialog>
+
 <!-- ═══════ FLOATING UI ═══════ -->
 <div class="fbar dark" id="selBar" role="toolbar" aria-label="Форматування виділеного"></div>
 <div class="fbar" id="blockBar" role="toolbar"></div>
@@ -500,6 +533,7 @@
 <script src="textcraft/js/95-studio.js"></script>
 <script src="textcraft/js/96-layout.js"></script>
 <script src="textcraft/js/97-format.js"></script>
+<script src="textcraft/js/98-ribbon.js"></script>
 <script src="textcraft/js/99-init.js"></script>
 </body>
 </html>

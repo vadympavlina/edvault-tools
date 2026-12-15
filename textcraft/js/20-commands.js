@@ -6,6 +6,13 @@
 function inRestricted(r) { return !!closestIn(r.startContainer, 'pre,figcaption'); }
 function exec(cmd, val) { try { return document.execCommand(cmd, false, val == null ? null : val); } catch (e) { return false; } }
 
+// Команда може синхронно надіслати input ще до заміни тимчасових тегів.
+// Остаточний стан записує mutate() після нормалізації всього форматування.
+let formattingText = false;
+function execFormat(cmd, value) {
+  formattingText = true;
+  try { return exec(cmd, value); } finally { formattingText = false; }
+}
 function inlineCmd(cmd) {
   const r = getRange();
   if (!r || closestIn(r.startContainer, 'pre')) return;
@@ -54,6 +61,7 @@ function doSetBlockTag(tag) {
     if (b.tagName === target) return;
     const n = document.createElement(target);
     if (b.style.textAlign) n.style.textAlign = b.style.textAlign;
+    if (b.dataset.spacing) n.dataset.spacing = b.dataset.spacing;
     while (b.firstChild) n.appendChild(b.firstChild);
     b.replaceWith(n);
     map.set(b, n);
@@ -217,19 +225,50 @@ function clearFormatting() {
   if (!r) return;
   if (r.collapsed) { toast('Виділіть текст, з якого треба прибрати форматування'); return; }
   mutate(() => {
-    exec('removeFormat');
-    exec('unlink');
+    execFormat('removeFormat');
+    execFormat('unlink');
     const rr = getRange();
     if (!rr) return;
     $$('code', editor).filter(c => rr.intersectsNode(c) && !c.closest('pre')).forEach(c => { while (c.firstChild) c.before(c.firstChild); c.remove(); });
     $$('span[style]', editor).filter(s => rr.intersectsNode(s)).forEach(s => { while (s.firstChild) s.before(s.firstChild); s.remove(); });
   });
 }
+const TC_FONTS = ['Literata','Commissioner','Georgia','Arial','Verdana','JetBrains Mono'];
+const TC_SPACING = ['1','1.15','1.5','2','2.5'];
+function allowedFont(family) {
+  return TC_FONTS.find(name => name === family?.replace(/["']/g,''));
+}
+function setTextFont(name) {
+  const r = getRange();
+  if (!TC_FONTS.includes(name) || !r || inRestricted(r)) return;
+  if (r.collapsed) { toast('Спочатку виділіть текст, щоб змінити шрифт'); return; }
+  mutate(() => {
+    exec('styleWithCSS', true);
+    try { execFormat('fontName', name); } finally { exec('styleWithCSS', false); }
+  });
+}
+function setLineSpacing(value) {
+  const r = getRange();
+  if (!r || (value && !TC_SPACING.includes(value))) return;
+  const blocks = textBlocksInRange(r);
+  if (!blocks.length) { toast('Виберіть абзац або заголовок'); return; }
+  mutate(() => blocks.forEach(b => {
+    if (value) b.dataset.spacing = value;
+    else delete b.dataset.spacing;
+  }));
+}
+// Після форматування межа Range часто стоїть перед <span>, а не в текстовому вузлі.
+function fontElement(r) {
+  if (!r || !editor.contains(r.startContainer)) return editor;
+  let node = r.startContainer;
+  if (!r.collapsed && node.nodeType === 1) {
+    node = node.childNodes[r.startOffset] || node;
+    while (node.firstChild && node.firstChild.nodeName !== 'BR') node = node.firstChild;
+  }
+  return node.nodeType === 1 ? node : node.parentElement || editor;
+}
 function currentFontSize() {
-  const r = editorRange() || lastRange;
-  const el = r ? elOf(r.startContainer) : null;
-  if (!el || !editor.contains(el)) return Math.round(parseFloat(getComputedStyle(editor).fontSize)) || 17;
-  return Math.round(parseFloat(getComputedStyle(el.nodeType === 1 ? el : el.parentNode).fontSize)) || 17;
+  return Math.round(parseFloat(getComputedStyle(fontElement(editorRange() || lastRange)).fontSize)) || 17;
 }
 function setFontSize(px) {
   const r = getRange();
@@ -238,7 +277,7 @@ function setFontSize(px) {
   if (inRestricted(r)) return;
   mutate(() => {
     exec('styleWithCSS', false);
-    exec('fontSize', '7');
+    execFormat('fontSize', '7');
     const fonts = $$('font[size="7"]', editor);
     const created = [];
     fonts.forEach(f => {
@@ -276,7 +315,7 @@ function applyColor(kind, color) {
   const SENT = kind === 'fore' ? 'rgb(1, 2, 3)' : 'rgb(3, 2, 1)';
   mutate(() => {
     exec('styleWithCSS', true);
-    exec(kind === 'fore' ? 'foreColor' : 'hiliteColor', color || SENT);
+    execFormat(kind === 'fore' ? 'foreColor' : 'hiliteColor', color || SENT);
     exec('styleWithCSS', false);
     if (!color) {
       const prop = kind === 'fore' ? 'color' : 'background-color';

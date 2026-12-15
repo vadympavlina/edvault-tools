@@ -297,6 +297,7 @@ editor.addEventListener('beforeinput', e => {
   if (t === 'insertText' || t === 'insertReplacementText') { onInsertText(e, r); return; }
 });
 editor.addEventListener('input', e => {
+  if (formattingText) return;
   const t = e.inputType || '';
   if (e.isComposing) { History.schedule(); onTyped(); return; }
   if (t === 'insertParagraph') {
