@@ -7,16 +7,14 @@
   .editor table:focus-within :is(td,th):hover { outline:1px solid var(--accent-border); outline-offset:-1px }
   :is(#tableBar,#blockBar) .fb { border-radius:8px; height:34px; min-width:34px; font-size:13px; padding:0 9px; font-weight:570 }
   :is(#tableBar,#blockBar) .fb .ico { width:16px; height:16px }
-  #formatDialog:has(.fmt-columns) { width:min(750px,calc(100% - 26px)) }
-  .fmt-columns { display:grid; grid-template-columns:1fr 1fr; gap:38px }
+  .fmt-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
   .fmt-columns section { min-width:0; position:relative }
-  .fmt-columns section + section:before { content:''; position:absolute; inset:0 auto 0 -19px; width:1px; background:var(--border) }
   #formatDialog h3 { margin:0 0 12px; font-size:15px; font-weight:650; display:flex; gap:9px; align-items:center }
   #formatDialog h3 span { font-size:12px; border-radius:6px; padding:3px 8px; color:var(--accent); background:var(--accent-light) }
   #formatDialog h4,.fmt-size label { margin:15px 0 7px; font-size:13px; font-weight:590; color:var(--text2) }
   #formatDialog .fmt-columns section>p { margin:9px 0 0; line-height:1.45; font-size:12px; color:var(--muted) }
-  .fmt-preview { border:1px solid var(--border); border-radius:13px; padding:12px; background:var(--surface2); overflow:hidden }
-  .fmt-preview #tableSample { margin:0; table-layout:fixed; font-size:12px; line-height:1.2; pointer-events:none }
+  .fmt-preview { border:1px solid var(--border); border-radius:13px; padding:12px; background:white; color:#17283c; box-shadow:var(--shadow-sm); overflow:hidden }
+  .fmt-preview #tableSample { margin:0; table-layout:fixed; font-size:13px; line-height:1.2; pointer-events:none }
   #tableSample tr>* { padding:7px 5px; height:31px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   #tableSample[data-density=compact] tr>* { padding:4px; height:24px }
   #tableSample[data-density=airy] tr>* { padding:10px 6px; height:39px }
@@ -27,14 +25,14 @@
   #formatDialog .layout-body button:hover { background:var(--surface2); color:var(--text) }
   #formatDialog button[aria-pressed=true] { background:var(--accent-light); color:var(--accent); border-color:var(--accent) }
   #formatDialog :is(button,input):disabled { opacity:.55; cursor:default }
-  .fmt-flags { margin-top:11px; gap:18px }
-  .fmt-flags button { flex:none; height:28px; border:0; padding:0 }
+  .fmt-flags { margin-top:11px; flex-wrap:wrap; gap:6px 20px }
+  .fmt-flags button { flex:none; min-height:34px; border:0; padding:0 }
   #formatDialog .fmt-flags button[aria-pressed=true] { background:transparent }
   .fmt-flags i { width:18px; height:18px; border-radius:6px; display:grid; place-items:center; border:1px solid var(--border2); color:transparent }
   .fmt-flags [aria-pressed=true] i { background:var(--accent); color:var(--on-accent); border-color:transparent }
   .fmt-flags .ico { width:13px; height:13px }
   .fmt-row.palettes { margin-top:10px }
-  .fmt-row:is(.palettes,.types) button { flex-direction:column; height:55px; font-size:12px; gap:5px }
+  .fmt-row:is(.palettes,.types) button { flex-direction:column; min-height:60px; font-size:12px; gap:5px }
   .palettes i { width:80%; height:13px; border-radius:4px; background:var(--ink); border-bottom:5px solid color-mix(in srgb,var(--ink) 24%,white) }
   .types .mi-ico { width:24px; height:24px; border-radius:7px }
   .fills i { width:25px; height:25px; border-radius:50%; border:1px solid #0001 }
@@ -49,21 +47,17 @@
   .sizing button { font-size:12px }
 }
 @media screen and (max-width:720px) {
-  .fmt-columns { display:flex; flex-direction:column-reverse; gap:20px }
-  .fmt-columns section + section:before { display:none }
-  #formatDialog .layout-body { padding:14px; scrollbar-gutter:auto }
+  .fmt-columns { display:flex; flex-direction:column }
   #formatDialog .layout-input { font-size:16px }
   :is(#tableBar,#blockBar) .fb { min-width:38px; height:39px; padding:0 7px }
   #tableBar .fb:not(.primary,[data-b=format],[data-b=unmerge],[data-b=cancel]) span,#tableBar .fsep { display:none }
   #tableBar .fb[data-b=unmerge] span { display:none }
-  .fmt-row:is(.palettes,.types) button,.sizing button { font-size:11px }
 }
 @media screen and (max-width:380px) {
   #tableBar .fb[data-b=format] span { display:none }
   #tableBar .fb { padding-inline:4px }
   .fmt-row { gap:3px }
   .fmt-row button { font-size:12px }
-  .fmt-row:is(.palettes,.types) button,.sizing button { font-size:10px }
 }
 @media print { #cellMark,#sizeGuide,#formatDialog { display:none!important } }
 @media screen and (max-width:720px) {
@@ -78,4 +72,57 @@
   #blockBar .fb.danger { color:var(--danger) }
   #blockBar .fb:focus-visible,#tableBar .fb:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
   .editor :is(.tc-toggle,.tc-prompt,blockquote,pre.tc-code):focus-within { outline:2px solid var(--accent-border); outline-offset:3px }
+}
+
+@media screen {
+  #formatDialog:has(.fmt-columns) { width:min(900px,96vw) }
+  #formatDialog .layout-body { padding:0 }
+  .fmt-columns section,.callout-controls { padding:20px }
+  .fmt-columns section:first-child,.callout-stage { background:var(--surface2); border-right:1px solid var(--border) }
+  .fmt-row button,.fmt-alignment>button { min-height:40px; height:auto; background:var(--surface); padding:6px 4px }
+  #formatDialog .layout-body button[aria-pressed=true]:not([data-toggle]) { box-shadow:inset 0 0 0 1px var(--accent); background:var(--accent-light); color:var(--accent) }
+  .fmt-row.types button { gap:7px }
+  .fmt-row.fills i { width:23px; height:23px; flex:none }
+  #formatDialog .callout-controls h4:first-child { margin-top:0 }
+  .callout-stage { padding:20px; border:0; border-bottom:1px solid var(--border); min-width:0 }
+  .callout-stage h3 { color:var(--text) }
+  #formatDialog:has(#calloutSample) { width:min(610px,96vw) }
+}
+@media screen and (min-width:920px) {
+  #formatDialog:has(#calloutSample) { width:min(960px,96vw) }
+  #formatDialog .layout-body:has(.callout-stage) { display:grid; grid-template-columns:minmax(0,1fr) minmax(455px,1.15fr) }
+  .callout-stage { border-right:1px solid var(--border); border-bottom:0 }
+  .callout-controls { min-width:0 }
+}
+@media screen and (max-width:720px) {
+  #formatDialog:has(.fmt-columns) { width:min(610px,96vw) }
+  .fmt-columns section,.callout-controls,.callout-stage { padding:15px 14px }
+  .fmt-columns section:first-child { border:0; border-bottom:1px solid var(--border) }
+  .fmt-row button,.fmt-alignment>button,.fmt-flags button { min-height:44px }
+  .fmt-flags { margin-top:4px }
+  .fmt-preview { padding:8px }
+  #formatDialog .fmt-size input { height:44px }
+}
+@media screen and (max-width:600px) {
+  #formatDialog:has(.fmt-columns),#formatDialog:has(#calloutSample) { width:100% }
+  .fmt-row:is(.palettes,.types) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px }
+  .fmt-row:is(.palettes,.types) button { min-height:48px; font-size:12px }
+  .fmt-row.types button { flex-direction:row; gap:5px }
+  .fmt-row.types .mi-ico { width:20px; height:20px; flex:none }
+  .sizing button { font-size:11.5px; padding-inline:1px }
+}
+@media screen and (max-width:370px) {
+  .fmt-row.types button { flex-direction:column }
+}
+
+
+@media screen and (max-width:720px) {
+  #formatDialog:has(.fmt-columns) .layout-tabs { display:flex }
+  #formatDialog .fmt-columns h3 { display:none }
+  .fmt-columns section:first-child { background:transparent; border:0 }
+  #formatDialog[data-pane=table] .fmt-columns section+section,
+  #formatDialog[data-pane=cells] .fmt-table-settings { display:none }
+  #formatDialog[data-pane=cells] .fmt-columns section:first-child { padding-bottom:0 }
+  .fmt-columns section+section h4:first-of-type { margin-top:0 }
+  .fmt-row.fills { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)) }
 }

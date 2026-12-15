@@ -12,19 +12,44 @@ function openLinkModal() {
   linkCtx = { range: r.cloneRange(), a };
   $('#linkText').value = a ? a.textContent : r.toString();
   $('#linkUrl').value = a ? (a.getAttribute('href') || '') : '';
-  $('#linkRemove').style.display = a ? '' : 'none';
-  $('#linkModalTitle').textContent = a ? 'Змінити посилання' : 'Додати посилання';
+  $('#linkRemove').hidden = !a;
+  clearLinkError();
+  $('#linkModalTitle span:last-child').textContent = a ? 'Змінити посилання' : 'Додати посилання';
   Modal.open('linkModal');
-  setTimeout(() => { const u = $('#linkUrl'); u.focus(); u.select(); }, 40);
+  $('#linkUrl').select();
 }
+function clearLinkError() {
+  $('#linkError').textContent = '';
+  $('#linkUrl').removeAttribute('aria-invalid');
+}
+$('#linkUrl').oninput = clearLinkError;
+$('#linkModal').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing && e.target.matches('input')) {
+    e.preventDefault();
+    confirmLink();
+  }
+});
 function confirmLink() {
-  if (!linkCtx) return;
+  if (!linkCtx || Tabs.readOnly) return;
   let url = $('#linkUrl').value.trim();
-  const text = $('#linkText').value;
-  if (!url) { $('#linkUrl').focus(); return; }
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith('#')) url = (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url) ? 'mailto:' : 'https://') + url;
-  const href = safeHref(url);
-  if (!href) { toast('Некоректна адреса посилання', 'err'); return; }
+  const text = $('#linkText').value.trim();
+  if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url) && !url.startsWith('#') && !url.startsWith('//')) {
+    url = (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url) ? 'mailto:' : 'https://') + url;
+  }
+  let href = safeHref(url);
+  if (href && !href.startsWith('#')) {
+    try {
+      const parsed = new URL(href);
+      const host = href.match(/^https?:\/\/([^/?#]*)/i)?.[1];
+      if ((!parsed.hostname && !parsed.pathname) || (host && /\s/.test(host))) href = null;
+    } catch { href = null; }
+  }
+  if (!href) {
+    $('#linkError').textContent = url ? 'Перевірте адресу. Наприклад, https://edvault.online' : 'Введіть адресу посилання.';
+    $('#linkUrl').setAttribute('aria-invalid', 'true');
+    $('#linkUrl').focus();
+    return;
+  }
   const ctx = linkCtx;
   Modal.close('linkModal');
   mutate(() => {
@@ -185,36 +210,76 @@ function toast(msg, type, opts) {
 }
 let confirmResolve = null;
 const Modal = {
-  stack: [],
-  open(id) { $('#' + id).classList.add('open'); this.stack = this.stack.filter(x => x !== id).concat(id); Tip.hide(); },
-  close(id) {
-    id = id || this.stack[this.stack.length - 1];
-    if (!id) return;
-    $('#' + id).classList.remove('open');
-    this.stack = this.stack.filter(x => x !== id);
-    if (id === 'confirmModal' && confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
+  open(id) {
+    const dialog = $('#' + id);
+    Tip.hide();
+    Pop.close();
+    dialog.classList.add('open');
+    dialog.showModal();
+    const body = $('.layout-body', dialog);
+    if (body) body.scrollTop = 0;
   },
-  isOpen() { return this.stack.length > 0; },
+  close(id, confirmed = false) {
+    const dialog = $('#' + id);
+    if (!dialog.open) return;
+    dialog.classList.remove('open');
+    dialog.close();
+    if (id === 'linkModal') linkCtx = null;
+    if (id === 'altModal') {
+      textModalCtx = null;
+      $('#altPreview').removeAttribute('src');
+    }
+    if (id === 'lightbox') {
+      $('#lightbox img').removeAttribute('src');
+      LB.list = [];
+    }
+    if (id === 'confirmModal') {
+      const resolve = confirmResolve;
+      confirmResolve = null;
+      resolve?.(confirmed);
+    }
+  },
+  reset() {
+    for (const d of $$('.text-dialog[open], #lightbox[open]')) this.close(d.id);
+    if ($('#formatDialog').open) $('#formatDialog').close();
+  },
+  isOpen() { return !!$('dialog[open]'); },
 };
 function confirmDialog(title, msg, okLabel, danger) {
-  return new Promise(res => {
-    confirmResolve = res;
-    $('#confirmTitle').textContent = title;
+  if (confirmResolve) return Promise.resolve(false);
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    $('#confirmTitle span:last-child').textContent = title;
     $('#confirmMsg').textContent = msg;
-    const ok = $('#confirmOk');
-    ok.textContent = okLabel || 'Так';
-    ok.style.background = danger ? 'var(--danger)' : '';
-    ok.style.borderColor = danger ? 'var(--danger)' : '';
+    $('#confirmOk').textContent = okLabel || 'Так';
+    $('#confirmModal').classList.toggle('is-danger', !!danger);
     Modal.open('confirmModal');
-    setTimeout(() => ok.focus(), 30);
   });
 }
-$('#confirmOk').addEventListener('click', () => { const r = confirmResolve; confirmResolve = null; Modal.close('confirmModal'); if (r) r(true); });
-$('#confirmCancel').addEventListener('click', () => Modal.close('confirmModal'));
-$$('.overlay').forEach(ov => {
-  ov.addEventListener('mousedown', e => { if (e.target === ov) Modal.close(ov.id); });
-  $$('[data-close]', ov).forEach(b => b.addEventListener('click', () => Modal.close(ov.id)));
-});
+$('#confirmOk').addEventListener('click', () => Modal.close('confirmModal', true));
+for (const dialog of $$('.text-dialog,#lightbox')) {
+  dialog.addEventListener('cancel', e => {
+    e.preventDefault();
+    Modal.close(dialog.id);
+  });
+  for (const b of $$('[data-close]', dialog)) b.onclick = () => Modal.close(dialog.id);
+}
+// Не закриваємо вікно, якщо виділення тексту або рух повзунка закінчився за його межами.
+for (const d of $$('.text-dialog,#lightbox,#sectionDialog,#photoDialog,#formatDialog')) {
+  const outside = e => {
+    const box = d.getBoundingClientRect();
+    return e.target === d && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+  };
+  let backdrop = false;
+  d.addEventListener('pointerdown', e => { backdrop = outside(e); });
+  d.addEventListener('click', e => {
+    if (backdrop && outside(e)) {
+      if (d.matches('.text-dialog,#lightbox')) Modal.close(d.id);
+      else d.close();
+    }
+    backdrop = false;
+  });
+}
 
 const Tip = {
   el: $('#tip'), target: null, timer: null,
@@ -824,7 +889,7 @@ function openLightbox(target) {
   LB.i = Math.max(0, imgs.indexOf(typeof target === 'string' ? imgs.find(im => im.src === target) : target));
   if (!LB.list.length) LB.list = [{ src: typeof target === 'string' ? target : target.src, alt: '', cap: '' }];
   renderLightbox();
-  $('#lightbox').classList.add('open');
+  Modal.open('lightbox');
 }
 function renderLightbox() {
   const lb = $('#lightbox'), it = LB.list[LB.i];
@@ -832,6 +897,7 @@ function renderLightbox() {
   lb.querySelector('img').src = it.src;
   lb.querySelector('img').alt = it.alt;
   lb.querySelector('.lb-cap').textContent = it.cap.replace(/\u200b/g, '').trim();
+  lb.querySelector('.lb-cap').scrollTop = 0;
   lb.querySelector('.lb-count').textContent = LB.list.length > 1 ? (LB.i + 1) + ' / ' + LB.list.length : '';
   lb.classList.toggle('single', LB.list.length < 2);
 }
@@ -840,15 +906,26 @@ $('#lightbox').addEventListener('click', e => {
   if (e.target.closest('.lb-prev')) { stepLightbox(-1); return; }
   if (e.target.closest('.lb-next')) { stepLightbox(1); return; }
   if (e.target.closest('.lb-dl')) { const it = LB.list[LB.i]; if (it) downloadFile('зображення-' + (LB.i + 1) + (/^data:image\/png|^blob:/.test(it.src) ? '.png' : '.jpg'), it.src.startsWith('data:') ? dataUrlToBlob(it.src) : it.src, 'image/*'); return; }
-  if (e.target.tagName === 'IMG' || e.target.closest('.lb-cap')) return;
-  $('#lightbox').classList.remove('open');
+  if (e.target.matches('.lb-fig')) Modal.close('lightbox');
 });
-document.addEventListener('keydown', e => {
-  if (!$('#lightbox').classList.contains('open')) return;
-  if (e.key === 'Escape') { $('#lightbox').classList.remove('open'); e.stopPropagation(); }
-  else if (e.key === 'ArrowLeft') { stepLightbox(-1); e.preventDefault(); e.stopPropagation(); }
-  else if (e.key === 'ArrowRight') { stepLightbox(1); e.preventDefault(); e.stopPropagation(); }
-}, true);
+let swipeStart = null;
+const viewerFigure = $('#lightbox .lb-fig');
+viewerFigure.addEventListener('touchstart', e => {
+  swipeStart = e.touches.length === 1 && e.target.tagName === 'IMG' ? e.touches[0] : null;
+}, { passive:true });
+viewerFigure.addEventListener('touchend', e => {
+  if (!swipeStart) return;
+  const dx = e.changedTouches[0].clientX - swipeStart.clientX;
+  const dy = e.changedTouches[0].clientY - swipeStart.clientY;
+  swipeStart = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+}, { passive:true });
+$('#lightbox').addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    stepLightbox(e.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
 // Галерея: ряд сусідніх зображень стає сіткою з однаковими клітинками
 function figureRun(fig, sameGrid) {
   const fits = n => n?.matches('figure.tc-figure') && (!sameGrid || n.dataset.gal === fig.dataset.gal);
@@ -869,8 +946,8 @@ function setGallery(fig, v) {
 }
 // Опис зображення (alt)
 function openAltModal(fig) {
-  openTextModal({ title: 'Опис зображення', label: 'Що зображено', value: fig.querySelector('img').getAttribute('alt') || '', placeholder: 'Коротко: що на малюнку',
-    hint: 'Цей текст прочитає екранний диктор, він показується, якщо картинка не завантажилась, і допомагає пошуку.',
+  openTextModal({ preview: fig.querySelector('img').src, title: 'Опис зображення', label: 'Що зображено', value: fig.querySelector('img').getAttribute('alt') || '', placeholder: 'Коротко: що на малюнку',
+    hint: 'Опишіть головне одним реченням. Екранний диктор прочитає цей текст замість зображення.',
     onOk: val => { if (!fig.isConnected) return; mutate(() => fig.querySelector('img').setAttribute('alt', val)); toast('Опис збережено', 'ok'); } });
 }
 

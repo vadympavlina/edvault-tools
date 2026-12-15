@@ -220,17 +220,22 @@ editor.addEventListener('drop', e => {
 let textModalCtx = null;
 function openTextModal(o) {
   textModalCtx = o;
-  $('#altModalTitle').textContent = o.title;
+  $('#altModalTitle span:last-child').textContent = o.title;
   $('#altLabel').textContent = o.label;
   const inp = $('#altText'); inp.value = o.value || ''; inp.placeholder = o.placeholder || '';
   $('#altHint').textContent = o.hint || '';
+  const preview = $('#altPreview');
+  preview.hidden = !o.preview;
+  if (o.preview) preview.src = o.preview;
+  inp.oninput = () => { $('#altCount').textContent = inp.value.length + ' / ' + inp.maxLength; };
+  inp.oninput();
   Modal.open('altModal');
-  setTimeout(() => { inp.focus(); inp.select(); }, 40);
+  inp.select();
 }
 function confirmTextModal() {
   const c = textModalCtx; textModalCtx = null;
   Modal.close('altModal');
-  if (c && c.onOk) c.onOk($('#altText').value.trim());
+  if (!Tabs.readOnly && c?.onOk) c.onOk($('#altText').value.replace(/[\r\n]+/g, ' ').trim());
 }
 $('#altOk').addEventListener('click', confirmTextModal);
-$('#altText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmTextModal(); } });
+$('#altText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); confirmTextModal(); } });

@@ -7,14 +7,17 @@ const StudioFormat = (() => {
   for (const b of $$('[data-dismiss]', dialog)) b.onclick = () => dialog.close();
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
   dialog.onclose = () => {
+    if (dialog.open) return;
     body.replaceChildren();
     apply.onclick = body.onclick = body.oninput = null;
     UI.refreshSoon();
   };
   function open(target, title, html, state, update, save) {
     if (Tabs.readOnly || !editor.contains(target)) return;
-    $('#formatTitle').textContent = title;
+    $('#formatTitle .format-icon').innerHTML = icon(target.matches('table') ? 'table' : 'bulb');
+    $('#formatTitle span:last-child').textContent = title;
     body.innerHTML = html;
+    showLayoutPane(dialog, target.matches('table') ? 'table' : 'callout');
     function refresh() {
       for (const b of $$('[data-field]', body))
         b.setAttribute('aria-pressed', String(state[b.dataset.field] === b.dataset.value));
@@ -29,7 +32,12 @@ const StudioFormat = (() => {
     };
     body.oninput = refresh;
     apply.onclick = () => {
-      if ($$('input', body).some((input) => !input.reportValidity())) return;
+      const invalid = $('input:invalid', body);
+      if (invalid) {
+        if (target.matches('table')) showLayoutPane(dialog, 'cells');
+        invalid.reportValidity();
+        return;
+      }
       dialog.close();
       if (!editor.contains(target) || Tabs.readOnly) return;
       mutate(save);
@@ -108,9 +116,11 @@ const StudioFormat = (() => {
     const min = Math.min(4, Math.floor(80 / G.cols) || 0.1);
     const max = Math.floor((10 * (100 - min * (G.cols - n))) / n) / 10;
     const mixed = CELL_STYLES.some((k) => state[k] === undefined);
+    $('#selectionAddress').textContent = address;
     const html = `<div class="fmt-columns">
     <section><h3>Уся таблиця</h3>
     <div class="fmt-preview tc-content"><table id="tableSample"><tbody></tbody></table></div>
+    <div class="fmt-table-settings">
     <div class="fmt-row palettes">${palettes.map(([v, l, c]) => option('palette', v, l, '<i style="--ink:' + c + '"></i>' + l)).join('')}</div>
     <div class="fmt-flags">${toggle('header', 'Заголовок')}${toggle('stripe', 'Смуги')}</div>
     <h4>Межі</h4>${options('grid', [
@@ -123,7 +133,7 @@ const StudioFormat = (() => {
       ['', 'Звичайні'],
       ['airy', 'Великі'],
     ])}
-    </section>
+    </div></section>
     <section><h3>Виділення <span>${esc(address)}</span></h3>
     <h4>Заливка</h4><div class="fmt-row fills">${CELL_BG.map(([v, l, c]) => option('bg', v, l, '<i style="background:' + c + '"></i>')).join('')}</div>
     <div class="fmt-alignment">${options('align', [
@@ -140,7 +150,7 @@ const StudioFormat = (() => {
     <h4>Розміри</h4>
     <div class="fmt-size">
     <label>Ширина, %<input id="colSize" type="number" step="0.1" min="${min}" max="${max}" class="layout-input" value="${fixed || w < min || w > max ? '' : w}" placeholder="${fixed ? 'Усі' : 'Різна'}" ${fixed ? 'disabled' : ''}></label>
-    <label>Висота, пкс<input id="rowSize" type="number" min="20" max="2000" class="layout-input" value="${h}" placeholder="${rows.some((r) => r.style.height) ? 'Різна' : 'Авто'}"></label>
+    <label>Висота, пікс.<input id="rowSize" type="number" min="20" max="2000" class="layout-input" value="${h}" placeholder="${rows.some((r) => r.style.height) ? 'Різна' : 'Авто'}"></label>
     </div>
     <div class="fmt-row sizing"><button id="equalCols">Порівну</button><button id="autoCols">Автоширина</button><button id="autoRows">Автовисота</button></div>
     <p>Ширина кожного вибраного стовпця та мінімальна висота кожного рядка. «Порівну» й «Автоширина» діють на всю таблицю.</p>
@@ -243,7 +253,8 @@ const StudioFormat = (() => {
       symbol: b.dataset.symbol === 'off' ? '' : 'yes',
     };
     const labels = { tip: 'Порада', success: 'Готово', warn: 'Увага', error: 'Помилка', note: 'Нотатка' };
-    const html = `<div class="fmt-preview tc-content"><div id="calloutSample" class="tc-block tc-callout"><p></p></div></div>
+    const html = `<div class="callout-stage"><h3>Попередній перегляд</h3><div class="fmt-preview tc-content"><div id="calloutSample" class="tc-block tc-callout"><p></p></div></div></div>
+    <div class="callout-controls">
     <h4>Тип блоку</h4>
     <div class="fmt-row types">${Object.entries(labels)
       .map(([v, l]) =>
@@ -257,7 +268,7 @@ const StudioFormat = (() => {
       ['', 'Заливка'],
       ['outline', 'Контур'],
       ['line', 'Смуга'],
-    ])}`;
+    ])}</div>`;
     function decorate(el) {
       state.heading = state.show ? '' : 'off';
       state.title = $('#customTitle').value.trim();

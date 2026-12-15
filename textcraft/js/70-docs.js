@@ -326,6 +326,7 @@ async function createDoc(opts) {
 }
 function loadDoc(rec) {
   closeHeaderModal();
+  Modal.reset();
   lastRange = null;
   Layout.reset();
   Studio.reset();

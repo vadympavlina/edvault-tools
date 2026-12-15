@@ -254,6 +254,7 @@ const Ribbon = (() => {
       });
     };
     for (const b of $$('#toolbar .rb-panel button,.topbar button')) {
+      if (!desktop.matches && (b.closest('.rb-wide,.pc-only') || b.id === 'docsToggle')) continue;
       const key =
         b.dataset.cmd ||
         b.dataset.act ||
@@ -362,6 +363,7 @@ const Ribbon = (() => {
     snapshot = null;
   }
   $('#commandSearch').onclick = launch;
+  $('[data-open-commands]').onclick = launch;
   $('#commandClose').onclick = () => finish(-1);
   dialog.oncancel = (e) => {
     e.preventDefault();
@@ -435,7 +437,7 @@ const Ribbon = (() => {
     true,
   );
   desktop.addEventListener('change', () => {
-    if (!desktop.matches && dialog.open) finish(-1);
+    if (dialog.open) finish(-1);
     UI.refreshSoon();
   });
   return { sync, wide };

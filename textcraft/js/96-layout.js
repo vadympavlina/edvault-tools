@@ -1,6 +1,16 @@
 // TextCraft · керування розділами й ілюстраціями. У документі лишається звичайний HTML.
 'use strict';
 
+// На телефоні одночасно показуємо одну з двох панелей. Чернетка лишається в DOM.
+function showLayoutPane(dialog, name) {
+  dialog.dataset.pane = name;
+  for (const b of $$('[data-pane]', dialog)) b.setAttribute('aria-pressed', String(b.dataset.pane === name));
+  $('.layout-body', dialog).scrollTop = 0;
+}
+for (const b of $$('.layout-tabs button')) {
+  b.onclick = () => showLayoutPane(b.closest('dialog'), b.dataset.pane);
+}
+
 const Layout = (() => {
   I.sections =
     '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h5M7 17.5h8"/>';
@@ -52,7 +62,8 @@ const Layout = (() => {
     closeDrawer();
     if (innerWidth < 1100) $('#toc').classList.remove('open');
     dialog.showModal();
-    $('.layout-body', dialog).scrollTop = 0;
+    for (const node of $$('.layout-body,.photo-settings,.section-order,#sectionComposer', dialog))
+      node.scrollTop = 0;
   }
   for (const dialog of [photo, panel]) {
     $$('[data-dismiss]', dialog).forEach((b) => (b.onclick = () => dialog.close()));
@@ -260,18 +271,22 @@ const Layout = (() => {
     sample.style.objectFit = grid ? $('#photoFit').value : 'contain';
     $$('[data-pos]', $('#photoPositions')).forEach((b) => setting(b, 'pressed', b.dataset.pos === pos));
     const choices = wrap ? [25, 35, 50, 65] : [0, 25, 50, 75, 100];
-    $('#photoPresets').innerHTML = choices
-      .map(
-        (n) =>
-          '<button data-size="' +
-          n +
-          '" aria-pressed="' +
-          (n === value) +
-          '">' +
-          (n ? n + '%' : 'Авто') +
-          '</button>',
-      )
-      .join('');
+    const presets = $('#photoPresets');
+    if (presets.children.length === choices.length) {
+      for (const button of presets.children) setting(button, 'pressed', +button.dataset.size === value);
+    } else
+      presets.innerHTML = choices
+        .map(
+          (n) =>
+            '<button data-size="' +
+            n +
+            '" aria-pressed="' +
+            (n === value) +
+            '">' +
+            (n ? n + '%' : 'Авто') +
+            '</button>',
+        )
+        .join('');
     $('#photoDimensions').textContent = sample.naturalWidth
       ? sample.naturalWidth + ' × ' + sample.naturalHeight + ' px'
       : '';
@@ -459,6 +474,7 @@ const Layout = (() => {
     heads.forEach((h, i) => destination.add(new Option('Після розділу «' + label(h) + '»', String(i))));
     if (prev === 'start' || (prev === 'cursor' && editor.contains(cursorBlock))) destination.value = prev;
     list.replaceChildren();
+    $('#sectionCount').textContent = $('#orderCount').textContent = heads.length;
     $('#sectionNotice').textContent = message;
     if (!heads.length) {
       list.textContent = 'Додайте перший розділ або застосуйте стиль H2 до заголовка.';
@@ -520,8 +536,18 @@ const Layout = (() => {
             '<button type="button" class="btn btn-outline">Скасувати</button><button type="submit" class="btn btn-primary">' +
             (remove ? 'Видалити' : 'Зберегти') +
             '</button>';
+          form.classList.toggle('is-danger', remove);
           row.append(form);
-          $('button', form).onclick = () => form.remove();
+          $('button', form).onclick = () => {
+            form.remove();
+            b.focus();
+          };
+          form.onkeydown = (event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              $('button', form).click();
+            }
+          };
           const input = $('input', form);
           if (input) {
             input.value = label(h);
@@ -617,6 +643,7 @@ const Layout = (() => {
         sectionName.value = '';
         drawSections();
         destination.value = 'end';
+        showLayoutPane(panel, 'new');
         open(panel);
       }),
   );

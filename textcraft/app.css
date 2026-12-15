@@ -320,37 +320,7 @@ body.fig-dragging,body.fig-dragging *{cursor:grabbing!important;user-select:none
 #figSizeBadge{position:fixed;z-index:2450;display:none;padding:3px 8px;border-radius:6px;background:var(--float-bg);color:#fff;font-size:11.5px;font-weight:600;pointer-events:none}
 
 /* ═══════════ MODALS / DRAWER ═══════════ */
-.overlay{
-  position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;padding:20px;
-  background:rgba(14,20,56,.46);
-}
-.overlay.open{display:flex;animation:fadeIn .14s ease-out}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{
-  width:100%;max-width:440px;max-height:calc(100vh - 40px);overflow-y:auto;
-  background:var(--surface);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-lg);padding:22px;
-  animation:modalIn .16s ease-out;
-}
-@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-.modal-wide{max-width:560px}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-.modal-head h3{margin:0;font-family:'Literata',Georgia,serif;font-size:19px;font-weight:700}
-.modal p.msg{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(--text2)}
-.field-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 6px}
-.inp{
-  width:100%;height:38px;padding:0 12px;border-radius:var(--r);border:1px solid var(--border2);background:var(--surface2);
-  font-size:14px;outline:none;margin-bottom:12px;transition:border-color .12s,background .12s,box-shadow .12s;
-}
-.inp:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-light)}
-.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-.check-row{display:flex;align-items:center;gap:10px;font-size:13.5px;margin-bottom:14px;cursor:pointer}
-.check-row input{width:16px;height:16px;accent-color:var(--accent)}
-.color-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.color-dot{width:28px;height:28px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
-.color-dot.on{border-color:var(--text)}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.kbd-grid{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:13px;align-items:center}
-.kbd-grid .grp{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--text);margin-top:10px;padding-bottom:4px;border-bottom:1px solid var(--border)}
 .kbd{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;border:1px solid var(--border2);border-bottom-width:2px;background:var(--surface2);font-size:11.5px;font-weight:600;color:var(--text2);margin-left:3px;font-family:'Commissioner',sans-serif}
 
 .drawer-overlay{position:fixed;inset:0;z-index:3500;background:rgba(14,20,56,.36);display:none}
@@ -418,9 +388,6 @@ body.fig-dragging,body.fig-dragging *{cursor:grabbing!important;user-select:none
 }
 #tip.show{display:block}
 #tip .k{opacity:.6;margin-left:6px}
-.lightbox{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;background:rgba(10,12,18,.9);cursor:zoom-out}
-.lightbox.open{display:flex;animation:fadeIn .15s}
-.lightbox img{max-width:94vw;max-height:90vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .back-top{
   position:absolute;right:24px;bottom:24px;width:40px;height:40px;border-radius:6px;
   background:var(--surface);border:1px solid var(--border2);box-shadow:var(--shadow-md);color:var(--text2);
@@ -465,7 +432,7 @@ body.fig-dragging,body.fig-dragging *{cursor:grabbing!important;user-select:none
   .editor .tc-toggle[data-collapsed]>*{display:revert!important}
   @page{margin:16mm 14mm}
   html,body{height:auto;overflow:visible;background:#fff !important;display:block}
-  .topbar,.ribbon,.toc,.statusbar,.fbar,.pop,.toast,#tip,.back-top,.overlay,.drawer,.drawer-overlay,#figOutline,#figHandle,.doc-header-edit,.drop-hint{display:none !important}
+  .topbar,.ribbon,.toc,.statusbar,.fbar,.pop,.toast,#tip,.back-top,.drawer,.drawer-overlay,#figOutline,#figHandle,.doc-header-edit,.drop-hint{display:none !important}
   .app-body{display:block}
   .scroll-area{overflow:visible;background:#fff}
   .page-wrap{max-width:none;padding:0}
@@ -508,24 +475,9 @@ body.tc-readonly #editor{cursor:default}
 
 /* темна тема Edvault: нейтральні затемнення без синього відтінку */
 :root[data-theme="dark"] .drawer-overlay{background:rgba(0,0,0,.5)}
-:root[data-theme="dark"] .overlay{background:rgba(0,0,0,.55)}
+
 
 ::highlight(tc-pvar){color:var(--accent);background-color:var(--accent-light)}
-
-/* Перегляд зображень: стрілки, підпис, завантаження */
-.lightbox .lb-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:94vw}
-.lightbox .lb-fig img{cursor:default}
-.lightbox .lb-cap{color:#e8ebf7;font:14px/1.5 'Commissioner',system-ui,sans-serif;text-align:center;max-width:70ch;cursor:default}
-.lightbox .lb-cap:empty{display:none}
-.lightbox .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center}
-.lightbox .lb-nav:hover{background:rgba(255,255,255,.26)}
-.lightbox .lb-prev{left:18px}.lightbox .lb-next{right:18px}
-.lightbox.single .lb-nav{display:none}
-.lightbox .lb-bar{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:center;gap:14px;color:#e8ebf7;font:600 13px 'Commissioner',sans-serif;pointer-events:none}
-.lightbox .lb-dl{pointer-events:auto;display:inline-flex;gap:7px;align-items:center;height:32px;padding:0 14px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font:inherit;cursor:pointer}
-.lightbox .lb-dl:hover{background:rgba(255,255,255,.22)}
-.lightbox .lb-dl svg,.lightbox .lb-nav svg{width:18px;height:18px}
-.field-hint{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 
 /* Блок файлів у редакторі */
 .editor figure.tc-files{cursor:default;user-select:none;-webkit-user-select:none}

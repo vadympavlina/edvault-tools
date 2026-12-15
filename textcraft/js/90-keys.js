@@ -100,15 +100,12 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.code === 'KeyS') { e.preventDefault(); History.commit(); flushSave().then(ok => { if (ok && !Tabs.readOnly && Store.db) toast('Збережено в браузері', 'ok'); }); return; }
   if (e.key === 'Escape') {
-    if ($('#lightbox').classList.contains('open')) { $('#lightbox').classList.remove('open'); return; }
     if (Pop.isOpen()) { Pop.close(); return; }
-    if (Modal.isOpen()) { Modal.close(); return; }
     if ($('#drawer').classList.contains('open')) { closeDrawer(); return; }
     if ($('#toc').classList.contains('open')) { $('#toc').classList.remove('open'); return; }
     if (Slash.open) { Slash.close(); return; }
     ['#selBar', '#linkBar'].forEach(s => $(s).classList.remove('show'));
   }
-  if (e.key === 'Enter' && $('#linkModal').classList.contains('open') && (e.target.id === 'linkUrl' || e.target.id === 'linkText')) { e.preventDefault(); confirmLink(); }
   if ((e.key === 'Delete' || e.key === 'Backspace') && UI.selectedFigure && document.activeElement !== editor && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); UI.deleteSelectedFigure(); }
 });
 

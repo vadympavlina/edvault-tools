@@ -1,18 +1,18 @@
 /* Панелі редактора не вбудовуються в завантажений HTML. */
 @media screen {
-  .layout-dialog { padding:0; width:min(550px,calc(100% - 28px)); max-width:100%; max-height:min(92dvh,calc(var(--visible-height,100dvh) - 20px)); border:1px solid var(--border); color:var(--text); background:var(--surface); border-radius:20px; box-shadow:var(--shadow-lg); overflow:hidden }
+  .layout-dialog { padding:0; width:min(550px,calc(100% - 28px)); max-width:100%; max-height:min(94dvh,calc(var(--visible-height,100dvh) - 16px)); overscroll-behavior:contain; border:1px solid var(--border); color:var(--text); background:var(--surface); border-radius:20px; box-shadow:var(--shadow-lg); overflow:hidden }
   .layout-dialog[open] { display:flex; flex-direction:column }
   .layout-dialog::backdrop { background:rgba(0,0,0,.48) }
   [data-theme=dark] .layout-dialog::backdrop { background:rgba(0,0,0,.55) }
   .layout-head,.layout-foot,.photo-info,.photo-sizes,.section-row,.section-actions,.section-confirm { display:flex; align-items:center; gap:10px }
   .layout-head,.layout-foot { padding:12px 20px; flex:none; background:var(--surface) }
-  .layout-head { justify-content:space-between; border-bottom:1px solid var(--border) }
+  .layout-head { padding-block:10px; justify-content:space-between; border-bottom:1px solid var(--border) }
   .layout-head h2 { margin:0; font-size:19px; letter-spacing:-.3px }
   .layout-dialog .tb { width:36px; height:36px; border-radius:9px; flex:none }
   .layout-dialog .tb:hover { color:var(--accent); background:var(--accent-light) }
   .layout-foot { justify-content:flex-end; border-top:1px solid var(--border) }
   .layout-dialog .btn { min-height:40px; flex:none }
-  .layout-body { overflow:auto; padding:16px 20px 20px; overscroll-behavior:contain; scrollbar-gutter:stable }
+  .layout-body { overflow:auto; padding:16px 20px 20px; overscroll-behavior:contain; scrollbar-width:thin; min-height:0 }
   .layout-label { font-size:13px; font-weight:620; display:block; margin:14px 0 7px }
   #sectionComposer>.layout-label:first-child { margin-top:0 }
   .layout-input,.photo-percent { background:var(--surface); color:var(--text); border:1px solid var(--border2); border-radius:10px; padding:0 11px; width:100%; font-size:14px; height:40px; min-width:0; text-overflow:ellipsis }
@@ -87,8 +87,6 @@
   #photoPositions button:nth-child(n+4) { grid-column:span 3; flex-direction:row; gap:6px; min-height:42px }
   #photoPresets button { min-height:40px }
   .photo-preview { padding:8px }
-  #photoPaper { width:210px; height:94px }
-  #photoSample { max-height:70px }
   #sectionTypes button { flex-direction:column; min-height:64px; padding:5px; font-size:12px }
   .section-actions { flex-basis:100%; justify-content:space-between; border-top:1px solid var(--border); padding-top:4px }
   .section-actions .tb { width:17%; min-height:40px }
@@ -100,7 +98,6 @@
   #imgBar [data-b=alt],#imgBar [data-b=caption] { display:none }
   #figHandle { width:23px; height:23px }
   .tc-keyboard .layout-dialog .photo-preview { display:none }
-  .tc-keyboard .layout-dialog { margin:0; top:0; bottom:auto }
 }
 @media print { .layout-dialog,#figSizeBadge { display:none!important } }
 @media screen {
@@ -123,3 +120,148 @@
 @media screen and (max-width:900px) { #imgBar .quick-width { display:none } }
 body.fig-dragging :is(#imgBar,#figHandle,#blockBar,#tableBar) { display:none!important }
 @media print { #figDrop,.tc-lockbar { display:none!important } }
+
+/* Одна рамка діалогів для налаштувань, довідки й перегляду. */
+@media screen {
+  .layout-dialog [hidden] { display:none!important }
+  .layout-head h2 { display:flex; align-items:center; gap:11px; line-height:1.25; overflow-wrap:anywhere }
+  .layout-head h2 .ico { width:21px; height:21px; color:var(--accent); flex:none }
+  .layout-head .format-icon { display:contents }
+  .layout-dialog .btn { border-radius:10px; padding-inline:15px }
+  .layout-dialog .layout-label { color:var(--text2) }
+  .layout-dialog button:focus-visible,.layout-dialog [tabindex="0"]:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  .layout-dialog [aria-invalid=true] { border-color:var(--danger); outline-color:var(--danger) }
+  .layout-dialog .layout-help { margin:8px 0 0; line-height:1.55 }
+  .text-dialog { width:min(500px,96vw) }
+  .text-dialog .layout-body { padding-block:18px 22px }
+  .text-dialog .layout-label:first-child,#altPreview[hidden]+label { margin-top:0 }
+  #linkRemove,#photoNotice { margin-right:auto }
+  #linkError { color:var(--danger); margin:9px 0 0; font-size:14px }
+  #linkError:empty,#photoNotice:empty { display:none }
+  #confirmMsg { line-height:1.6; font-size:15px; color:var(--text2); margin:0; overflow-wrap:anywhere }
+  .is-danger h2 .ico { color:var(--danger) }
+  .layout-dialog.is-danger .btn-primary,.layout-dialog .is-danger .btn-primary { background:#b63636; border-color:#b63636; color:white }
+  .layout-dialog.is-danger .btn-primary:hover,.layout-dialog .is-danger .btn-primary:hover { background:#9c2424 }
+  #altText { display:block; resize:vertical; min-height:76px; height:auto; padding-block:9px; line-height:1.45; max-height:25dvh; field-sizing:content }
+  #altPreview { display:block; width:100%; height:min(190px,26dvh); object-fit:contain; background:var(--surface2); padding:10px; border-radius:13px; border:1px solid var(--border) }
+  .text-hints { display:flex; align-items:baseline; gap:16px }
+  #altCount,#helpCount { color:var(--muted); white-space:nowrap; font-size:12px; font-variant-numeric:tabular-nums }
+  #helpModal { width:min(780px,96vw); height:min(780px,90dvh) }
+  .help-search { position:relative; margin:14px 20px; display:flex; align-items:center }
+  .help-search .ico,#helpCount { position:absolute; pointer-events:none }
+  .help-search .ico { left:12px; color:var(--muted); width:17px; height:17px }
+  #helpCount { right:13px; color:var(--accent); font-weight:650 }
+  #helpSearch { padding-inline:38px; background:var(--surface2) }
+  #helpGrid { border-top:1px solid var(--border); background:var(--surface2); flex:1; outline-offset:-3px }
+  #helpGrid section { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:0 16px }
+  #helpGrid section+section { margin-top:12px }
+  #helpGrid h3 { font-size:15px; margin:13px 0 10px; color:var(--accent); font-weight:650 }
+  .help-row { padding:9px 0; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:center; font-size:14px; line-height:1.55 }
+  .help-row span+span { text-align:right; color:var(--text2) }
+  .help-row .kbd { background:var(--surface2); white-space:nowrap; margin-block:2px }
+  .help-row .kbd:first-child { margin-left:0 }
+  #helpGrid.no-matches:before { content:'Нічого не знайдено. Спробуйте коротший запит.'; display:block; text-align:center; margin:24px 0; color:var(--text2) }
+  #lightbox { width:fit-content; max-width:96vw }
+  #lightbox::backdrop { background:#0b101bd9 }
+  .lb-fig { display:flex; flex-direction:column; gap:12px; margin:0; min-width:min(380px,94vw); align-items:center; justify-content:center; padding:14px; background:var(--surface2); min-height:0; overflow:auto }
+  .lb-fig img { max-width:100%; max-height:calc(92dvh - 170px); min-height:0; object-fit:contain; border-radius:7px; box-shadow:var(--shadow-sm) }
+  .lb-cap { max-width:min(70ch,85vw); font-size:14px; line-height:1.5; overflow:auto; max-height:18dvh; flex:none; overflow-wrap:anywhere; color:var(--text2); text-align:center }
+  .lb-cap:empty,.lightbox.single :is(.lb-prev,.lb-next,.lb-count) { display:none }
+  .lb-count { font-variant-numeric:tabular-nums; font-size:14px; font-weight:600 }
+  .lb-dl { margin-left:auto }
+  #lightbox .tb { background:var(--surface2); border:1px solid var(--border) }
+  #lightbox .tb:hover { color:var(--accent); background:var(--accent-light) }
+  #sectionCount { margin-left:6px; padding:3px 8px; font-size:13px; border-radius:8px; color:var(--accent); background:var(--accent-light) }
+  .section-order .layout-help { margin-bottom:14px }
+  .section-row,#sectionTypes button,#photoPresets button,#photoPositions button { background:var(--surface) }
+  #sectionList:not(:has(.section-row)) { display:block; padding:20px; border:1px dashed var(--border2); border-radius:12px; text-align:center }
+  .section-order,.photo-settings,.photo-stage { min-width:0 }
+  .layout-foot #photoNotice { margin-block:0; overflow-wrap:anywhere }
+  .photo-settings .layout-label:first-child { margin-top:0 }
+  .photo-settings :is(#photoInGrid,#photoInGrid p) { margin-top:0 }
+  .photo-settings #photoInGrid p { margin:9px 0 0 }
+  .photo-info .btn { margin-left:auto }
+  #photoDimensions { font-size:12px; font-variant-numeric:tabular-nums; color:var(--text2) }
+  #photoPositions button,#photoPresets button,#sectionTypes button { overflow-wrap:anywhere }
+}
+@media screen and (min-width:861px) {
+  #sectionDialog,#photoDialog { width:min(980px,96vw) }
+  :is(#sectionDialog,#photoDialog) .layout-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(465px,1.25fr); padding:0; overflow:hidden }
+  #sectionComposer,.section-order,.photo-settings,#photoDialog .photo-stage { padding:20px; overflow:auto; margin:0; overscroll-behavior:contain; scrollbar-width:thin }
+  #sectionComposer,#photoDialog .photo-stage { border-bottom:0; background:var(--surface2); border-right:1px solid var(--border) }
+  .photo-stage { display:flex; flex-direction:column; justify-content:safe center }
+  .photo-preview { padding:0; border:0 }
+  #photoPaper { width:100%; height:clamp(185px,30dvh,300px); padding:22px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow-sm) }
+  #photoPaper div { height:100%; margin-top:12px; background:repeating-linear-gradient(#dce3ed 0 5px,transparent 5px 16px) }
+  #photoSample { max-height:clamp(112px,20dvh,210px) }
+  .photo-info { margin-top:14px }
+  #sectionDialog h3 { margin-top:0 }
+  #sectionTypes button { flex-direction:column; min-height:71px; padding:8px; justify-content:center }
+  #sectionTypes .ico { width:22px; height:22px }
+  .section-confirm .layout-input { flex-basis:100% }
+}
+@media screen and (max-width:860px) {
+  #sectionDialog,#photoDialog { width:min(610px,100%) }
+  #photoDialog .photo-stage { margin-bottom:10px }
+  .photo-info .btn { min-height:41px }
+  .photo-info { margin-top:9px }
+  #photoPaper { width:min(100%,330px); height:132px }
+  #photoSample { max-height:99px }
+  #photoPaper div { height:100% }
+  #photoDialog .layout-foot:has(#photoNotice:not(:empty)) { flex-wrap:wrap }
+  #photoNotice { flex-basis:100% }
+  #sectionTypes button,#photoPresets button { min-height:44px }
+}
+@media screen and (max-width:600px) {
+  #templates,.text-dialog,#helpModal,#lightbox { width:100%; max-width:100% }
+  .layout-dialog .layout-head { padding-block:7px }
+  .layout-dialog .layout-head h2 { font-size:17px; gap:8px }
+  .layout-dialog .layout-foot { gap:7px }
+  .layout-dialog .btn { min-height:44px; padding-inline:12px }
+  .layout-dialog .tb { height:44px; width:44px }
+  #linkRemove span:last-child { display:none }
+  .help-search { margin:10px 14px }
+  #helpGrid section { padding:0 12px }
+  .help-row { grid-template-columns:1fr; gap:4px }
+  .help-row span+span { text-align:left; font-size:13px }
+  #helpModal { height:94dvh }
+  #lightbox .layout-foot { gap:5px }
+  .lb-fig { padding:10px }
+  .lb-fig img { max-height:calc(96dvh - 170px) }
+  #altText { resize:none }
+  #photoDialog .photo-info { gap:5px }
+  #photoDialog .photo-info .btn { padding-inline:9px }
+}
+@media screen and (max-width:370px) {
+  .layout-dialog .layout-foot { padding-inline:10px }
+  .layout-dialog .layout-foot .btn { padding-inline:10px; font-size:13px }
+  #sectionTypes button { font-size:11.5px }
+  #sectionDialog .section-actions { gap:0 }
+  #photoPresets { gap:4px }
+  .layout-dialog .layout-head h2 { font-size:16px }
+}
+@media screen {
+  body.tc-keyboard .layout-dialog { position:fixed; top:var(--viewport-top,0px); bottom:auto; margin:0 auto; max-height:var(--visible-height); border-radius:14px }
+  .tc-keyboard #altPreview { display:none }
+  .tc-keyboard .layout-tabs { margin-top:4px; padding:2px }
+  .tc-keyboard .layout-dialog :is(.layout-head,.layout-foot) { padding-block:4px }
+  .tc-keyboard #sectionNotice { display:none }
+}
+@media screen and (max-height:460px) {
+  .layout-dialog .layout-head,.layout-dialog .layout-foot { padding-block:4px }
+  .layout-dialog .layout-body { padding-block:10px }
+  .help-search { margin-block:6px }
+}
+
+
+.layout-tabs { display:none }
+@media screen and (max-width:860px) {
+  #sectionDialog .layout-tabs { display:flex }
+  #sectionDialog[data-pane=new] .section-order,#sectionDialog[data-pane=order] #sectionComposer { display:none }
+  #sectionDialog #sectionComposer { border:0; padding-bottom:0 }
+  #sectionDialog .section-order h3 { margin-top:0 }
+  .layout-tabs { margin:12px 14px 0; gap:5px; flex:none; padding:4px; border:1px solid var(--border); border-radius:13px; background:var(--surface2) }
+  .layout-tabs button { flex:1; border-radius:9px; padding:6px 2px; font-size:13px; font-weight:600; color:var(--text2); min-height:43px }
+  .layout-tabs button[aria-pressed=true] { background:var(--surface); box-shadow:var(--shadow-sm); color:var(--accent) }
+  .layout-tabs button span { font-size:12px; margin-left:3px }
+}

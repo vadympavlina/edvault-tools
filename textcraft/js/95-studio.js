@@ -97,6 +97,7 @@ const Studio = (() => {
       UI.hideTransient();
       closeDrawer();
       gallery.showModal();
+      $('.layout-body', gallery).scrollTop = 0;
     }
     const choice = e.target.closest('[data-template]');
     if (!choice || creating) return;
@@ -130,12 +131,17 @@ const Studio = (() => {
         document.body.classList.toggle('tc-keyboard', clipped);
         if (clipped) {
           document.body.style.setProperty('--visible-height', viewport.height + 'px');
-          if (document.activeElement === editor) ensureCaretVisible();
+          document.body.style.setProperty('--viewport-top', viewport.offsetTop + 'px');
+          if (document.activeElement?.closest('dialog[open]')) document.activeElement.scrollIntoView({block:'nearest'});
+          else if (document.activeElement === editor) ensureCaretVisible();
           else if (!panel.hidden) paint(true);
         } else document.body.style.removeProperty('--visible-height');
       });
     };
     viewport.addEventListener('resize', resize);
+    viewport.addEventListener('scroll', () => {
+      if ($('dialog[open]')) document.body.style.setProperty('--viewport-top', viewport.offsetTop + 'px');
+    });
     window.addEventListener('resize', resize);
   }
   const home = $('[data-panel="home"]');

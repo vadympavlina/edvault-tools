@@ -220,6 +220,7 @@
     <div class="rg">
       <div class="rg-body">
         <button class="rb-big" data-act="view" data-tip="Тема, ширина сторінки, шрифт"><span data-icon="view"></span><span>Тема й ширина</span></button>
+        <button class="rb-big" data-open-commands aria-haspopup="dialog"><span data-icon="search"></span><span>Знайти команду</span></button>
         <button class="rb-big" data-act="help" data-tip="Гарячі клавіші та підказки"><span data-icon="help"></span><span>Гарячі клавіші</span></button>
       </div>
       <div class="rg-cap">Сторінка</div>
@@ -324,44 +325,51 @@
 </footer>
 
 <dialog class="layout-dialog" id="photoDialog" aria-labelledby="photoTitle">
-  <div class="layout-head"><h2 id="photoTitle">Зображення</h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-head"><h2 id="photoTitle"><span data-icon="image"></span>Зображення</h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
   <div class="layout-body">
-    <div class="photo-preview"><div id="photoPaper"><img id="photoSample" alt=""><div aria-hidden="true"></div></div></div>
-    <div class="photo-info">
-      <span id="photoDimensions"></span>
-      <button class="btn" id="replacePhoto"><span data-icon="image"></span>Замінити фото</button>
-      <input type="file" id="newPhoto" accept="image/*" hidden>
-    </div>
-    <div id="photoInGrid" hidden>
-      <label class="layout-label" for="photoFit">Вигляд у галереї</label>
-      <select id="photoFit" class="layout-input">
-        <option value="cover">Заповнити комірку</option>
-        <option value="contain">Показати фото повністю</option>
-      </select>
-      <p>Виберіть «Показати фото повністю», щоб краї скриншота залишалися видимими.</p>
-    </div>
-    <div id="photoOptions">
-      <div class="layout-label">Розташування</div>
-      <div id="photoPositions"></div>
-      <div class="photo-sizes">
-        <label class="layout-label" for="photoWidth">Ширина</label>
-        <input type="range" id="photoWidth" min="10" max="100" step="1">
-        <label class="photo-percent"><input type="number" inputmode="numeric" id="photoNumber" aria-label="Ширина у відсотках" min="10" max="100">%</label>
+    <div class="photo-stage">
+      <div class="photo-preview"><div id="photoPaper"><img id="photoSample" alt=""><div aria-hidden="true"></div></div></div>
+      <div class="photo-info">
+        <span id="photoDimensions"></span>
+        <button class="btn" id="replacePhoto"><span data-icon="image"></span>Замінити фото</button>
+        <input type="file" id="newPhoto" accept="image/*" hidden>
       </div>
-      <div id="photoPresets"></div>
     </div>
-    <label class="layout-label" for="photoCaption">Підпис під фото</label>
-    <input class="layout-input" id="photoCaption" placeholder="Додайте підпис">
-    <label class="layout-label" for="photoAlt">Опис для читача екрана</label>
-    <input class="layout-input" id="photoAlt" placeholder="Що зображено на фото?">
-    <label class="layout-label" for="photoDestination">Перемістити</label>
-    <select class="layout-input" id="photoDestination"></select>
-    <div role="status" id="photoNotice"></div>
+    <div class="photo-settings">
+      <div id="photoInGrid" hidden>
+        <label class="layout-label" for="photoFit">Вигляд у галереї</label>
+        <select id="photoFit" class="layout-input">
+          <option value="cover">Заповнити комірку</option>
+          <option value="contain">Показати фото повністю</option>
+        </select>
+        <p>Виберіть «Показати фото повністю», щоб краї скриншота залишалися видимими.</p>
+      </div>
+      <div id="photoOptions">
+        <div class="layout-label">Розташування</div>
+        <div id="photoPositions"></div>
+        <div class="photo-sizes">
+          <label class="layout-label" for="photoWidth">Ширина</label>
+          <input type="range" id="photoWidth" min="10" max="100" step="1">
+          <label class="photo-percent"><input type="number" inputmode="numeric" id="photoNumber" aria-label="Ширина у відсотках" min="10" max="100">%</label>
+        </div>
+        <div id="photoPresets"></div>
+      </div>
+      <label class="layout-label" for="photoCaption">Підпис під фото</label>
+      <input class="layout-input" id="photoCaption" placeholder="Додайте підпис">
+      <label class="layout-label" for="photoAlt">Опис для читача екрана</label>
+      <input class="layout-input" id="photoAlt" placeholder="Що зображено на фото?">
+      <label class="layout-label" for="photoDestination">Перемістити</label>
+      <select class="layout-input" id="photoDestination"></select>
+    </div>
   </div>
-  <div class="layout-foot"><button class="btn btn-outline" data-dismiss>Скасувати</button><button class="btn btn-primary" id="applyPhoto">Застосувати</button></div>
+  <div class="layout-foot"><span role="status" id="photoNotice"></span><button class="btn btn-outline" data-dismiss>Скасувати</button><button class="btn btn-primary" id="applyPhoto">Застосувати</button></div>
 </dialog>
 <dialog class="layout-dialog" id="sectionDialog" aria-labelledby="sectionTitle">
-  <div class="layout-head"><h2 id="sectionTitle">Розділи документа</h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-head"><h2 id="sectionTitle"><span data-icon="sections"></span>Розділи документа</h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-tabs" role="group" aria-label="Робота з розділами">
+    <button data-pane="new">Додати</button>
+    <button data-pane="order">Порядок <span id="orderCount"></span></button>
+  </div>
   <div class="layout-body">
     <section id="sectionComposer">
       <div class="layout-label">Що додати?</div>
@@ -372,20 +380,24 @@
       <select class="layout-input" id="sectionDestination"></select>
       <button class="btn btn-primary" id="sectionAdd"><span data-icon="plus"></span>Додати розділ</button>
     </section>
-    <h3>Порядок розділів</h3>
-    <p class="layout-help">Кожен заголовок H2 починає розділ. Разом із ним переміщуються текст, фото, таблиці й підзаголовки до наступного H2 або H1.</p>
-    <div id="sectionList"></div>
+    <section class="section-order">
+      <h3>Порядок розділів <span id="sectionCount"></span></h3>
+      <p class="layout-help">Заголовок H2 починає розділ. Текст, фото й таблиці переміщуються разом із ним до наступного H2 або H1.</p>
+      <div id="sectionList"></div>
+    </section>
   </div>
   <div class="layout-foot"><span role="status" id="sectionNotice"></span><button class="btn btn-outline" data-dismiss>Готово</button></div>
 </dialog>
 
-<dialog id="templates" aria-labelledby="templatesTitle">
-  <div class="template-head"><h2 id="templatesTitle">Шаблони документів</h2><button class="tb" id="closeTemplates" aria-label="Закрити"><span data-icon="close"></span></button></div>
-  <p>Оберіть шаблон, щоб створити новий документ. Поточний залишиться у списку.</p>
-  <div class="tc-cards" id="allTemplates"></div>
+<dialog class="layout-dialog" id="templates" aria-labelledby="templatesTitle">
+  <div class="layout-head"><h2 id="templatesTitle"><span data-icon="templates"></span>Шаблони документів</h2><button class="tb" id="closeTemplates" aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-body">
+    <p class="layout-help">Виберіть шаблон для нового документа. Поточний залишиться в «Моїх документах».</p>
+    <div class="tc-cards" id="allTemplates"></div>
+  </div>
 </dialog>
 
-<dialog id="commands" aria-label="Знайти команду">
+<dialog class="layout-dialog" id="commands" aria-label="Знайти команду">
   <div class="command-field"><span data-icon="search"></span>
     <input id="commandQuery" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="commandOptions" aria-label="Пошук команд" placeholder="Знайти інструмент або дію…">
     <button class="tb" aria-label="Закрити" id="commandClose"><span data-icon="close"></span></button>
@@ -401,7 +413,11 @@
 <div id="cellMark" aria-hidden="true" hidden></div>
 <div id="sizeGuide" aria-hidden="true" hidden><span></span></div>
 <dialog class="layout-dialog" id="formatDialog" aria-labelledby="formatTitle">
-  <div class="layout-head"><h2 id="formatTitle"></h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-head"><h2 id="formatTitle"><span class="format-icon"></span><span></span></h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-tabs" role="group" aria-label="Що оформити">
+    <button data-pane="table">Уся таблиця</button>
+    <button data-pane="cells">Клітинки <span id="selectionAddress"></span></button>
+  </div>
   <div class="layout-body"></div>
   <div class="layout-foot"><button class="btn btn-outline" data-dismiss>Скасувати</button><button class="btn btn-primary" id="applyFormat">Застосувати</button></div>
 </dialog>
@@ -418,44 +434,51 @@
 <div class="drawer-overlay" id="drawerOverlay"></div>
 
 <!-- ═══════ MODALS ═══════ -->
-<div class="overlay" id="linkModal">
-  <div class="modal" role="dialog" aria-labelledby="linkModalTitle">
-    <div class="modal-head"><h3 id="linkModalTitle">Посилання</h3><button class="tb" data-close><span data-icon="close"></span></button></div>
-    <label class="field-label" for="linkText">Текст</label>
-    <input type="text" class="inp" id="linkText" placeholder="Текст посилання" autocomplete="off">
-    <label class="field-label" for="linkUrl">Адреса</label>
-    <input type="text" class="inp" id="linkUrl" placeholder="https://…" autocomplete="off" spellcheck="false">
-    <div class="modal-actions">
-      <button class="btn btn-danger" id="linkRemove" style="margin-right:auto">Прибрати посилання</button>
-      <button class="btn btn-outline" data-close>Скасувати</button>
-      <button class="btn btn-primary" id="linkOk">Зберегти</button>
-    </div>
+<dialog class="layout-dialog text-dialog" id="linkModal" aria-labelledby="linkModalTitle">
+  <div class="layout-head">
+    <h2 id="linkModalTitle"><span data-icon="link"></span><span>Посилання</span></h2>
+    <button class="tb" data-close aria-label="Закрити"><span data-icon="close"></span></button>
   </div>
-</div>
+  <div class="layout-body">
+    <label class="layout-label" for="linkText">Текст у документі</label>
+    <input type="text" class="layout-input" id="linkText" placeholder="Наприклад, Матеріали уроку" autocomplete="off">
+    <label class="layout-label" for="linkUrl">Адреса</label>
+    <input type="text" class="layout-input" id="linkUrl" placeholder="https://…" autocomplete="off" inputmode="url" spellcheck="false" autocapitalize="none" aria-describedby="linkHint linkError" autofocus>
+    <p class="layout-help" id="linkHint">Вставте адресу сайту, електронну пошту або посилання на розділ через #.</p>
+    <p id="linkError" role="alert"></p>
+  </div>
+  <div class="layout-foot">
+    <button class="btn btn-danger" id="linkRemove" aria-label="Прибрати посилання"><span data-icon="unlink"></span><span>Прибрати</span></button>
+    <button class="btn btn-outline" data-close>Скасувати</button>
+    <button class="btn btn-primary" id="linkOk">Зберегти</button>
+  </div>
+</dialog>
 
-<div class="overlay" id="altModal">
-  <div class="modal" role="dialog" aria-labelledby="altModalTitle">
-    <div class="modal-head"><h3 id="altModalTitle">Опис зображення</h3><button class="tb" data-close><span data-icon="close"></span></button></div>
-    <label class="field-label" for="altText" id="altLabel">Що зображено</label>
-    <input type="text" class="inp" id="altText" placeholder="Коротко: що на малюнку" autocomplete="off" maxlength="300">
-    <p class="field-hint" id="altHint">Цей текст прочитає екранний диктор, він показується, якщо картинка не завантажилась, і допомагає пошуку.</p>
-    <div class="modal-actions">
-      <button class="btn btn-outline" data-close>Скасувати</button>
-      <button class="btn btn-primary" id="altOk">Зберегти</button>
-    </div>
+<dialog class="layout-dialog text-dialog" id="altModal" aria-labelledby="altModalTitle">
+  <div class="layout-head">
+    <h2 id="altModalTitle"><span data-icon="edit"></span><span>Опис зображення</span></h2>
+    <button class="tb" data-close aria-label="Закрити"><span data-icon="close"></span></button>
   </div>
-</div>
+  <div class="layout-body">
+    <img id="altPreview" alt="" hidden>
+    <label class="layout-label" for="altText" id="altLabel">Що зображено</label>
+    <textarea rows="2" class="layout-input" id="altText" autocomplete="off" maxlength="300" aria-describedby="altHint altCount" autofocus></textarea>
+    <div class="text-hints"><p class="layout-help" id="altHint"></p><span id="altCount"></span></div>
+  </div>
+  <div class="layout-foot"><button class="btn btn-outline" data-close>Скасувати</button><button class="btn btn-primary" id="altOk">Зберегти</button></div>
+</dialog>
 
-<div class="overlay" id="confirmModal">
-  <div class="modal" role="alertdialog">
-    <div class="modal-head"><h3 id="confirmTitle">Підтвердження</h3></div>
-    <p class="msg" id="confirmMsg"></p>
-    <div class="modal-actions">
-      <button class="btn btn-outline" id="confirmCancel">Скасувати</button>
-      <button class="btn btn-primary" id="confirmOk">Так</button>
-    </div>
+<dialog class="layout-dialog text-dialog" id="confirmModal" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <div class="layout-head">
+    <h2 id="confirmTitle"><span data-icon="warn"></span><span>Підтвердження</span></h2>
+    <button class="tb" data-close aria-label="Закрити"><span data-icon="close"></span></button>
   </div>
-</div>
+  <div class="layout-body"><p id="confirmMsg"></p></div>
+  <div class="layout-foot">
+    <button class="btn btn-outline" id="confirmCancel" data-close autofocus>Скасувати</button>
+    <button class="btn btn-primary" id="confirmOk">Так</button>
+  </div>
+</dialog>
 
 <dialog class="layout-dialog hdr-modal" id="headerModal" aria-labelledby="hdrModalTitle">
   <div class="layout-head">
@@ -508,14 +531,32 @@
   </div>
 </dialog>
 
-<div class="overlay" id="helpModal">
-  <div class="modal modal-wide" role="dialog">
-    <div class="modal-head"><h3>Гарячі клавіші та підказки</h3><button class="tb" data-close><span data-icon="close"></span></button></div>
-    <div class="kbd-grid" id="helpGrid"></div>
+<dialog class="layout-dialog text-dialog" id="helpModal" aria-labelledby="helpTitle">
+  <div class="layout-head">
+    <h2 id="helpTitle"><span data-icon="help"></span><span>Клавіші й підказки</span></h2>
+    <button class="tb" data-close aria-label="Закрити"><span data-icon="close"></span></button>
   </div>
-</div>
+  <div class="help-search">
+    <span data-icon="search"></span>
+    <input class="layout-input" id="helpSearch" type="search" placeholder="Знайти дію або клавішу…" aria-label="Пошук у підказках" autocomplete="off">
+    <span id="helpCount" role="status"></span>
+  </div>
+  <div class="layout-body" id="helpGrid" tabindex="0"></div>
+</dialog>
 
-<div class="lightbox" id="lightbox"><button class="lb-nav lb-prev" aria-label="Попереднє зображення"><span data-icon="chevL"></span></button><figure class="lb-fig"><img alt=""><figcaption class="lb-cap"></figcaption></figure><button class="lb-nav lb-next" aria-label="Наступне зображення"><span data-icon="chevR"></span></button><div class="lb-bar"><span class="lb-count"></span><button class="lb-dl" aria-label="Завантажити зображення"><span data-icon="download"></span> Завантажити</button></div></div>
+<dialog class="layout-dialog lightbox" id="lightbox" aria-labelledby="viewerTitle">
+  <div class="layout-head">
+    <h2 id="viewerTitle"><span data-icon="gallery"></span>Перегляд фото</h2>
+    <button class="tb" data-close aria-label="Закрити"><span data-icon="close"></span></button>
+  </div>
+  <figure class="lb-fig"><img alt=""><figcaption class="lb-cap"></figcaption></figure>
+  <div class="layout-foot">
+    <button class="tb lb-prev" aria-label="Попереднє зображення"><span data-icon="chevL"></span></button>
+    <span class="lb-count" aria-live="polite"></span>
+    <button class="tb lb-next" aria-label="Наступне зображення"><span data-icon="chevR"></span></button>
+    <button class="btn btn-primary lb-dl" aria-label="Завантажити зображення"><span data-icon="download"></span>Завантажити</button>
+  </div>
+</dialog>
 <div class="toast" id="toast"><span id="toastMsg"></span></div>
 <div id="tip"></div>
 <input type="file" id="imgInput" accept="image/*" multiple hidden>

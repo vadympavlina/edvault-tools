@@ -314,9 +314,9 @@ function renderHelp() {
     ['Наступний / попередній збіг', k('Enter') + ' ' + k('Shift+Enter')],
     ['Закрити пошук або вийти з фокуса', k('Esc')],
     ['Скасувати / повторити', k('Ctrl+Z') + ' ' + k('Ctrl+Shift+Z')],
-    ['Зберегти (автозбереження й так працює)', k('Ctrl+S')],
-    ['Вставити блок (промпт, callout, таблицю…)', k('/') + ' на порожньому рядку'],
-    ['Перетворити виділене на промпт / callout / код', 'виділіть текст → «Блок»'],
+    ['Зберегти в браузері', k('Ctrl+S')],
+    ['Вставити блок або таблицю', k('/') + ' на порожньому рядку'],
+    ['Перетворити виділене на блок', 'виділіть текст → «Блок»'],
     ['grp', 'Текст'],
     ['Жирний / курсив / підкреслення', k('Ctrl+B') + ' ' + k('Ctrl+I') + ' ' + k('Ctrl+U')],
     ['Закреслення', k('Ctrl+Shift+S')],
@@ -326,25 +326,58 @@ function renderHelp() {
     ['Заголовок 1 / 2 / 3 / звичайний текст', k('Ctrl+Alt+1') + ' … ' + k('Ctrl+Alt+0')],
     ['Списки: нумерований / маркований / чекліст', k('Ctrl+Shift+7') + ' ' + k('Ctrl+Shift+8') + ' ' + k('Ctrl+Shift+9')],
     ['Перемістити блок вище / нижче', k('Alt+Shift+↑') + ' ' + k('Alt+Shift+↓')],
-    ['grp', 'Швидкий Markdown (на початку рядка + пробіл)'],
+    ['grp', 'Markdown на початку рядка з пробілом'],
     ['Заголовки', k('#') + ' ' + k('##') + ' ' + k('###')],
     ['Списки та чекліст', k('-') + ' ' + k('1.') + ' ' + k('[]')],
     ['Цитата', k('>')],
     ['Блок коду / розділювач (+ Enter)', k('```') + ' ' + k('---')],
-    ['grp', 'Блоки'],
-    ['Знайти команду на ПК', 'Alt + Q'],
+    ['grp', 'Блоки й таблиці'],
+    ['Знайти команду', k('Alt+Q') + ' або «Вигляд» на телефоні'],
     ['Оформити таблицю', 'Alt + Enter у клітинці'],
     ['Виділити клітинки', 'проведіть мишею або Shift + клік'],
     ['Розширити виділення таблиці', 'Ctrl / ⌘ + Shift + стрілки'],
     ['Змінити ширину або висоту', 'потягніть межу клітинки. Esc — скасувати'],
-    ['Вийти з блоку (callout, цитата)', 'Enter на порожньому рядку'],
+    ['Вийти з інформаційного блоку або цитати', 'Enter на порожньому рядку'],
     ['Вийти з блоку коду', 'Enter двічі в кінці або ' + k('Ctrl+Enter')],
     ['Прибрати оформлення блоку', k('Backspace') + ' на початку блоку'],
     ['Таблиця: наступна / попередня клітинка', k('Tab') + ' ' + k('Shift+Tab')],
+    ['grp', 'Фото й розділи'],
     ['Налаштувати фото', 'Натисніть на зображення → «Фото»'],
     ['Змінити розмір', 'Потягніть за круглий маркер або задайте ширину у відсотках'],
     ['Додати й перемістити розділ', 'Вставлення → Розділи'],
     ['Вставити зображення', k('Ctrl+V') + ' або перетягніть файл'],
   ];
-  $('#helpGrid').innerHTML = rows.map(r => r[0] === 'grp' ? '<div class="grp">' + r[1] + '</div>' : '<span>' + esc(r[0]) + '</span><span>' + r[1] + '</span>').join('');
+  const grid = $('#helpGrid'), search = $('#helpSearch');
+  grid.replaceChildren();
+  let group;
+  for (const [name, keys] of rows) {
+    if (name === 'grp') {
+      group = document.createElement('section');
+      group.innerHTML = '<h3>' + esc(keys) + '</h3>';
+      grid.append(group);
+      continue;
+    }
+    const row = document.createElement('div');
+    row.className = 'help-row';
+    row.innerHTML = '<span>' + esc(name) + '</span><span>' + keys + '</span>';
+    group.append(row);
+  }
+  const normalizeQuery = s => s.toLowerCase().replace(/[’ʼ'\s+]/g, '');
+  search.value = '';
+  search.oninput = () => {
+    const q = normalizeQuery(search.value);
+    let count = 0;
+    for (const section of grid.children) {
+      const category = section.firstElementChild.textContent;
+      for (const row of $$('.help-row', section)) {
+        row.hidden = !normalizeQuery(category + row.textContent).includes(q);
+        if (!row.hidden) count++;
+      }
+      section.hidden = !$('.help-row:not([hidden])', section);
+    }
+    $('#helpCount').textContent = q ? String(count) : '';
+    grid.classList.toggle('no-matches', !count);
+    grid.scrollTop = 0;
+  };
+  search.oninput();
 }

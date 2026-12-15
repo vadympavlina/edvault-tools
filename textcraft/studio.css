@@ -57,7 +57,7 @@
   .tc-focus #page #editor>h1:first-child+p:last-child:has(>br:only-child)::before { content:'Почніть писати…' }
   /* Картки є частиною інтерфейсу й завжди поза редагованим текстом. */
   #starter { margin-top:46px; border-top:1px solid var(--border); padding-top:20px; font:14px/1.45 'Commissioner',system-ui,sans-serif; color:var(--text2) }
-  .starter-head,.template-head { display:flex; align-items:center; justify-content:space-between; font-weight:650; gap:8px }
+  .starter-head { display:flex; align-items:center; justify-content:space-between; font-weight:650; gap:8px }
   .starter-head button { color:var(--ink-light); padding:6px 0 6px 6px; font-weight:600 }
   .starter-head button:hover { text-decoration:underline }
   .tc-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:12px }
@@ -76,10 +76,8 @@
   .tc-caption small { color:var(--muted); font-size:12.5px }
   .tc-caption b { font-weight:650 }
   #starter small { display:none }
-  #templates { width:min(760px,94vw); padding:24px; max-height:90dvh; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-lg); color:var(--text); border-radius:20px; overscroll-behavior:contain }
-  #templates::backdrop { background:#11172a75 }
-  #templates h2 { font-size:21px; margin:0 }
-  #templates p { color:var(--muted); margin:6px 0 20px; line-height:1.5 }
+  #templates { width:min(820px,96vw) }
+  #templates p { font-size:14px; margin:0 0 16px; color:var(--text2) }
   #templates .tc-art { height:102px }
   #findPanel { position:sticky; top:6px; z-index:12; width:min(510px,calc(100% - 20px)); margin:6px 10px 0 auto; padding:7px; border:1px solid var(--border); background:var(--surface); border-radius:14px; box-shadow:var(--shadow-md) }
   .find-row:not([hidden]),.find-box { display:flex; align-items:center; gap:3px }
@@ -143,7 +141,6 @@
   #starter { margin-top:32px; padding-top:12px }
   .starter-head { font-size:13px }
   .starter-head button { min-height:40px }
-  #templates { padding:16px }
   #templates h2 { font-size:18px }
   #templates p { margin-bottom:14px; font-size:13px }
   .tc-cards { grid-template-columns:1fr; margin-top:6px }
@@ -216,4 +213,24 @@
   #findPanel #replaceRow { gap:4px }
   #stSel:not(:empty) ~ .grow { display:none }
   .statusbar:has(#stSel:not(:empty)) #stChars { display:none }
+}
+
+/* Галерея шаблонів. Мініатюра підказує структуру майбутнього документа. */
+@media screen {
+  #templates .layout-body { background:var(--surface2); padding:20px }
+  #allTemplates .tc-art { border-bottom:1px solid var(--border) }
+  #allTemplates .tc-card { position:relative }
+  #allTemplates .tc-caption { padding-right:30px }
+  #allTemplates .tc-card:after { content:''; position:absolute; right:15px; bottom:32px; width:7px; height:7px; border-top:2px solid var(--tone); border-right:2px solid var(--tone); transform:rotate(45deg) }
+  #allTemplates .tc-card:is(:hover,:focus-visible) { border-color:var(--tone); box-shadow:0 0 0 1px var(--tone) }
+  #allTemplates [data-template="3"] .tc-paper i { border:0; height:7px; border-radius:1px; background:repeating-linear-gradient(90deg,currentColor 0 15px,transparent 15px 17px); width:100% }
+  #allTemplates [data-template="5"] .tc-paper i { border-left:3px solid currentColor; padding-left:6px; background-clip:content-box }
+  #allTemplates .tc-badge { box-shadow:0 0 0 3px white,0 4px 10px #183b5629 }
+}
+@media screen and (max-width:740px) {
+  #templates .layout-body { padding:14px }
+  #allTemplates { gap:9px }
+  #allTemplates .tc-art { border:0; align-self:stretch; height:auto; min-height:77px; width:78px }
+  #allTemplates .tc-card:after { bottom:calc(50% - 3px) }
+  #allTemplates .tc-caption { min-width:0; overflow-wrap:anywhere; padding-right:28px }
 }
