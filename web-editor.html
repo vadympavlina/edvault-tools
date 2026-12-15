@@ -175,7 +175,6 @@
   }
   .retry-btn:hover { background: var(--accent-hover); }
   .retry-btn svg{ width:14px; height:14px; }
-  .retry-btn.saved-flash{ background: var(--success) !important; }
 
   .view-btn {
     width: 34px; height: 34px; border-radius: 9px; border: 1.5px solid var(--border);
@@ -582,17 +581,6 @@
   .save-status.error svg{ color:var(--danger); }
   .save-status.pending::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--warn); animation:pulse-dot 1.4s ease-in-out infinite; }
 
-  .pane-head .icon-btn.pending{ color:#fff; background:var(--accent); animation:pulse-dot 1.4s ease-in-out infinite; }
-  .device-seg{ display:flex; gap:1px; padding:2px; border-radius:8px; background:var(--border); margin-right:4px; }
-  .device-seg button{
-    border:none; background:var(--surface2); color:var(--muted); padding:3px 7px; cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .device-seg button:first-child{ border-radius:6px 0 0 6px; }
-  .device-seg button:last-child{ border-radius:0 6px 6px 0; }
-  .device-seg button svg{ width:14px; height:14px; }
-  .device-seg button:hover{ color:var(--text); }
-  .device-seg button.active{ background:var(--accent); color:#fff; }
   .device-label{ font-size:10.5px; color:var(--muted); letter-spacing:0; text-transform:none; margin-right:4px; }
 
   .preview-stage{ flex:1; position:relative; min-height:0; overflow:hidden; display:flex; }
@@ -636,7 +624,7 @@
   .console-tools{ display:flex; gap:10px; align-items:center; }
 
   @media (max-width: 900px){
-    .device-seg, .device-label{ display:none; }
+    .device-label{ display:none; }
     .search-input{ width:150px; }
     .hide-sm{ display:none; }
   }
@@ -716,7 +704,6 @@
   .pane-head .icon-btn{ width: 30px; height: 30px; border-radius: 7px; padding: 0; }
   .pane-head .icon-btn:hover{ background: var(--surface2); }
   .pane-head .icon-btn svg{ width: 16px; height: 16px; }
-  .pane-head .icon-btn.pending{ color: var(--on-accent); }
   /* у «Знизу» кожна мова має свій стовпчик із підписом-назвою файлу */
   .code-pane .pane-head{ font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: var(--text); }
 
@@ -763,18 +750,7 @@
 
   /* результат */
   .preview-zone .pane-head{ padding: 0 8px; }
-  .url-pill{
-    flex: 1; min-width: 0; height: 28px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--border);
-    display: block; line-height: 26px; padding: 0 12px; font-size: 12.5px; font-weight: 400; color: var(--muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .url-pill span{ color: var(--text2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-  #run-btn{ order: -1; }
   .device-label{ font-size: 12px; font-weight: 500; }
-  .device-seg{ background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; margin: 0 2px; }
-  .device-seg button{ background: transparent; border-radius: 6px !important; width: 30px; height: 24px; padding: 0; color: var(--text2); }
-  .device-seg button.active{ background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
-  html[data-theme="dark"] .device-seg button.active{ background: var(--surface3); }
   #console-toggle-btn.active{ color: var(--accent); background: var(--accent-light); }
   /* сама сторінка лишається світлою й у темній темі */
   .preview-stage{ background: #fff; }
@@ -793,7 +769,6 @@
   @media (max-width: 900px){
     .lang-tabs{ padding-right: 70px; overflow-x: auto; scrollbar-width: none; }
     .lang-tab-btn{ padding: 0 10px; }
-    .url-pill{ display: none; }
     .preview-zone .pane-head{ justify-content: flex-end; }
     .topbar{ gap: 8px; }
   }
@@ -804,7 +779,6 @@
     #view-editor .topbar-actions{ flex-wrap: nowrap; gap: 4px; }
     #view-editor .back-btn, #view-editor .ghost-btn{ padding: 7px 9px; }
     #view-editor .retry-btn{ padding: 8px 10px; }
-    .save-label{ display: none; }
   }
   @media (max-width: 520px){
     .lang-tab-btn i{ display: none; }
@@ -826,6 +800,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
 <link rel="stylesheet" href="shared/tool-ui.css">
+<link rel="stylesheet" href="web-editor-app/studio.css">
 </head>
 <body>
 
@@ -859,7 +834,7 @@
         <input type="file" id="catalog-import-input" class="hidden" accept=".zip,.html,.htm">
         <button class="retry-btn" id="add-tile">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Новий проєкт
+          <span>Новий проєкт</span>
         </button>
       </div>
     </div>
@@ -868,13 +843,21 @@
     <div class="no-results hidden" id="no-results">Нічого не знайдено</div>
 
     <div class="empty-state" id="empty-state">
-      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div>
-      <h3>Створи перший проєкт</h3>
-      <p>Почни з порожньої сторінки або вибери шаблон візитки, гри чи вікторини.</p>
-      <button class="retry-btn" id="empty-new-btn" style="margin:0 auto">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Створити проєкт
-      </button>
+      <div class="welcome">
+        <div class="intro-copy">
+          <h2>Створи свою<br><span>вебсторінку</span></h2>
+          <p>Змінюй текст, кольори й поведінку кнопок. Результат побачиш одразу.</p>
+          <div class="start-actions">
+            <button class="retry-btn" data-start="blank">Почати з нуля <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="demo-art" aria-hidden="true">
+          <div class="demo-code"><i></i><b>&lt;h1&gt;</b>Привіт!<b>&lt;/h1&gt;</b><br><br><em>h1</em> {<br> &nbsp; color: <strong>#00766d</strong>;<br>}</div>
+          <div class="demo-page"><i></i><b>Привіт!</b><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="starter-head"><h3>Готові приклади</h3></div>
+      <div id="starters"></div>
     </div>
   </div>
 </div>
@@ -883,23 +866,24 @@
 <div id="view-editor" class="hidden">
   <div class="topbar">
     <div class="topbar-left">
-      <button class="back-btn" id="back-btn">
+      <button class="back-btn" id="back-btn" aria-label="До проєктів">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span class="hide-sm">Проєкти</span>
+
       </button>
-      <input type="text" id="project-name" class="name-input" placeholder="Назва проєкту">
-      <span class="save-status" id="save-status"></span>
+      <input type="text" id="project-name" aria-label="Назва проєкту" class="name-input" placeholder="Назва проєкту">
+      <span class="save-status" id="save-status" role="status"></span>
+      <button id="file-btn" aria-expanded="false" aria-controls="file-menu" title="Файл проєкту">
+        <span>Файл</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
     </div>
+    <div id="mode-switch" role="group" aria-label="Робоча область"></div>
     <div class="topbar-actions">
-      <button class="ghost-btn" id="share-btn" title="Поділитися посиланням на проєкт">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <span class="hide-sm">Поділитися</span>
-      </button>
       <div class="settings-wrap" id="settings-wrap">
-        <button class="view-btn" id="settings-btn" title="Налаштування">
+        <button class="view-btn" id="settings-btn" aria-expanded="false" aria-controls="settings-panel" title="Налаштування">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <div class="settings-panel hidden" id="settings-panel">
+        <div class="settings-panel hidden" id="settings-panel" role="region" aria-label="Налаштування редактора">
+          <div class="settings-head">Налаштування<button id="settings-close" aria-label="Закрити налаштування">×</button></div>
 
           <div class="settings-section">
             <div class="settings-label">Мови в редакторі</div>
@@ -965,28 +949,6 @@
           </div>
 
           <div class="settings-section">
-            <button class="settings-opt-btn settings-opt-full" id="import-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Імпортувати файли
-            </button>
-            <input type="file" id="import-input" class="hidden" accept=".html,.htm,.css,.js" multiple>
-          </div>
-
-          <div class="settings-section">
-            <button class="settings-opt-btn settings-opt-full" id="download-html-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m10 13-2 2 2 2M14 13l2 2-2 2"/></svg>
-              Завантажити один .html
-            </button>
-          </div>
-
-          <div class="settings-section">
-            <button class="settings-opt-btn settings-opt-full" id="download-zip-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
-              Завантажити .zip (3 файли)
-            </button>
-          </div>
-
-          <div class="settings-section">
             <button class="settings-opt-btn settings-opt-full" id="shortcuts-btn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
               Гарячі клавіші та підказки
@@ -995,17 +957,48 @@
 
         </div>
       </div>
-
-      <button class="retry-btn" id="save-btn" title="Зберегти (Ctrl+S). Проєкт також зберігається автоматично">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        <span class="save-label">Зберегти</span>
-      </button>
+      <button class="retry-btn" id="run-btn" title="Запустити код (Ctrl+Enter)"></button>
     </div>
   </div>
 
+  <div id="file-menu" class="action-menu" role="group" aria-label="Файл проєкту" hidden>
+    <button id="save-btn" title="Зберегти (Ctrl+S). Проєкт також зберігається автоматично">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Зберегти
+    </button>
+    <button id="share-btn" title="Поділитися посиланням на проєкт">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>Поділитися</span>
+    </button>
+    <hr>
+    <button id="import-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Імпортувати файли
+    </button>
+    <input type="file" id="import-input" class="hidden" accept=".html,.htm,.css,.js" multiple>
+    <button id="download-html-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m10 13-2 2 2 2M14 13l2 2-2 2"/></svg>
+      Завантажити HTML
+    </button>
+    <button id="download-zip-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+      Завантажити ZIP
+    </button>
+  </div>
+  <div id="tool-menu" class="action-menu" role="group" aria-label="Дії з кодом" hidden>
+    <div class="history-actions"></div>
+    <hr>
+    <div id="edit-actions"></div>
+    <button id="file-help" data-tool="help" title="Пояснення та приклади"></button>
+    <hr>
+    <button id="file-position" data-tool="position" title="Перейти до рядка"></button>
+  </div>
   <div id="editor-body" data-layout="split">
     <div class="code-zone">
-      <div class="lang-tabs" id="lang-tabs"></div>
+      <div class="code-toolbar">
+        <div class="lang-tabs" id="lang-tabs" role="tablist" aria-label="Файли проєкту"></div>
+        <nav id="code-tools" aria-label="Дії з кодом"></nav>
+      </div>
       <div class="code-panes">
         <div class="code-pane pane-html" data-lang="html">
           <div class="pane-head">
@@ -1044,31 +1037,22 @@
           <div class="cm-wrap"><textarea id="cm-js"></textarea></div>
         </div>
       </div>
+      <button id="code-errors" hidden></button>
+      <div id="symbol-row" aria-label="Символи коду"></div>
     </div>
 
-    <div class="resizer" id="resizer"></div>
+    <div class="resizer" id="resizer" role="separator" tabindex="0" aria-label="Змінити розмір панелей"></div>
 
     <div class="preview-zone pane-preview">
       <div class="pane-head">
-        <span class="url-pill" id="url-pill" title="Так буде видно сторінку"><span id="url-name">мій-проєкт</span> / index.html</span>
+        <span id="preview-title">Перегляд</span>
         <span class="device-label" id="device-label"></span>
-        <div class="device-seg" id="device-seg">
-          <button data-device="full" class="active" title="На всю ширину">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V5h4M21 9V5h-4M3 15v4h4M21 15v4h-4"/></svg>
-          </button>
-          <button data-device="phone" title="Телефон (375 px)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
-          </button>
-          <button data-device="tablet" title="Планшет (768 px)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg>
-          </button>
-          <button data-device="laptop" title="Комп'ютер (1280 px)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
-          </button>
-        </div>
-        <button class="icon-btn" id="run-btn" title="Оновити перегляд (Ctrl+Enter)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        </button>
+        <select id="device-seg" aria-label="Ширина перегляду">
+          <option value="full">Авто</option>
+          <option value="phone">Телефон</option>
+          <option value="tablet">Планшет</option>
+          <option value="laptop">Ноутбук</option>
+        </select>
         <button class="icon-btn" id="newtab-btn" title="Відкрити в новій вкладці">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
         </button>
@@ -1085,7 +1069,7 @@
       </div>
       <div class="console-panel hidden" id="console-panel">
         <div class="console-toolbar">
-          <span>Консоль</span>
+          <span>Консоль</span><button id="console-close" aria-label="Закрити консоль">×</button>
           <button class="console-clear-btn" id="console-clear-btn">Очистити</button>
         </div>
         <div class="console-body" id="console-body"></div>
@@ -1096,10 +1080,11 @@
       </div>
     </div>
   </div>
+  <nav id="mobile-dock" aria-label="Режими редактора"></nav>
 </div>
 
-<div class="modal-overlay hidden" id="modal"><div class="modal"></div></div>
-<div class="toast" id="toast"></div>
+<div class="modal-overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
 <input type="color" id="color-input">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
@@ -1243,6 +1228,8 @@
     const lastBrace = Math.max(lineText.lastIndexOf('{'), lineText.lastIndexOf('}'));
     const declStart = Math.max(lastSemi, lastBrace);
 
+    const selectors = lastColon<=declStart && studio.selectors(lineText,cur);
+    if(selectors) return selectors;
     let list;
     if(lastColon > declStart){
       // cursor is after ":" within the current declaration => suggest values for THIS property only
@@ -1270,8 +1257,8 @@
     { id:'blank', icon:'file', name:'Порожній проєкт', desc:'Чистий аркуш: HTML, CSS і JS без нічого зайвого', level:'Будь-який рівень',
       html:'', css:'', js:'' },
     { id:'hello', icon:'hand', name:'Привіт, світ!', desc:'Заголовок, абзац і трохи стилів — найперший крок', level:'Початківці',
-      html:'<main class="hello">\n  <h1>Привіт, світ! 👋</h1>\n  <p>Це моя перша вебсторінка. Зміни цей текст — і результат одразу з\'явиться знизу.</p>\n</main>',
-      css:'body {\n  font-family: system-ui, sans-serif;\n  background: #f0f4ff;\n  color: #1e293b;\n  margin: 0;\n}\n\n.hello {\n  max-width: 560px;\n  margin: 80px auto;\n  padding: 32px;\n  text-align: center;\n  background: white;\n  border-radius: 20px;\n  box-shadow: 0 10px 30px rgba(79, 107, 244, 0.15);\n}\n\nh1 {\n  color: #4f6bf4;\n}',
+      html:'<main class="hello">\n  <h1>Привіт, світ! 👋</h1>\n  <p>Це моя перша вебсторінка. Зміни цей текст і подивись на результат.</p>\n</main>',
+      css:'body {\n  font-family: system-ui, sans-serif;\n  background: #f0f4ff;\n  color: #1e293b;\n  margin: 0;\n}\n\n.hello {\n  max-width: 560px;\n  margin: min(8vh, 80px) auto;\n  padding: min(5vw, 32px);\n  text-align: center;\n  background: white;\n  border-radius: 20px;\n  box-shadow: 0 10px 30px rgba(79, 107, 244, 0.15);\n}\n\nh1 {\n  color: #4f6bf4;\n  font-size: clamp(22px, 6vw, 36px);\n}',
       js:'' },
     { id:'card', icon:'card', name:'Візитка', desc:'Картка про себе з фото, хобі та кнопками-посиланнями', level:'Початківці',
       html:'<div class="card">\n  <div class="avatar">🦊</div>\n  <h1>Олена Коваленко</h1>\n  <p class="role">Учениця 8-Б класу</p>\n  <p class="about">Люблю малювати, програмувати і читати фантастику. Мрію створити власну гру!</p>\n  <ul class="tags">\n    <li>🎨 Малювання</li>\n    <li>💻 Код</li>\n    <li>📚 Книги</li>\n  </ul>\n  <div class="links">\n    <a href="#" class="btn">Мої роботи</a>\n    <a href="#" class="btn btn-outline">Написати</a>\n  </div>\n</div>',
@@ -1364,7 +1351,7 @@
   let usedFonts = new Set();
   let paneEls;
   let paneFlexBasis = { html:null, css:null, js:null };
-  let fontSize = 13;
+  let fontSize = 15;
   let isDirty = false;
   let loading = false;          // true while openEditor fills the editors (no autosave / dirty marks)
   let autosaveTimer = null;
@@ -1432,17 +1419,25 @@
   }
 
   // ---------- Modal ----------
-  let modalOnClose = null;
+  let modalOnClose = null, modalReturn;
   function openModal(html, cls = ''){
+    modalReturn = document.activeElement;
     modalBox.className = 'modal ' + cls;
     modalBox.innerHTML = html;
+    const heading = modalBox.querySelector('.modal-title');
+    if(heading) heading.id = 'modal-title';
+    modalBox.insertAdjacentHTML('afterbegin', '<button class="modal-close" aria-label="Закрити">×</button>');
+    modalBox.firstElementChild.onclick = closeModal;
     modalEl.classList.remove('hidden');
+    modalBox.scrollTop = 0;
+    (modalBox.querySelector('input:not([readonly])') || modalBox.firstElementChild).focus({preventScroll:true});
     return modalBox;
   }
   function closeModal(){
     if(modalEl.classList.contains('hidden')) return;
     modalEl.classList.add('hidden');
     modalBox.innerHTML = '';
+    modalReturn?.focus?.({preventScroll:true});
     const f = modalOnClose; modalOnClose = null;
     if(f) f();
   }
@@ -1628,7 +1623,15 @@
 
     projCount.textContent = all.length;
     projWord.textContent = plural(all.length, 'проєкт', 'проєкти', 'проєктів');
-    emptyState.classList.toggle('visible', all.length === 0);
+    const empty = all.length === 0;
+    emptyState.classList.toggle('visible', empty);
+    if (empty !== emptyState.contains(addTile)) {
+      const actions = document.querySelector('.catalog-actions');
+      const importer = document.getElementById('catalog-import-btn');
+      (empty ? emptyState.querySelector('.start-actions') : actions).append(importer);
+      (empty ? emptyState.querySelector('.starter-head') : actions).append(addTile);
+      addTile.querySelector('span').textContent = empty ? 'Усі шаблони' : 'Новий проєкт';
+    }
     noResults.classList.toggle('hidden', !(all.length && !projects.length));
 
     projects.forEach(p => {
@@ -1648,6 +1651,11 @@
           <div class="tool-name">${escapeHtml(p.name)}</div>
           <div class="tool-meta"><span class="tool-tag">${tag}</span><span class="tool-desc">${formatDate(p.updated || p.created)}</span></div>
         </div>`;
+      card.tabIndex = 0;
+      card.setAttribute('aria-label', 'Відкрити ' + p.name);
+      card.addEventListener('keydown', e=>{
+        if(e.target===card && (e.key==='Enter' || e.key===' ')){e.preventDefault();openEditor(p);}
+      });
       card.addEventListener('click', (e) => {
         if(e.target.closest('.tool-more')) return;
         openEditor(p);
@@ -1697,6 +1705,11 @@
   }
 
   // ---------- New project: templates ----------
+  function startTemplate(id){
+    const t = TEMPLATES.find(x => x.id === id);
+    closeModal();
+    openEditor({name:uniqueName(id === 'blank' ? 'Новий проєкт' : t.name),html:t.html,css:t.css,js:t.js,fonts:[]},{isNew:true});
+  }
   function openTemplates(){
     const box = openModal(`<h3 class="modal-title">Новий проєкт</h3>
       <p class="modal-sub">Обери, з чого почати. Будь-який шаблон можна повністю змінити.</p>
@@ -1709,9 +1722,7 @@
         </button>`).join('')}
       </div>`);
     box.querySelectorAll('[data-tpl]').forEach(btn => btn.addEventListener('click', () => {
-      const t = TEMPLATES.find(x => x.id === btn.dataset.tpl);
-      closeModal();
-      openEditor({ name: t.id === 'blank' ? uniqueName('Новий проєкт') : uniqueName(t.name), html: t.html, css: t.css, js: t.js, fonts: [] }, { isNew:true });
+      startTemplate(btn.dataset.tpl);
     }));
   }
   function uniqueName(base){
@@ -1721,7 +1732,6 @@
     return `${base} ${i}`;
   }
   addTile.addEventListener('click', openTemplates);
-  document.getElementById('empty-new-btn').addEventListener('click', openTemplates);
 
   // ---------- Import a whole project (.zip / .html) into the catalog ----------
   function isLocalRef(url){ return url && !/^([a-z]+:)?\/\//i.test(url) && !url.startsWith('data:'); }
@@ -2073,6 +2083,7 @@
     const cm = cmByLang[lang];
     const src = cm.getValue();
     if(!src.trim()){ toast('Тут поки немає коду'); return; }
+    const project = currentEditId;
     try{ await loadPrettier(); }
     catch(e){ toast('Не вдалося завантажити форматувальник — перевір інтернет', 3500); return; }
     try{
@@ -2081,6 +2092,8 @@
         plugins: Object.values(window.prettierPlugins || {}),
         tabWidth: 2, printWidth: 90
       })).replace(/\n+$/, '');
+      if(project !== currentEditId || viewEditor.classList.contains('hidden')) return;
+      if(cm.getValue() !== src){ toast('Код змінився. Натисни «Формат» ще раз.'); return; }
       if(out === src.replace(/\n+$/, '')){ toast('Код уже впорядкований'); return; }
       const line = cm.getCursor().line;
       const last = cm.lastLine();
@@ -2097,7 +2110,7 @@
   }
 
   // ---------- CodeMirror setup ----------
-  function runNow(){ updatePreview(); }
+  function runNow(){ studio.run(); }
   function initEditors(){
     const cmOptions = {
       theme: 'edv',
@@ -2111,7 +2124,7 @@
       keyMap:'sublime',
       foldGutter:true,
       gutters:['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
-      viewportMargin:Infinity
+      viewportMargin:12
     };
     const baseKeys = lang => ({
       'Ctrl-F': 'findPersistent', 'Cmd-F': 'findPersistent',
@@ -2137,10 +2150,12 @@
       js: document.querySelector('.pane-js')
     };
 
+    for(const [lang,cm] of Object.entries(cmByLang)) studio.connect(lang,cm);
     [cmHtml, cmCss, cmJs].forEach(cm => {
       cm.on('change', () => {
         if(loading) return;
         markDirty();
+        previewStale = true;
         if(autorun){
           clearTimeout(previewTimer);
           previewTimer = setTimeout(updatePreview, 400);
@@ -2163,7 +2178,7 @@
     });
     cmCss.on('inputRead', (cm, change) => {
       if(cm.state.completionActive || !change.text[0]) return;
-      if(/[a-zA-Z:]/.test(change.text[0])){
+      if(/[a-zA-Z:.#]/.test(change.text[0])){
         attachFontPick(CodeMirror.showHint(cm, cssSmartHint, { completeSingle:false }));
       }
     });
@@ -2188,7 +2203,6 @@
   function updatePreview(){
     clearTimeout(previewTimer);
     clearConsole();
-    clearErrorMarks();
     const p = currentData();
     const { head, tail } = docParts(p, { bridge:true });
     jsStartLine = head.split('\n').length;
@@ -2196,11 +2210,11 @@
     previewStale = false;
     runBtn.classList.remove('pending');
   }
-  runBtn.addEventListener('click', updatePreview);
+  runBtn.addEventListener('click', runNow);
   newtabBtn.addEventListener('click', () => {
     const p = currentData();
     const url = URL.createObjectURL(new Blob([composeDoc(p, { title: p.name || 'Проєкт' })], { type:'text/html' }));
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   });
 
@@ -2210,9 +2224,9 @@
   let device = 'full';
   try{ const d = localStorage.getItem('edvault-we-device'); if(d && d in DEVICES) device = d; }catch(e){}
   function applyDevice(){
-    deviceSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.device === device));
+    deviceSeg.value = device;
     // on narrow screens the switcher is hidden, so the preview is always full width
-    const W = innerWidth > 900 ? DEVICES[device] : null;
+    const W = innerWidth > 900 && deviceSeg.offsetWidth ? DEVICES[device] : null;
     if(!W){
       previewStage.classList.remove('device');
       previewFrame.style.width = previewFrame.style.height = previewFrame.style.transform = previewFrame.style.marginLeft = '';
@@ -2221,6 +2235,7 @@
     }
     previewStage.classList.add('device');
     const sw = previewStage.clientWidth - 28, sh = previewStage.clientHeight - 28;
+    if(sw <= 0 || sh <= 0) return;
     const s = Math.min(1, sw / W);
     previewFrame.style.width = W + 'px';
     previewFrame.style.height = Math.max(100, sh / s) + 'px';
@@ -2228,9 +2243,8 @@
     previewFrame.style.transform = `scale(${s})`;
     deviceLabel.textContent = W + ' px' + (s < 0.995 ? ` · ${Math.round(s * 100)}%` : '');
   }
-  deviceSeg.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-device]'); if(!b) return;
-    device = b.dataset.device;
+  deviceSeg.addEventListener('change', () => {
+    device = deviceSeg.value;
     try{ localStorage.setItem('edvault-we-device', device); }catch(err){}
     applyDevice();
   });
@@ -2290,6 +2304,8 @@
     errorCount = 0;
     consoleBadge.classList.add('hidden');
     consoleBadge.textContent = '0';
+    document.getElementById('code-errors').hidden = true;
+    clearErrorMarks();
     renderEmptyConsoleIfNeeded();
   }
   function clearErrorMarks(){
@@ -2299,9 +2315,11 @@
   }
   function revealLang(lang){
     if(!visible[lang]){ visible[lang] = true; applyVisibility(); }
-    if(editorBody.dataset.layout !== 'grid' && activeTab !== lang){ activeTab = lang; renderLangTabs(); updateCodeLayout(); }
+    if(activeTab !== lang){ activeTab = lang; renderLangTabs(); updateCodeLayout(); }
   }
   function jumpToJsLine(n){
+    if(viewEditor.classList.contains('preview-fullscreen')) setFullscreen(false);
+    studio.showCode();
     revealLang('js');
     requestAnimationFrame(() => {
       cmJs.focus();
@@ -2323,7 +2341,7 @@
     line.appendChild(text);
     const jsLine = docLine ? docLine - jsStartLine + 1 : 0;
     if(jsLine >= 1 && cmJs && jsLine <= cmJs.lineCount()){
-      const loc = document.createElement('span');
+      const loc = document.createElement('button');
       loc.className = 'console-loc';
       loc.textContent = 'JS:' + jsLine;
       loc.title = 'Перейти до рядка ' + jsLine;
@@ -2331,30 +2349,35 @@
       line.appendChild(loc);
       if(level === 'error') errorLineHandles.push(cmJs.addLineClass(jsLine - 1, 'background', 'cm-error-line'));
     }
+    if(consoleBody.childElementCount >= 300) consoleBody.firstElementChild.remove();
     consoleBody.appendChild(line);
     consoleBody.scrollTop = consoleBody.scrollHeight;
     if(level === 'error'){
       errorCount++;
       consoleBadge.textContent = errorCount > 99 ? '99+' : String(errorCount);
       consoleBadge.classList.remove('hidden');
+      studio.explain(line, args.join(' '),errorCount);
     }
   }
   window.addEventListener('message', (e) => {
     const data = e.data;
+    if(viewEditor.classList.contains('hidden')) return;
     if(!data || !data.__edvaultConsole || e.source !== previewFrame.contentWindow) return;
-    addConsoleLine(data.level, data.args || [], data.line);
+    if(!['log','info','error','warn','clear','result'].includes(data.level) || !Array.isArray(data.args)) return;
+    addConsoleLine(data.level, data.args, data.line);
   });
 
   function setConsoleOpen(open){
     consolePanel.classList.toggle('hidden', !open);
     consoleToggleBtn.classList.toggle('active', open);
+    consoleToggleBtn.setAttribute('aria-expanded',String(open));
     if(open) renderEmptyConsoleIfNeeded();
     requestAnimationFrame(() => { refreshAll(); if(DEVICES[device]) applyDevice(); });
   }
   consoleToggleBtn.addEventListener('click', () => {
     const open = consolePanel.classList.contains('hidden');
     setConsoleOpen(open);
-    if(open) consoleInput.focus();
+    if(open && innerWidth>700) consoleInput.focus();
   });
   consoleClearBtn.addEventListener('click', clearConsole);
   consoleInput.addEventListener('keydown', (e) => {
@@ -2396,10 +2419,10 @@
     const langs = ['html','css','js'].filter(l => visible[l]);
     if(!langs.includes(activeTab)) activeTab = langs[0] || 'html';
     langTabsEl.innerHTML = langs.map(l =>
-      `<button class="lang-tab-btn ${l===activeTab?'active':''}" data-lang="${l}"><i style="background:var(--lang-${l})"></i>${FILE_NAMES[l]}</button>`
+      `<button class="lang-tab-btn ${l===activeTab?'active':''}" data-lang="${l}" role="tab" aria-selected="${l===activeTab}" aria-label="${FILE_NAMES[l]}"><i>${l==='html'?'&lt;/&gt;':l==='css'?'#':'JS'}</i><span>${FILE_NAMES[l]}</span><b>${l.toUpperCase()}</b></button>`
     ).join('');
     langTabsEl.querySelectorAll('.lang-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => { activeTab = btn.dataset.lang; renderLangTabs(); updateCodeLayout(); });
+      btn.addEventListener('click', () => { if(activeTab === btn.dataset.lang) return; activeTab = btn.dataset.lang; renderLangTabs(); updateCodeLayout(); if(innerWidth>700) cmByLang[activeTab].focus(); });
     });
   }
 
@@ -2434,6 +2457,7 @@
       pane.style.flex = '1 1 0%';
       codePanesContainer.appendChild(pane);
     }
+    studio.status();
     requestAnimationFrame(refreshAll);
   }
 
@@ -2482,7 +2506,9 @@
 
   // ---------- Layout switching ----------
   function setLayout(mode){
-    editorBody.dataset.layout = mode;
+    editorBody.dataset.preference = mode;
+    editorBody.dataset.layout = innerWidth <= 900 ? 'split' : mode;
+    resizer.setAttribute('aria-orientation', innerWidth <= 900 || mode === 'grid' ? 'horizontal' : 'vertical');
     codeZone.style.flexBasis = '';
     optGrid.classList.toggle('active', mode === 'grid');
     optRight.classList.toggle('active', mode === 'split');
@@ -2495,11 +2521,12 @@
   optLeft.addEventListener('click', () => { setLayout('split-rev'); markDirty(); });
 
   // ---------- Settings dropdown ----------
-  function closeSettings(){ settingsPanel.classList.add('hidden'); settingsBtn.classList.remove('active'); }
+  function closeSettings(){ settingsBtn.setAttribute('aria-expanded','false'); settingsPanel.classList.add('hidden'); settingsBtn.classList.remove('active'); }
   settingsBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     settingsPanel.classList.toggle('hidden');
     settingsBtn.classList.toggle('active', !settingsPanel.classList.contains('hidden'));
+    settingsBtn.setAttribute('aria-expanded', String(!settingsPanel.classList.contains('hidden')));
   });
   document.addEventListener('click', (e) => {
     if(!settingsPanel.classList.contains('hidden') && !settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) closeSettings();
@@ -2538,7 +2565,9 @@
   autorunToggle.addEventListener('change', () => {
     autorun = autorunToggle.checked;
     try{ localStorage.setItem('edvault-we-autorun', autorun ? '1' : '0'); }catch(e){}
+    clearTimeout(previewTimer);
     if(autorun && previewStale) updatePreview();
+    runBtn.classList.toggle('pending',previewStale);
     runBtn.title = autorun ? 'Оновити перегляд (Ctrl+Enter)' : 'Запустити код (Ctrl+Enter)';
   });
 
@@ -2561,6 +2590,11 @@
 
   // ---------- Resizer drag ----------
   let dragging = false, startPos = 0, startSize = 0;
+  new ResizeObserver(() => {
+    if(!editorBody.clientWidth || !codeZone.style.flexBasis || viewEditor.dataset.mode !== 'split') return;
+    if(viewEditor.classList.contains('preview-fullscreen') || !resizer.offsetWidth) return;
+    resizeCodeZone(parseFloat(codeZone.style.flexBasis));
+  }).observe(editorBody);
   function pointOf(e){ return e.touches ? e.touches[0] : e; }
 
   function dragStart(e){
@@ -2574,20 +2608,19 @@
     document.body.style.userSelect = 'none';
     previewFrame.style.pointerEvents = 'none';
   }
+  function resizeCodeZone(size){
+    const stacked = editorBody.dataset.layout === 'grid' || innerWidth <= 900;
+    const available = stacked ? editorBody.clientHeight - resizer.offsetHeight : editorBody.clientWidth - resizer.offsetWidth;
+    const min = stacked ? Math.min(140, available / 2) : 280;
+    codeZone.style.flexBasis = Math.max(min, Math.min(available - min, size)) + 'px';
+  }
   function dragMove(e){
     if(!dragging) return;
     const layout = editorBody.dataset.layout;
-    const rect = editorBody.getBoundingClientRect();
     const p = pointOf(e);
-    let newSize;
-    if(layout === 'grid' || innerWidth <= 900){
-      const delta = p.clientY - startPos;
-      newSize = Math.max(120, Math.min(rect.height - 100, startSize + delta));
-    } else {
-      const delta = layout === 'split-rev' ? (startPos - p.clientX) : (p.clientX - startPos);
-      newSize = Math.max(220, Math.min(rect.width - 220, startSize + delta));
-    }
-    codeZone.style.flexBasis = newSize + 'px';
+    const delta = layout === 'grid' || innerWidth <= 900 ? p.clientY - startPos
+      : layout === 'split-rev' ? startPos - p.clientX : p.clientX - startPos;
+    resizeCodeZone(startSize + delta);
     if(DEVICES[device]) applyDevice();
   }
   function dragEnd(){
@@ -2604,6 +2637,8 @@
   resizer.addEventListener('touchstart', dragStart, { passive:true });
   window.addEventListener('touchmove', dragMove, { passive:true });
   window.addEventListener('touchend', dragEnd);
+  window.addEventListener('touchcancel', dragEnd);
+  window.addEventListener('blur', dragEnd);
 
   // ---------- Saving (automatic + Ctrl+S) ----------
   function setSaveStatus(state){
@@ -2613,6 +2648,7 @@
     else if(state === 'saved') saveStatus.innerHTML = svg(ICONS.check) + 'Збережено';
     else if(state === 'error') saveStatus.innerHTML = svg(ICONS.alert) + 'Не збережено';
     else saveStatus.textContent = '';
+    saveStatus.title = saveStatus.textContent;
   }
   function markDirty(){
     if(loading) return;
@@ -2641,7 +2677,7 @@
       if(!opts.silent || !existing) nameInput.value = name;
     }
 
-    const data = { ...currentData(), name, ui:{ v:2, layout: editorBody.dataset.layout, visible:{ ...visible } }, updated: Date.now() };
+    const data = { ...currentData(), name, ui:{ v:2, layout: editorBody.dataset.preference, visible:{ ...visible } }, updated: Date.now() };
 
     if(currentEditId && projects.some(p => p.id === currentEditId)){
       const idx = projects.findIndex(p => p.id === currentEditId);
@@ -2659,32 +2695,17 @@
     }
     isDirty = false;
     setSaveStatus('saved');
-    if(!opts.silent) flashSaved();
+    if(!opts.silent) toast('Проєкт збережено', 1400);
     return true;
-  }
-
-  function flashSaved(){
-    const label = saveBtn.querySelector('.save-label');
-    label.textContent = 'Збережено';
-    saveBtn.classList.add('saved-flash');
-    clearTimeout(flashSaved._t);
-    flashSaved._t = setTimeout(() => {
-      label.textContent = 'Зберегти';
-      saveBtn.classList.remove('saved-flash');
-    }, 1300);
   }
 
   saveBtn.addEventListener('click', () => saveProject());
   nameInput.addEventListener('input', markDirty);
-  nameInput.addEventListener('input', syncUrlPill);
-  function syncUrlPill(){
-    const n = nameInput.value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'мій-проєкт';
-    document.getElementById('url-name').textContent = n;
-  }
   nameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); nameInput.blur(); } });
 
   // ---------- Editor open/close ----------
   function openEditor(project, opts = {}){
+    if(typeof CodeMirror === 'undefined'){ toast('Редактор не завантажився. Перевір з’єднання й онови сторінку.',5000); return; }
     if(!cmHtml) initEditors();
     closeMenu();
 
@@ -2716,10 +2737,10 @@
     applyVisibility();
     // до нового вигляду всі проєкти мали «знизу» за замовчуванням, тож старі відкриваємо з результатом праворуч
     setLayout(ui.v >= 2 && ['grid','split','split-rev'].includes(ui.layout) ? ui.layout : 'split');
-    syncUrlPill();
 
     viewCatalog.classList.add('hidden');
     viewEditor.classList.remove('hidden');
+    studio.start();
     loading = false;
 
     isDirty = false;
@@ -2731,12 +2752,14 @@
       updatePreview();
       refreshSwatches();
       applyDevice();
-      if(opts.isNew || !currentEditId){ cmHtml.focus(); } else { cmHtml.focus(); }
+      if(innerWidth>700) cmByLang[activeTab].focus();
     });
   }
 
   function closeEditor(){
-    if(isDirty) saveProject({ silent:true });
+    if(isDirty && !saveProject({ silent:true })) return;
+    clearTimeout(previewTimer);
+    closeSettings();
     setFullscreen(false);
     previewFrame.srcdoc = '';
     viewEditor.classList.add('hidden');
@@ -2766,6 +2789,9 @@
         <div class="kbd-sec">Основне</div>
         ${row('Зберегти (і так зберігається само)', 'Mod+S')}
         ${row('Оновити / запустити перегляд', 'Mod+Enter')}
+        ${row('Пошук у всіх файлах', 'Mod+Shift+F')}
+        ${row('Перейти до рядка', 'Mod+G')}
+        ${row('Вставити фрагмент', 'Alt+I')}
         ${row('Упорядкувати код', 'Shift+Alt+F')}
         ${row('Підказки коду', 'Ctrl+Space')}
         <div class="kbd-sec">Редагування</div>
@@ -2790,13 +2816,13 @@
 
   // ---------- Global keys ----------
   document.addEventListener('keydown', (e) => {
-    const inEditor = !viewEditor.classList.contains('hidden');
+    const inEditor = !viewEditor.classList.contains('hidden') && !isModalOpen();
     if((e.ctrlKey || e.metaKey) && e.code === 'KeyS' && inEditor){
       e.preventDefault();
       saveProject();
-    } else if((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inEditor){
+    } else if((e.ctrlKey || e.metaKey) && e.key === 'Enter' && inEditor && !e.defaultPrevented){
       e.preventDefault();
-      updatePreview();
+      runNow();
     }
   });
 
@@ -2834,14 +2860,14 @@
     if(menuEl){ closeMenu(); return; }
     if(isModalOpen()){ closeModal(); return; }
     if(viewEditor.classList.contains('hidden')) return;
-    if(!settingsPanel.classList.contains('hidden')) closeSettings();
+    if(!settingsPanel.classList.contains('hidden')){closeSettings();settingsBtn.focus();}
     else if(viewEditor.classList.contains('preview-fullscreen')) setFullscreen(false);
   });
 
   // ---------- Start ----------
   renderCatalog();
   window.addEventListener('hashchange', openSharedFromHash);
-  openSharedFromHash();
+  document.addEventListener('DOMContentLoaded', openSharedFromHash);
   async function openSharedFromHash(){
     const m = location.hash.match(/^#p=([\w-]+)/);
     if(!m) return;
@@ -2857,5 +2883,6 @@
   }
 </script>
 
+<script src="web-editor-app/studio.js"></script>
 </body>
 </html>
