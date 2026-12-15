@@ -57,12 +57,6 @@
     background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px clamp(12px, 3vw, 24px);
   }
-  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .topbar-sep { width: 1px; height: 26px; background: var(--border); flex-shrink: 0; }
-  .topbar-logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(79,107,244,.3); flex-shrink: 0; }
-  .topbar-logo svg { width: 20px; height: 20px; }
-  .topbar-text h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.2; white-space: nowrap; }
-  .topbar-text p { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 1px; white-space: nowrap; }
   .tabs { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--surface2); border: 1px solid var(--border); margin: 0 auto; overflow-x: auto; max-width: 100%; }
   .tab {
     display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 8px; border: none; background: none;
@@ -133,8 +127,6 @@
   .sw-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
 
   /* ---------- picker tab ---------- */
-  .picker-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
-  @media (max-width: 900px) { .picker-wrap { grid-template-columns: minmax(0, 1fr); } }
   .sv-box { position: relative; height: 260px; border-radius: 14px; overflow: hidden; cursor: crosshair; touch-action: none; }
   .sv-box canvas { width: 100%; height: 100%; display: block; }
   .knob {
@@ -144,9 +136,6 @@
   .hue-bar { position: relative; height: 16px; border-radius: 9px; margin-top: 14px; cursor: pointer; touch-action: none;
     background: linear-gradient(90deg, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
   .hue-bar .knob { top: 50%; }
-  .big-preview { height: 110px; border-radius: 14px; display: flex; align-items: flex-end; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--border); }
-  .big-preview .name { font-size: 15px; font-weight: 800; }
-  .big-preview .ratio { font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; opacity: .9; text-align: right; line-height: 1.5; }
   .formats { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
   .fmt { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
   .fmt label { font-size: 11px; font-weight: 800; color: var(--muted); }
@@ -172,17 +161,13 @@
   .pal-col:hover .pal-tools, .pal-col.locked .pal-tools .lock { opacity: 1; }
   .pal-col:hover .pal-tools { opacity: 1; }
   @media (hover: none) { .pal-tools { opacity: 1; } }
-  .pal-tools button, .pal-tools label {
+  .pal-tools button {
     width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent; color: inherit; cursor: pointer;
     display: flex; align-items: center; justify-content: center; position: relative;
   }
   .pal-tools button:hover, .pal-tools label:hover { background: rgba(127,127,127,.22); }
   .pal-tools svg { width: 18px; height: 18px; }
-  .pal-tools input[type=color] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .pal-col.locked .lock { opacity: 1; }
-  .lock-badge { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: none; }
-  .pal-col.locked .lock-badge { display: block; }
-  .lock-badge svg { width: 18px; height: 18px; }
   .pal-add {
     position: absolute; top: 50%; right: -16px; transform: translateY(-50%); z-index: 2; width: 32px; height: 32px; border-radius: 50%;
     border: none; background: #fff; color: #333; box-shadow: var(--shadow-md); cursor: pointer; opacity: 0; display: flex; align-items: center; justify-content: center;
@@ -194,7 +179,7 @@
     .pal { flex-direction: column; height: auto; }
     .pal-col { flex-direction: row; justify-content: space-between; min-height: 72px; padding: 10px 14px; }
     .pal-tools { flex-direction: row; margin: 0; order: 3; }
-    .pal-add, .lock-badge { display: none !important; }
+    .pal-add { display: none; }
   }
   .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
   .lib-item { border: 1.5px solid var(--border); border-radius: 13px; overflow: hidden; cursor: pointer; background: var(--surface); position: relative; transition: all .13s ease; }
@@ -340,23 +325,14 @@
   .main > section:not(.picker-layout) { max-width: 1240px; margin: 0 auto; padding: 24px 22px 32px; }
   .page-h { font: 700 22px/1.2 'Literata', Georgia, serif; letter-spacing: -.01em; }
 
-  /* ── «Колір»: робоче поле + бічна панель кольору ── */
-  .picker-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: calc(100vh - 60px - var(--dock-h)); }
-  .picker-main { padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-  .picker-main .card + .card { margin-top: 0; }
+  /* ── Робоче поле ── */
+  .picker-layout { display: grid; }
   .sv-box { height: min(46vh, 420px); border-radius: 12px; }
   .hue-bar { height: 14px; border-radius: 7px; }
-  .picker-side { background: var(--surface); border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 14px;
-    position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px - var(--dock-h)); overflow-y: auto; }
-  .big-preview { height: 150px; border-radius: 12px; border: 0; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; padding: 14px; flex-shrink: 0; }
-  .big-preview .name { font: 700 21px/1.15 'Literata', Georgia, serif; }
-  .big-preview .ratio { font: 500 12px 'IBM Plex Sans', sans-serif; opacity: .85; text-align: left; }
   .formats { margin-top: 0; gap: 8px; }
   .fmt { grid-template-columns: 50px minmax(0, 1fr) auto; }
   .fmt label { font-weight: 600; letter-spacing: .04em; }
   .icon-btn { border-radius: 8px; }
-  .side-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .side-acts .btn { justify-content: center; }
   .sw { border-radius: 8px; height: 58px; }
   .sw b { font-weight: 600; }
 
@@ -388,15 +364,9 @@
   /* ── «Моя палітра» ── */
   .dock { position: fixed; left: 0; right: 0; bottom: 0; height: var(--dock-h); z-index: 40; display: flex; align-items: center; gap: 12px; padding: 0 16px;
     background: var(--surface); border-top: 1px solid var(--border); }
-  .dock-label { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
   .dock-pal { display: flex; height: 40px; flex: 0 1 600px; min-width: 0; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
   .dock-sw { flex: 1; min-width: 0; border: 0; cursor: pointer; font: 600 11px 'JetBrains Mono', monospace; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; transition: flex .15s ease; }
   .dock-sw:hover { flex: 1.35; }
-  .dock-add { width: 40px; height: 40px; border-radius: 9px; border: 1px dashed var(--border2); background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
-  .dock-add:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-  .dock-add:disabled { opacity: .4; cursor: default; }
-  .dock-add svg { width: 16px; height: 16px; }
-  .dock-grow { flex: 1; }
   /* у розділі «Палітра» вона й так на весь екран — нижня смуга не потрібна */
   body[data-tab="palette"] { padding-bottom: 0; }
   body[data-tab="palette"] .dock { display: none; }
@@ -404,10 +374,6 @@
   .grid2 + .card { margin-top: 18px; }
 
   @media (max-width: 1080px) { .tab { padding: 7px 10px; } }
-  @media (max-width: 960px) {
-    .picker-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .picker-side { position: static; height: auto; border-left: 0; border-top: 1px solid var(--border); }
-  }
   @media (max-width: 760px) {
     :root { --dock-h: 110px; }
     .topbar { height: auto; flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
@@ -415,13 +381,9 @@
     .top-right { flex: 0; }
     .tabs { order: 9; width: 100%; overflow-x: auto; }
     .tab { flex: 1; justify-content: center; }
-    .picker-main { padding: 14px; }
     .main > section:not(.picker-layout) { padding: 14px 12px 24px; }
-    .picker-side { position: static; }
     .sv-box { height: 220px; }
-    .big-preview { height: 96px; }
     .dock { height: auto; min-height: var(--dock-h); flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
-    .dock-label { display: none; }
     .dock-pal { flex: 1 1 100%; order: -1; }
   }
 </style>
@@ -440,6 +402,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
 <link rel="stylesheet" href="shared/tool-ui.css">
+<link rel="stylesheet" href="color-app/style.css">
 </head>
 <body>
 <header class="topbar">
@@ -458,15 +421,36 @@
 
   <!-- ============ PICKER ============ -->
   <section data-tab="picker" class="picker-layout">
-    <div class="picker-main">
-      <h2 class="page-h">Оберіть колір</h2>
-      <div class="card">
-        <div class="sv-box" id="sv-box"><canvas id="sv-canvas"></canvas><div class="knob" id="sv-knob"></div></div>
-          <div class="hue-bar" id="hue-bar"><div class="knob" id="hue-knob"></div></div>
+    <div class="card pick-card">
+      <div class="card-title"><h1>Вибір кольору</h1><span class="grow"></span>
+        <button class="btn" id="eyedrop-btn"></button>
+        <button class="btn" id="random-btn" title="Випадковий колір (пробіл)" aria-label="Випадковий колір"></button>
       </div>
-
-    <div class="card">
-      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/></svg>Шкала відтінків <span class="sub">— клацни, щоб скопіювати. Крапка — твій колір</span><span class="grow"></span><button class="btn sm" id="copy-shades-btn"></button></div>
+      <div class="sv-box" id="sv-box" tabindex="0" role="group" aria-label="Насиченість і яскравість. Змінюйте стрілками">
+        <canvas id="sv-canvas"></canvas><div class="knob" id="sv-knob"></div>
+      </div>
+      <div class="hue-bar" id="hue-bar" tabindex="0" role="slider" aria-label="Тон" aria-valuemin="0" aria-valuemax="360"><div class="knob" id="hue-knob"></div></div>
+      <div class="picked-code">
+        <div id="big-preview"></div>
+        <select class="select" id="format" aria-label="Формат кольору"></select>
+        <div class="formats" id="formats"></div>
+        <button class="btn primary" id="to-palette-btn"></button>
+      </div>
+    </div>
+    <div class="card example-card" id="picker-scene">
+      <div class="card-title"><h2>У дизайні</h2><span class="grow"></span>
+        <select id="example-type" class="select" aria-label="Приклад дизайну">
+          <option value="landscape">Пейзаж</option><option value="poster">Афіша</option><option value="site">Сайт</option>
+        </select>
+        <button class="icon-btn" id="example-png" title="Завантажити приклад у PNG" aria-label="Завантажити приклад у PNG"></button>
+      </div>
+      <canvas id="example" width="1600" height="800" role="img" aria-label="Приклад із вибраним кольором"></canvas>
+      <div class="example-info"><div><strong id="color-name"></strong><div id="color-ratio"></div></div>
+        <button class="btn" id="to-contrast-btn"></button>
+      </div>
+    </div>
+    <div class="card shade-card">
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/></svg>Відтінки <span class="sub">Натисніть, щоб скопіювати код</span><span class="grow"></span><button class="btn sm" id="copy-shades-btn"></button></div>
       <div class="shades" id="shades"></div>
     </div>
 
@@ -474,24 +458,17 @@
       <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="6" cy="16" r="1.5" fill="currentColor"/><circle cx="18" cy="16" r="1.5" fill="currentColor"/></svg>Гармонія кольорів<span class="grow"></span><button class="btn sm" id="harmony-to-palette"></button></div>
       <div class="seg" id="harmony-seg" style="margin-bottom:14px"></div>
       <div class="harmony-wrap">
-        <canvas id="wheel" width="380" height="380"></canvas>
+        <canvas id="wheel" tabindex="0" role="group" aria-label="Коло кольорів. Натисніть або змінюйте колір стрілками" title="Натисніть на коло або перетягніть вказівник" width="380" height="380"></canvas>
         <div>
           <div class="sw-row" id="harmony-row"></div>
           <p class="hint" id="harmony-hint" style="margin-top:10px"></p>
         </div>
       </div>
     </div>
+    <div class="card inspiration">
+      <div class="card-title">Готові палітри</div>
+      <div id="ideas"></div>
     </div>
-    <aside class="picker-side">
-      <div class="big-preview" id="big-preview"><div class="name" id="color-name"></div><div class="ratio" id="color-ratio"></div></div>
-      <div class="formats" id="formats"></div>
-      <div class="side-acts">
-        <button class="btn" id="eyedrop-btn"></button>
-        <button class="btn" id="random-btn"></button>
-        <button class="btn primary" id="to-palette-btn"></button>
-        <button class="btn" id="to-contrast-btn"></button>
-      </div>
-    </aside>
   </section>
 
   <!-- ============ PALETTE ============ -->
@@ -500,18 +477,23 @@
       <button class="btn primary" id="gen-btn"></button>
       <select class="select" id="gen-mode"></select>
       <button class="btn" id="pal-undo" title="Попередня палітра"></button>
-      <span class="hint hide-sm">або натисни <b>пробіл</b>. Замок <svg class="hint-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> залишає колір</span>
+      <button class="btn" id="pal-redo" title="Повторити зміну"></button>
       <span class="grow"></span>
-      <button class="btn" id="pal-save"></button>
-      <button class="btn" id="pal-export"></button>
+      <button class="btn" id="pal-add" title="Додати колір"></button>
+      <button class="btn" id="pal-export" title="Експортувати палітру"></button>
     </div>
     <div class="pal" id="pal"></div>
+    <p class="hint pal-tip">Замок збереже колір під час генерації. Натисніть код, щоб скопіювати його.</p>
+    <div class="grid2">
+      <div class="card" id="scene-slot"></div>
+      <div class="card inspiration"><div class="card-title">Готові палітри</div><div id="pal-ideas"></div></div>
+    </div>
 
     <div class="grid2" style="margin-top:18px">
       <div class="card">
         <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Як бачать палітру люди з дальтонізмом</div>
         <div id="cb-list"></div>
-        <p class="hint" style="margin-top:10px">Якщо кольори в рядку зливаються — не передавай важливу інформацію лише кольором: додай підпис, іконку чи візерунок.</p>
+        <p class="hint" style="margin-top:10px">Якщо кольори в рядку зливаються — не передавайте важливу інформацію лише кольором: додайте підпис, іконку чи візерунок.</p>
       </div>
       <div class="card">
         <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Мої палітри</div>
@@ -529,11 +511,12 @@
           <button class="icon-btn" id="swap-btn" title="Поміняти місцями" style="margin-bottom:3px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4M7 4 3 8M7 4l4 4M17 8v12M17 20l4-4M17 20l-4-4"/></svg></button>
           <div class="field"><div class="label">Фон</div><div class="row"><input type="color" class="native-color" id="bg-color"><input class="input" id="bg-hex" maxlength="7"></div></div>
         </div>
+        <label class="sample-label" for="sample-text">Ваш заголовок</label><input id="sample-text" class="input" placeholder="Заголовок уроку" maxlength="90">
         <div class="preview-box" id="preview-box">
           <h3>Заголовок уроку</h3>
           <p>Так виглядатиме звичайний текст цього кольору на цьому фоні. Учні мають легко читати його навіть з останньої парти.</p>
           <small>Дрібний підпис або примітка</small>
-          <button class="pv-btn" tabindex="-1">Кнопка</button>
+          <span class="pv-btn">Кнопка</span>
         </div>
       </div>
       <div class="card">
@@ -544,7 +527,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Контраст усіх пар у палітрі <span class="sub">— рядок: текст, стовпець: фон. Клацни, щоб перевірити пару</span></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Контраст усіх пар у палітрі <span class="sub">— рядок: текст, стовпець: фон. Натисніть, щоб перевірити пару</span></div>
       <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
     </div>
   </section>
@@ -561,10 +544,11 @@
           <button class="btn sm" id="grad-reverse"></button>
         </div>
         <div class="angle-row" id="angle-row"><span class="label" style="margin:0">Кут</span><input type="range" min="0" max="360" id="grad-angle"><span class="mono" id="angle-val" style="width:44px;text-align:right;font-size:12.5px;font-weight:700"></span></div>
-        <div class="grad-bar" id="grad-bar" title="Клацни, щоб додати колір"></div>
+        <div class="grad-bar" id="grad-bar" title="Натисніть, щоб додати колір"></div>
         <div class="stops" id="stops"></div>
       </div>
       <div class="card">
+        <button class="btn" id="grad-palette">Створити з моєї палітри</button>
         <div class="label">CSS</div>
         <div class="code-box" id="grad-code"></div>
         <div class="row" style="margin-top:10px">
@@ -580,24 +564,26 @@
   <!-- ============ IMAGE ============ -->
   <section data-tab="image" class="hidden">
     <div class="card" id="img-drop-card">
-      <div class="drop" id="drop">
+      <button type="button" class="drop" id="drop">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-        <b>Перетягни сюди фото або клацни, щоб вибрати</b>
-        Можна також вставити картинку з буфера (Ctrl+V). Фото нікуди не завантажується.
-      </div>
+        <b>Виберіть фото або перетягніть його сюди</b>
+        Зображення можна вставити з буфера. Воно залишається на вашому пристрої.
+      </button>
+      <button class="btn" id="demo-photo">Спробувати на прикладі</button>
       <input type="file" id="img-input" accept="image/*" class="hidden">
     </div>
     <div class="grid2 hidden" id="img-work">
       <div class="card">
-        <div class="card-title">Фото <span class="sub">— наведи і клацни, щоб узяти колір</span><span class="grow"></span><button class="btn sm" id="img-change"></button></div>
+        <div class="card-title">Фото <span class="sub">Проведіть по фото й відпустіть, щоб узяти колір</span><span class="grow"></span><button class="btn sm" id="img-change"></button></div>
         <div class="img-stage" id="img-stage"><canvas id="img-canvas"></canvas></div>
       </div>
       <div class="card">
         <div class="card-title">Головні кольори фото<span class="grow"></span><select class="select" id="img-count"><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option><option value="8">8</option></select></div>
         <div class="extracted" id="extracted"></div>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="img-to-palette"></button></div>
-        <div class="label" style="margin-top:18px">Взяті піпеткою</div>
-        <div class="picked-list" id="picked"><span class="hint">Клацни на фото, щоб узяти колір</span></div>
+        <div class="label" style="margin-top:18px">Вибрані піпеткою</div>
+        <button id="picked-use" class="btn hidden">Створити палітру з вибраних</button>
+        <div class="picked-list" id="picked"><span class="hint">Натисніть на фото, щоб узяти колір</span></div>
       </div>
     </div>
   </section>
@@ -605,17 +591,18 @@
 
 <!-- «Моя палітра»: спільна для всіх розділів, завжди внизу -->
 <footer class="dock" id="dock">
-  <span class="dock-label">Моя палітра</span>
+  <button class="btn" id="dock-open" title="Відкрити мою палітру"></button>
   <div class="dock-pal" id="dock-pal"></div>
-  <button class="dock-add" id="dock-add" title="Додати поточний колір у палітру"></button>
-  <span class="dock-grow"></span>
+
+
   <button class="btn" id="dock-export"></button>
 </footer>
 
 <div class="loupe" id="loupe"><canvas id="loupe-canvas" width="11" height="11"></canvas></div>
 <div class="loupe-label" id="loupe-label"></div>
-<div class="modal-overlay hidden" id="modal"><div class="modal"></div></div>
-<div class="toast" id="toast"></div>
+<div class="modal-overlay hidden" id="modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-heading"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="color-app/preview.js"></script>
 
 <script>
 (() => {
@@ -728,7 +715,7 @@
   }
   function luminance(h){ const [r, g, b] = hexToRgb(h).map(toLin); return .2126 * r + .7152 * g + .0722 * b; }
   function contrast(a, b){ const l1 = luminance(a), l2 = luminance(b); return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05); }
-  const textOn = h => contrast(h, '#ffffff') >= contrast(h, '#111111') ? '#ffffff' : '#111111';
+  const textOn = h => contrast(h, '#ffffff') >= contrast(h, '#000000') ? '#ffffff' : '#000000';
   function cmyk(r, g, b){
     const k = 1 - Math.max(r, g, b) / 255;
     if(k >= 1) return [0, 0, 0, 100];
@@ -747,7 +734,7 @@
     ['#00ff00','лаймовий'],['#7cfc00','салатовий'],['#adff2f','жовто-зелений'],['#008000','зелений'],['#006400','темно-зелений'],['#228b22','лісовий зелений'],['#50c878','смарагдовий'],['#98ff98','м’ятний'],['#8fbc8f','шавлієвий'],['#2e8b57','морська зелень'],['#556b2f','болотний'],
     ['#40e0d0','бірюзовий'],['#008080','бірюзово-синій'],['#00ffff','ціан'],['#7fffd4','аквамариновий'],['#afeeee','блідо-бірюзовий'],
     ['#87ceeb','небесний'],['#add8e6','блакитний'],['#00bfff','яскраво-блакитний'],['#4682b4','сталевий синій'],['#0000ff','синій'],['#4169e1','королівський синій'],['#1e90ff','волошковий'],['#000080','темно-синій'],['#191970','опівнічний синій'],['#4f6bf4','синій Edvault'],
-    ['#4b0082','індиго'],['#8a2be2','фіолетовий'],['#9400d3','темно-фіолетовий'],['#800080','пурпуровий'],['#da70d6','орхідейний'],['#dda0dd','сливовий'],['#c8a2c8','ліловий'],['#673ab7','аметистовий']
+    ['#7061df','фіалковий'],['#4b0082','індиго'],['#8a2be2','фіолетовий'],['#9400d3','темно-фіолетовий'],['#800080','пурпуровий'],['#da70d6','орхідейний'],['#dda0dd','сливовий'],['#c8a2c8','ліловий'],['#673ab7','аметистовий']
   ].map(([h, n]) => [rgbToOklab(...hexToRgb(h)), n]);
   function colorName(h){
     const p = rgbToOklab(...hexToRgb(h)); let best = '', bd = Infinity;
@@ -784,14 +771,41 @@
     try{ await navigator.clipboard.writeText(text); }
     catch(e){
       const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(err){} ta.remove();
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try{ ok = document.execCommand('copy'); }catch(err){}
+      ta.remove();
+      if(!ok) return toast('Браузер не дозволив скопіювати код');
+
     }
     toast(msg || ('Скопійовано ' + text), swatch);
   }
   const modalEl = $('modal'), modalBox = modalEl.querySelector('.modal');
-  let modalOnClose = null;
-  function openModal(html, cls = ''){ modalBox.className = 'modal ' + cls; modalBox.innerHTML = html; modalEl.classList.remove('hidden'); return modalBox; }
-  function closeModal(){ if(modalEl.classList.contains('hidden')) return; modalEl.classList.add('hidden'); modalBox.innerHTML = ''; const f = modalOnClose; modalOnClose = null; if(f) f(); }
+  let modalTrigger;
+  function openModal(html, cls = ''){
+    modalTrigger = document.activeElement;
+    modalBox.className = 'modal ' + cls;
+    modalBox.innerHTML = '<button class="icon-btn close-dialog" aria-label="Закрити">' + svg(I.x) + '</button>' + html;
+    modalBox.querySelector('h3').id = 'dialog-heading';
+    modalBox.querySelector('.close-dialog').onclick = closeModal;
+    modalEl.classList.remove('hidden');
+    document.body.classList.add('dialog-open');
+    modalBox.querySelector('button').focus();
+    return modalBox;
+  }
+  function closeModal(){
+    if(modalEl.classList.contains('hidden')) return;
+    modalEl.classList.add('hidden'); modalBox.innerHTML = '';
+    document.body.classList.remove('dialog-open');
+    modalTrigger?.focus({preventScroll:true});
+  }
+  modalEl.addEventListener('keydown', e => {
+    if(e.key !== 'Tab') return;
+    const items = [...modalBox.querySelectorAll('button:not(:disabled), input, select')];
+    const first = items[0], last = items.at(-1);
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
   modalEl.addEventListener('mousedown', e => { if(e.target === modalEl) closeModal(); });
   const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   function download(blob, name){
@@ -803,7 +817,7 @@
     const b = document.createElement('button');
     b.className = 'sw ' + extraCls; b.style.background = hex; b.style.color = textOn(hex);
     b.innerHTML = (label != null ? `<b>${escapeHtml(label)}</b>` : '') + `<span>${hex.toUpperCase()}</span>`;
-    b.title = 'Клацни — скопіювати. Подвійний клік — зробити основним';
+    b.title = 'Натисніть — скопіювати. Подвійний клік — зробити основним';
     b.onclick = () => copy(hex.toUpperCase(), null, hex);
     b.ondblclick = () => { setBase(hex); toast('Основний колір змінено', hex); };
     return b;
@@ -814,21 +828,28 @@
   try{ saved = JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {}; }catch(e){}
   const state = {
     tab: saved.tab || 'picker',
-    base: normHex(saved.base) || '#4f6bf4',
+    base: normHex(saved.base) || '#7061df',
     harmony: saved.harmony || 'analogous',
-    palette: Array.isArray(saved.palette) && saved.palette.length ? saved.palette.map(p => ({ hex: normHex(p.hex) || '#888888', locked: !!p.locked })) : null,
+    palette: Array.isArray(saved.palette) && saved.palette.length ? saved.palette.slice(0, 10).map(p => ({ hex: normHex(p?.hex) || '#888888', locked: !!p?.locked })) : null,
     genMode: saved.genMode || 'auto',
     fg: normHex(saved.fg) || '#1a1d23',
     bg: normHex(saved.bg) || '#ffffff',
     grad: saved.grad || null
   };
-  let saveTimer = null;
+  let saveTimer, storageWarning = false;
+  function saveState(){
+    saveTimer = null;
+    try{ localStorage.setItem(STATE_KEY, JSON.stringify(state)); storageWarning = false; }
+    catch(e){
+      if(!storageWarning) toast('Автозбереження недоступне. Експортуйте палітру.', null, 4000);
+      storageWarning = true;
+    }
+  }
   function persist(){
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try{ localStorage.setItem(STATE_KEY, JSON.stringify({ tab: state.tab, base: state.base, harmony: state.harmony, palette: state.palette, genMode: state.genMode, fg: state.fg, bg: state.bg, grad: state.grad })); }catch(e){}
-    }, 250);
+    saveTimer = setTimeout(saveState, 250);
   }
+  window.addEventListener('pagehide', () => { if(saveTimer){ clearTimeout(saveTimer); saveState(); } });
 
   // ---------- Tabs ----------
   const TABS = [
@@ -847,7 +868,9 @@
   });
   const onShow = {};
   function showTab(id){
+    if(state.tab !== id) window.scrollTo(0, 0);
     state.tab = id;
+    tabsEl.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === id));
     tabsEl.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     document.querySelectorAll('section[data-tab]').forEach(s => s.classList.toggle('hidden', s.dataset.tab !== id));
     document.body.dataset.tab = id;
@@ -857,14 +880,14 @@
   }
 
   // ---------- Theme ----------
-  function applyTheme(dark){
+  function applyTheme(dark, save = true){
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    try{ localStorage.setItem('edvault-theme', dark ? 'dark' : 'light'); }catch(e){}
+    if(save) try{ localStorage.setItem('edvault-theme', dark ? 'dark' : 'light'); }catch(e){}
     $('theme-btn').innerHTML = svg(dark ? I.sun : I.moon);
     const mt = document.querySelector('meta[name="theme-color"]'); if(mt) mt.content = dark ? '#1e1e1e' : '#f5f6fb';
   }
   $('theme-btn').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
-  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark');
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark', false);
 
   // =====================================================================
   // PICKER TAB
@@ -889,8 +912,9 @@
   new ResizeObserver(() => { if(state.tab === 'picker') drawSV(); }).observe(svBox);
   function dragOn(el, fn){
     el.addEventListener('pointerdown', e => {
+      if(!e.isPrimary || e.button !== 0) return;
       el.setPointerCapture(e.pointerId); fn(e);
-      const mv = ev => fn(ev);
+      const mv = ev => { if(ev.pointerId === e.pointerId) fn(ev); };
       const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
@@ -913,26 +937,37 @@
     { id:'oklch', label:'OKLCH', get: h => { const [L, C, H] = hexToOklch(h); return `oklch(${(L * 100).toFixed(1)}% ${C.toFixed(3)} ${C < .002 ? 0 : H.toFixed(1)})`; }, parse: v => { const m = v.match(/-?\d+(\.\d+)?/g); if(!m || m.length < 3) return null; let L = +m[0]; if(/%/.test(v) || L > 1) L /= 100; return oklchToHex(L, +m[1], +m[2]); } },
     { id:'cmyk', label:'CMYK', get: h => { const c = cmyk(...hexToRgb(h)); return `${c[0]}% ${c[1]}% ${c[2]}% ${c[3]}%`; }, readonly: true }
   ];
+  const format = $('format');
+  format.innerHTML = FORMATS.map(f => '<option value="' + f.id + '">' + f.label + '</option>').join('');
+  format.onchange = () => {
+    fmtEl.querySelectorAll('.fmt').forEach(row => row.classList.toggle('hidden', row.querySelector('input').dataset.f !== format.value));
+  };
   const fmtEl = $('formats');
   FORMATS.forEach(f => {
     const row = document.createElement('div'); row.className = 'fmt';
-    row.innerHTML = `<label>${f.label}</label><input class="input" data-f="${f.id}" spellcheck="false" ${f.readonly ? 'readonly title="Для друку — приблизно"' : ''}><button class="icon-btn" title="Копіювати">${svg(I.copy)}</button>`;
+    row.innerHTML = `<input aria-label="Код ${f.label}" class="input" data-f="${f.id}" spellcheck="false" ${f.readonly ? 'readonly title="Для друку — приблизно"' : ''}><button class="icon-btn" title="Копіювати ${f.label}">${svg(I.copy)}</button>`;
     const inp = row.querySelector('input');
-    inp.addEventListener('change', () => { const h = f.parse && f.parse(inp.value); if(h) setBase(h); else inp.value = f.get(state.base); });
+    inp.addEventListener('change', () => { const h = f.parse && f.parse(inp.value); if(h) setBase(h); else toast('Перевірте код кольору'); inp.value = f.get(state.base); });
     inp.addEventListener('keydown', e => { if(e.key === 'Enter') inp.blur(); });
     row.querySelector('button').onclick = () => copy(inp.value, null, state.base);
     fmtEl.appendChild(row);
   });
 
+  format.onchange();
   function renderPicker(fromDrag){
     const h = state.base;
     if(!fromDrag) hsv = rgbToHsv(...hexToRgb(h));
     drawSV();
     const bp = $('big-preview'); bp.style.background = h; bp.style.color = textOn(h);
     $('color-name').textContent = colorName(h);
+    $('to-palette-btn').setAttribute('aria-label','Додати ' + h.toUpperCase() + ' у палітру');
     $('color-ratio').textContent = `з білим ${contrast(h, '#ffffff').toFixed(2)} · з чорним ${contrast(h, '#000000').toFixed(2)}`;
     FORMATS.forEach(f => { const inp = fmtEl.querySelector(`[data-f="${f.id}"]`); if(document.activeElement !== inp) inp.value = f.get(h); });
-    renderShades(); renderHarmony();
+    hueBar.setAttribute('aria-valuenow', Math.round(hsv[0]));
+    cancelAnimationFrame(renderPicker.frame);
+    const refresh = () => { renderShades(); renderHarmony(); };
+    if(fromDrag) renderPicker.frame = requestAnimationFrame(refresh); else refresh();
+    requestExample();
   }
   function setBase(h, fromDrag){
     h = normHex(h); if(!h) return;
@@ -962,11 +997,11 @@
 
   const HARMONIES = {
     analogous: { name:'Аналогова', hint:'Сусідні кольори на колі — спокійно й гармонійно. Добре для фонів і ілюстрацій.', offs:[-30, -15, 0, 15, 30] },
-    complementary: { name:'Контрастна', hint:'Протилежні кольори — максимальний контраст. Один зроби головним, інший — для акцентів.', offs:[0, 180], extra:true },
+    complementary: { name:'Контрастна', hint:'Протилежні кольори — максимальний контраст. Один зробіть головним, інший — для акцентів.', offs:[0, 180], extra:true },
     split: { name:'Розщеплена', hint:'Колір і два сусіди його протилежності — яскраво, але м’якше за контрастну.', offs:[0, 150, 210] },
     triadic: { name:'Тріада', hint:'Три кольори через 120° — жваво й збалансовано. Один основний, два — для дрібниць.', offs:[0, 120, 240] },
     tetradic: { name:'Квадрат', hint:'Чотири кольори через 90° — багато варіантів, потребує обережності.', offs:[0, 90, 180, 270] },
-    mono: { name:'Монохромна', hint:'Один відтінок різної яскравості — завжди стильно й читабельно.', mono:true }
+    mono: { name:'Монохромна', hint:'Один відтінок різної яскравості — перевірте контраст для тексту.', mono:true }
   };
   function harmonyColors(h, kind){
     const [L, C, H] = hexToOklch(h), hm = HARMONIES[kind];
@@ -982,6 +1017,14 @@
     hSeg.appendChild(b);
   });
   const wheel = $('wheel'), wctx = wheel.getContext('2d');
+  dragOn(wheel, e => {
+    const r = wheel.getBoundingClientRect();
+    const dx = (e.clientX - r.left) * 2 / r.width - 1;
+    const dy = (e.clientY - r.top) * 2 / r.height - 1;
+    const hue = (Math.atan2(dy, dx) * 180 / Math.PI + 450) % 360;
+    hsv = [hue, Math.min(1, Math.hypot(dx, dy)), hsv[2] || 1];
+    setBase(rgbToHex(...hsvToRgb(...hsv)), true);
+  });
   let wheelImg = null;
   function buildWheel(){
     const S = wheel.width, R = S / 2, img = wctx.createImageData(S, S);
@@ -1016,16 +1059,17 @@
   $('harmony-to-palette').onclick = () => { setPalette(harmonyColors(state.base, state.harmony).slice(0, 8)); showTab('palette'); toast('Гармонію перенесено в палітру'); };
 
   $('eyedrop-btn').innerHTML = svg(I.picker) + 'Піпетка';
-  if(!('EyeDropper' in window)){ $('eyedrop-btn').title = 'Твій браузер не підтримує піпетку з екрана (є в Chrome та Edge)'; }
+  $('eyedrop-btn').title = 'EyeDropper' in window ? 'Взяти колір з екрана' : 'Взяти колір із фото';
   $('eyedrop-btn').onclick = async () => {
-    if(!('EyeDropper' in window)){ toast('Піпетка з екрана працює в Chrome та Edge. Можна взяти колір з фото на вкладці «З фото»', null, 3500); return; }
+    if(!('EyeDropper' in window)){ showTab('image'); return; }
     try{ const r = await new window.EyeDropper().open(); setBase(r.sRGBHex); toast('Колір узято', r.sRGBHex); }catch(e){}
   };
-  $('random-btn').innerHTML = svg(I.dice) + 'Випадковий';
+  $('random-btn').innerHTML = svg(I.dice);
   $('random-btn').onclick = () => setBase(oklchToHex(.45 + Math.random() * .35, .08 + Math.random() * .14, Math.random() * 360));
-  $('to-palette-btn').innerHTML = svg(I.plus) + 'У палітру';
+  $('to-palette-btn').innerHTML = svg(I.plus) + '<span>У палітру</span>';
+  $('to-palette-btn').title = 'Додати колір у палітру';
   $('to-palette-btn').onclick = () => {
-    if(!state.palette) setPalette(generatePalette([], state.genMode));
+    if(state.palette.some(p => p.hex === state.base)){ toast('Цей колір уже є в палітрі', state.base); return; }
     if(state.palette.length >= 10){ toast('У палітрі вже 10 кольорів'); return; }
     pushHistory(); state.palette.push({ hex: state.base, locked: true }); persist(); renderPalette();
     toast('Додано в палітру', state.base);
@@ -1081,13 +1125,14 @@
   }
   let palHistory = [], future = [];
   function pushHistory(){ if(state.palette){ palHistory.push(state.palette.map(p => ({ ...p }))); if(palHistory.length > 50) palHistory.shift(); future = []; } updateUndo(); }
-  function updateUndo(){ $('pal-undo').disabled = !palHistory.length; }
+  function updateUndo(){ $('pal-undo').disabled = !palHistory.length; $('pal-redo').disabled = !future.length; }
   function setPalette(hexes, keepLocks){
     pushHistory();
     state.palette = hexes.map(h => ({ hex: normHex(h) || '#888888', locked: !!keepLocks }));
     persist(); renderPalette();
   }
   function regenerate(){
+    if(state.palette.every(p => p.locked)){ toast('Розблокуйте хоча б один колір'); return; }
     pushHistory();
     state.palette = generatePalette(state.palette || [], state.genMode);
     persist(); renderPalette();
@@ -1098,11 +1143,73 @@
   genMode.onchange = () => { state.genMode = genMode.value; persist(); regenerate(); };
   $('gen-btn').innerHTML = svg(I.dice) + 'Нова палітра';
   $('gen-btn').onclick = regenerate;
-  $('pal-undo').innerHTML = svg(I.undo) + '<span class="hide-sm">Назад</span>';
-  $('pal-undo').onclick = () => { if(!palHistory.length) return; future.push(state.palette); state.palette = palHistory.pop(); persist(); renderPalette(); updateUndo(); };
+  $('pal-undo').innerHTML = $('pal-redo').innerHTML = svg(I.undo);
+  $('pal-undo').title = 'Скасувати зміну';
+  function travel(from, to) {
+    if(!from.length) return;
+    to.push(state.palette); state.palette = from.pop(); persist(); renderPalette();
+  }
+  $('pal-undo').onclick = () => travel(palHistory, future);
+  $('pal-redo').onclick = () => travel(future, palHistory);
+  $('pal-add').innerHTML = svg(I.plus) + '<span class="hide-sm">Додати</span>';
+  $('pal-add').onclick = () => editColor(state.palette.length);
 
   const palEl = $('pal');
   let dragFrom = null;
+  function moveColor(index, target){
+    if(index === target || target < 0 || target >= state.palette.length) return;
+    pushHistory();
+    state.palette.splice(target, 0, state.palette.splice(index, 1)[0]);
+    persist(); renderPalette();
+    palEl.children[target].querySelector('.edit-color').focus({preventScroll:true});
+  }
+  function editColor(index){
+    const adding = index === state.palette.length;
+    const p = adding ? {hex:state.base, locked:true} : state.palette[index];
+    const box = openModal('<h3>' + (adding ? 'Додати колір' : 'Колір палітри') + '</h3>' +
+      '<div class="edit-pair"><input type="color" class="native-color" aria-label="Вибрати колір">' +
+      '<input class="input" aria-label="Код HEX" maxlength="7" spellcheck="false"></div>' +
+      '<div class="edit-actions"><button class="btn" id="shift-prev">Перемістити раніше</button>' +
+      '<button class="btn" id="shift-next">Перемістити далі</button>' +
+      '<button class="btn" id="check-pair">Контраст пари</button>' +
+      '<button class="btn" id="remove-color">Видалити</button></div>' +
+      '<div class="actions"><button class="btn" data-x>Скасувати</button><button class="btn primary" data-ok>Застосувати</button></div>', 'sm');
+    const [native, field] = box.querySelectorAll('input');
+    native.value = p.hex; field.value = p.hex.toUpperCase();
+    native.oninput = () => { field.value = native.value.toUpperCase(); };
+    field.oninput = () => { const h = normHex(field.value); if(h) native.value = h; };
+    const apply = () => {
+      const hex = normHex(field.value);
+      if(!hex){ toast('Введіть 3 або 6 цифр HEX'); field.focus(); return false; }
+      closeModal();
+      if(adding || p.hex !== hex){
+        pushHistory();
+        if(adding) state.palette.push(p);
+        p.hex = hex; p.locked = true; persist(); renderPalette();
+        palEl.children[index].querySelector('.edit-color').focus({preventScroll:true});
+      }
+      return true;
+    };
+    box.querySelector('[data-ok]').onclick = apply;
+    box.querySelector('[data-x]').onclick = closeModal;
+    field.onkeydown = e => { if(e.key === 'Enter') apply(); };
+    if(adding){ box.querySelector('.edit-actions').remove(); return; }
+    $('shift-prev').disabled = index === 0;
+    $('shift-next').disabled = index === state.palette.length - 1;
+    $('shift-prev').onclick = () => { if(apply()) moveColor(index, index - 1); };
+    $('shift-next').onclick = () => { if(apply()) moveColor(index, index + 1); };
+    $('check-pair').disabled = state.palette.length < 2;
+    $('check-pair').onclick = () => {
+      if(!apply()) return;
+      state.fg = p.hex; state.bg = state.palette[index ? 0 : state.palette.length - 1].hex;
+      showTab('contrast');
+    };
+    $('remove-color').disabled = state.palette.length <= 2;
+    $('remove-color').onclick = () => {
+      closeModal(); pushHistory(); state.palette.splice(index, 1); persist(); renderPalette();
+      palEl.children[Math.min(index, state.palette.length-1)].querySelector('.edit-color').focus({preventScroll:true});
+    };
+  }
   function renderPalette(){
     if(!state.palette) state.palette = generatePalette([{}, {}, {}, {}, {}].map(() => ({})), state.genMode);
     palEl.innerHTML = '';
@@ -1112,25 +1219,19 @@
       col.style.background = p.hex; col.style.color = textOn(p.hex);
       col.draggable = true;
       col.innerHTML = `
-        <div class="lock-badge">${svg(I.lock)}</div>
         <div class="pal-tools">
-          <button class="lock" title="${p.locked ? 'Розблокувати' : 'Зафіксувати — не змінюватиметься'}">${svg(p.locked ? I.lock : I.unlock)}</button>
-          <label title="Змінити колір">${svg(I.edit)}<input type="color" value="${p.hex}"></label>
-          <button class="cp" title="Копіювати">${svg(I.copy)}</button>
-          <button class="ct" title="Перевірити контраст з першим кольором">${svg(I.contrast)}</button>
-          ${state.palette.length > 2 ? `<button class="rm" title="Прибрати">${svg(I.x)}</button>` : ''}
+          <button class="lock" title="${p.locked ? 'Розблокувати' : 'Зафіксувати колір'}" aria-pressed="${p.locked}">${svg(p.locked ? I.lock : I.unlock)}</button>
+          <button class="edit-color" title="Змінити колір, перемістити або видалити">${svg(I.wand)}</button>
         </div>
-        <button class="hex" title="Клацни, щоб скопіювати">${p.hex.toUpperCase().slice(1)}</button>
+        <button class="hex" title="Натисніть, щоб скопіювати">${p.hex.toUpperCase().slice(1)}</button>
         <div class="cname">${escapeHtml(colorName(p.hex))}</div>
         ${state.palette.length < 10 ? `<button class="pal-add" title="Додати колір сюди">${svg(I.plus, 2.5)}</button>` : ''}`;
-      col.querySelector('.lock').onclick = () => { p.locked = !p.locked; persist(); renderPalette(); };
-      const ci = col.querySelector('input[type=color]');
-      ci.oninput = () => { p.hex = ci.value; col.style.background = p.hex; col.style.color = textOn(p.hex); col.querySelector('.hex').textContent = p.hex.toUpperCase().slice(1); col.querySelector('.cname').textContent = colorName(p.hex); };
-      ci.onchange = () => { pushHistory(); p.locked = true; persist(); renderPalette(); };
-      col.querySelector('.cp').onclick = () => copy(p.hex.toUpperCase(), null, p.hex);
+      col.querySelector('.lock').onclick = () => {
+        pushHistory(); p.locked = !p.locked; persist(); renderPalette();
+        palEl.children[i].querySelector('.lock').focus({preventScroll:true});
+      };
+      col.querySelector('.edit-color').onclick = () => editColor(i);
       col.querySelector('.hex').onclick = () => copy(p.hex.toUpperCase(), null, p.hex);
-      col.querySelector('.ct').onclick = () => { state.fg = p.hex; state.bg = state.palette[0].hex === p.hex ? (state.palette[state.palette.length - 1].hex) : state.palette[0].hex; showTab('contrast'); };
-      const rm = col.querySelector('.rm'); if(rm) rm.onclick = () => { pushHistory(); state.palette.splice(i, 1); persist(); renderPalette(); };
       const add = col.querySelector('.pal-add');
       if(add) add.onclick = () => {
         pushHistory();
@@ -1140,17 +1241,19 @@
         const mid = a === b ? oklchToHex(clamp(la[0] - .12, .1, .95), la[1], la[2]) : oklchToHex((la[0] + lb[0]) / 2, (la[1] + lb[1]) / 2, la[2] + dh / 2);
         state.palette.splice(i + 1, 0, { hex: mid, locked: false }); persist(); renderPalette();
       };
+      col.addEventListener('dragend', () => { dragFrom = null; });
       col.addEventListener('dragstart', e => { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); });
       col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
       col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
       col.addEventListener('drop', e => {
         e.preventDefault(); col.classList.remove('drag-over');
         if(dragFrom == null || dragFrom === i) return;
-        pushHistory(); const [m] = state.palette.splice(dragFrom, 1); state.palette.splice(i, 0, m); dragFrom = null; persist(); renderPalette();
+        moveColor(dragFrom, i); dragFrom = null;
       });
       palEl.appendChild(col);
     });
-    renderCB(); updateUndo(); renderDock();
+    $('pal-add').disabled = state.palette.length >= 10;
+    renderCB(); updateUndo(); renderDock(); requestExample();
     if(state.tab === 'contrast') renderMatrix();
   }
   function renderCB(){
@@ -1169,35 +1272,69 @@
     let list = [];
     try{ list = JSON.parse(localStorage.getItem(LIB_KEY) || '[]') || []; }catch(e){}
     // older versions stored a single base colour per entry
-    return list.map(p => p.colors ? p : { id: p.id, name: p.name, colors: [.94, .8, .62, .46, .3].map(l => { const [, C, H] = hexToOklch(p.hex || '#4f6bf4'); return oklchToHex(l, C, H); }), created: p.created });
+    if(!Array.isArray(list)) return [];
+    return list.filter(p => p && (Array.isArray(p.colors) ? p.colors.length && p.colors.every(normHex) : normHex(p.hex)))
+      .map(p => p.colors ? {...p, colors:p.colors.slice(0, 10).map(normHex)} : { id: p.id, name: p.name, colors: [.94, .8, .62, .46, .3].map(l => { const [, C, H] = hexToOklch(normHex(p.hex)); return oklchToHex(l, C, H); }), created: p.created });
   }
-  function saveLib(list){ try{ localStorage.setItem(LIB_KEY, JSON.stringify(list)); }catch(e){ toast('Не вдалося зберегти'); } }
+  function saveLib(list){ try{ localStorage.setItem(LIB_KEY, JSON.stringify(list)); return true; }catch(e){ toast('Не вдалося зберегти. Спробуйте ще раз або експортуйте палітру.', null, 4000); return false; } }
   function renderLibrary(){
     const el = $('library'), list = loadLib(); el.innerHTML = '';
-    if(!list.length){ el.innerHTML = '<p class="hint" style="grid-column:1/-1">Тут з’являться збережені палітри. Натисни «Зберегти», щоб додати поточну.</p>'; return; }
+    if(!list.length){ el.innerHTML = '<p class="hint" style="grid-column:1/-1">Тут з’являться збережені палітри. Натисніть «Зберегти», щоб додати поточну.</p>'; return; }
     list.forEach(p => {
       const it = document.createElement('div'); it.className = 'lib-item'; it.title = 'Відкрити палітру';
       it.innerHTML = `<div class="lib-strip">${p.colors.map(c => `<span style="background:${c}"></span>`).join('')}</div><div class="lib-name">${escapeHtml(p.name)}</div><button class="lib-del" title="Видалити">${svg(I.trash)}</button>`;
+      it.tabIndex = 0; it.setAttribute('role', 'button');
+      it.onkeydown = e => { if(e.target === it && ['Enter',' '].includes(e.key)){ e.preventDefault(); it.click(); } };
       it.onclick = e => { if(e.target.closest('.lib-del')) return; setPalette(p.colors); toast('Палітру відкрито'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-      it.querySelector('.lib-del').onclick = e => { e.stopPropagation(); saveLib(loadLib().filter(x => x.id !== p.id)); renderLibrary(); toast('Палітру видалено'); };
+      it.querySelector('.lib-del').onclick = e => {
+        e.stopPropagation();
+        const box = openModal('<h3>Видалити палітру?</h3><p class="hint">«' + escapeHtml(p.name) +
+          '» зникне з цього браузера.</p><div class="actions"><button class="btn" data-x>Скасувати</button>' +
+          '<button class="btn primary" data-ok>Видалити</button></div>', 'sm');
+        box.querySelector('[data-x]').onclick = closeModal;
+        box.querySelector('[data-ok]').onclick = () => {
+          if(!saveLib(loadLib().filter(x => x.id !== p.id))) return;
+          closeModal(); renderLibrary(); toast('Палітру видалено');
+          ($('library').querySelector('.lib-item') || $('top-save')).focus({preventScroll:true});
+        };
+      };
       el.appendChild(it);
     });
   }
-  $('pal-save').innerHTML = svg(I.save) + '<span class="hide-sm">Зберегти</span>';
-  $('pal-save').onclick = () => {
+  $('top-save').onclick = () => {
     const list = loadLib();
     const def = 'Палітра ' + (list.length + 1);
-    const box = openModal(`<h3>Зберегти палітру</h3><div style="display:flex;height:46px;border-radius:10px;overflow:hidden;margin:12px 0">${state.palette.map(p => `<span style="flex:1;background:${p.hex}"></span>`).join('')}</div>
-      <input class="input" id="lib-name" value="${escapeHtml(def)}" maxlength="40" style="width:100%;font-family:Inter,sans-serif">
+    const box = openModal(`<h3>Зберегти палітру</h3><p class="hint">Палітра залишиться в цьому браузері у розділі «Мої палітри».</p><div style="display:flex;height:46px;border-radius:10px;overflow:hidden;margin:12px 0">${state.palette.map(p => `<span style="flex:1;background:${p.hex}"></span>`).join('')}</div>
+      <input class="input" id="lib-name" value="${escapeHtml(def)}" maxlength="40" style="width:100%;font-family:inherit" aria-label="Назва палітри">
       <div class="actions"><button class="btn" data-x>Скасувати</button><button class="btn primary" data-ok>Зберегти</button></div>`, 'sm');
     const inp = box.querySelector('#lib-name');
+    const colors = state.palette.map(p => p.hex);
+    if(state.tab === 'picker' && !colors.includes(state.base) && colors.length < 10){
+      const option = document.createElement('label');
+      option.className = 'include-base';
+      option.innerHTML = '<input type="checkbox" checked> Додати вибраний колір ' + state.base.toUpperCase();
+      const extra = document.createElement('span');
+      extra.style.cssText = 'flex:1;background:' + state.base;
+      inp.previousElementSibling.appendChild(extra);
+      inp.before(option);
+      const update = () => {
+        extra.hidden = !option.firstChild.checked;
+        if(extra.hidden) colors.pop(); else colors.push(state.base);
+      };
+      option.firstChild.onchange = update;
+      update();
+    }
     const ok = () => {
-      const l = loadLib(); l.unshift({ id: Date.now().toString(36), name: inp.value.trim() || def, colors: state.palette.map(p => p.hex), created: Date.now() });
-      saveLib(l.slice(0, 60)); closeModal(); renderLibrary(); toast('Палітру збережено');
+      const l = loadLib(); l.unshift({ id: Date.now().toString(36), name: inp.value.trim() || def, colors, created: Date.now() });
+      if(!saveLib(l)) return;
+      if(colors.length > state.palette.length){
+        pushHistory(); state.palette.push({hex:state.base, locked:true}); persist(); renderDock();
+      }
+      closeModal(); renderLibrary(); toast('Палітру збережено');
     };
     box.querySelector('[data-x]').onclick = closeModal; box.querySelector('[data-ok]').onclick = ok;
     inp.addEventListener('keydown', e => { if(e.key === 'Enter') ok(); });
-    setTimeout(() => inp.select(), 0);
+    inp.select();
   };
 
   // export
@@ -1217,8 +1354,8 @@
     hexes.forEach((h, i) => {
       g.fillStyle = h; g.fillRect(i * w, 0, w + 1, H);
       g.fillStyle = textOn(h); g.textAlign = 'center';
-      g.font = '700 38px "JetBrains Mono", monospace'; g.fillText(h.toUpperCase(), i * w + w / 2, H - 90);
-      g.font = '500 26px Inter, sans-serif'; g.globalAlpha = .8; g.fillText(colorName(h), i * w + w / 2, H - 50); g.globalAlpha = 1;
+      g.font = '700 38px "JetBrains Mono", monospace'; g.fillText(h.toUpperCase(), i * w + w / 2, H - 90, w - 18);
+      g.font = '500 26px Inter, sans-serif'; g.globalAlpha = .8; g.fillText(colorName(h), i * w + w / 2, H - 50, w - 18); g.globalAlpha = 1;
     });
     return new Promise(r => c.toBlob(r, 'image/png'));
   }
@@ -1226,7 +1363,7 @@
   $('pal-export').onclick = () => {
     let kind = 'css';
     const KINDS = { css:'CSS', scss:'SCSS', tailwind:'Tailwind', json:'JSON', list:'Список', link:'Посилання' };
-    const box = openModal(`<h3>Експорт палітри</h3><p class="hint" style="margin-bottom:12px">Скопіюй код у свій проєкт або збережи картинку для презентації.</p>
+    const box = openModal(`<h3>Експорт палітри</h3><p class="hint" style="margin-bottom:12px">Скопіюйте код у свій проєкт або збережіть картинку для презентації.</p>
       <div class="seg" id="ex-kind">${Object.entries(KINDS).map(([k, v]) => `<button data-k="${k}">${v}</button>`).join('')}</div>
       <div class="code-box" id="ex-code" style="margin-top:12px;max-height:240px;overflow:auto"></div>
       <div class="actions"><button class="btn" id="ex-png">${svg(I.image)}Картинка PNG</button><button class="btn primary" id="ex-copy">${svg(I.copy)}Копіювати</button></div>`);
@@ -1254,14 +1391,14 @@
       };
       el.appendChild(b);
     });
-    $('dock-add').disabled = (state.palette || []).length >= 10;
+    el.classList.toggle('many', state.palette.length > 7);
   }
-  $('dock-add').innerHTML = svg(I.plus, 2.2);
-  $('dock-add').onclick = () => $('to-palette-btn').click();
-  $('dock-export').innerHTML = svg(I.download) + 'Експорт';
+  $('dock-open').innerHTML = svg(I.palette) + '<span class="hide-sm">Моя палітра</span>';
+  $('dock-open').onclick = () => showTab('palette');
+  $('dock-export').innerHTML = svg(I.download) + '<span class="hide-sm">Експорт</span>';
+  $('dock-export').title = 'Експортувати палітру';
   $('dock-export').onclick = () => $('pal-export').click();
-  $('top-save').innerHTML = svg(I.save) + '<span class="hide-sm">Зберегти палітру</span>';
-  $('top-save').onclick = () => $('pal-save').click();
+  $('top-save').innerHTML = svg(I.save) + '<span>Зберегти</span>';
 
   // =====================================================================
   // CONTRAST TAB
@@ -1301,10 +1438,10 @@
     const pb = $('preview-box'); pb.style.background = bg; pb.style.color = fg;
     const r = contrast(fg, bg);
     $('ratio-num').textContent = (Math.floor(r * 100) / 100).toFixed(2) + ':1';
-    const v = r >= 7 ? ['Чудово', 'Легко читається всіма, навіть дрібний текст', 'var(--success)']
+    const v = r >= 7 ? ['Чудово', 'Високий контраст для звичайного тексту (AAA)', 'var(--success)']
       : r >= 4.5 ? ['Добре', 'Підходить для звичайного тексту (рівень AA)', 'var(--success)']
       : r >= 3 ? ['Лише для великого тексту', 'Заголовки від 24px або жирний від 19px. Для звичайного тексту замало', 'var(--warn)']
-      : ['Погано читається', 'Текст зливається з фоном — зміни один з кольорів', 'var(--danger)'];
+      : ['Погано читається', 'Текст зливається з фоном — змініть один з кольорів', 'var(--danger)'];
     $('verdict').innerHTML = `<span style="color:${v[2]}">${v[0]}</span><small>${v[1]}</small>`;
     $('ratio-num').style.color = v[2];
     const B = (ok, t, s) => `<div class="badge ${ok ? 'pass' : 'fail'}">${svg(ok ? I.check : I.cross, 2.6)}<div>${t}<small>${s}</small></div></div>`;
@@ -1333,7 +1470,7 @@
   function renderMatrix(){
     const hexes = (state.palette || []).map(p => p.hex);
     const t = $('matrix');
-    if(hexes.length < 2){ t.innerHTML = '<tr><td class="hint">Створи палітру на вкладці «Палітра»</td></tr>'; return; }
+    if(hexes.length < 2){ t.innerHTML = '<tr><td class="hint">Створіть палітру на вкладці «Палітра»</td></tr>'; return; }
     let html = '<tr><th></th>' + hexes.map(h => `<th title="Фон ${h}"><span style="background:${h}"></span></th>`).join('') + '</tr>';
     hexes.forEach(f => {
       html += `<tr><th title="Текст ${f}"><span style="background:${f}"></span></th>`;
@@ -1345,6 +1482,11 @@
       html += '</tr>';
     });
     t.innerHTML = html;
+    t.querySelectorAll('td[data-f]').forEach(td => {
+      td.tabIndex = 0; td.setAttribute('role','button');
+      td.setAttribute('aria-label', td.dataset.f + ' на ' + td.dataset.b + ', ' + td.textContent);
+      td.onkeydown = e => { if(['Enter',' '].includes(e.key)){ e.preventDefault(); td.click(); } };
+    });
     t.querySelectorAll('td[data-f]').forEach(td => td.onclick = () => { setPair(td.dataset.f, td.dataset.b); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
   onShow.contrast = () => { if(!state.palette) renderPalette(); renderContrast(); };
@@ -1357,7 +1499,12 @@
     ['#0f172a', '#334155'], ['#ff9a9e', '#fecfef'], ['#a1c4fd', '#c2e9fb'], ['#43e97b', '#38f9d7'],
     ['#fa709a', '#fee140'], ['#30cfd0', '#330867'], ['#f6d365', '#fda085'], ['#667eea', '#764ba2']
   ];
-  let grad = state.grad && Array.isArray(state.grad.stops) ? state.grad : { type: 'linear', angle: 135, stops: [{ c: '#4f6bf4', p: 0 }, { c: '#a855f7', p: 100 }] };
+  const savedGrad = state.grad;
+  const validGrad = savedGrad && ['linear', 'radial', 'conic'].includes(savedGrad.type)
+    && Number.isFinite(savedGrad.angle) && Array.isArray(savedGrad.stops) && savedGrad.stops.length >= 2
+    && savedGrad.stops.every(s => s && normHex(s.c) && Number.isFinite(s.p) && s.p >= 0 && s.p <= 100);
+  let grad = validGrad ? { type:savedGrad.type, angle:clamp(savedGrad.angle,0,360),
+    stops:savedGrad.stops.map(s => ({c:normHex(s.c), p:s.p})) } : { type: 'linear', angle: 135, stops: [{ c: '#4f6bf4', p: 0 }, { c: '#a855f7', p: 100 }] };
   let activeStop = 0;
   const gradCss = () => {
     const stops = grad.stops.slice().sort((a, b) => a.p - b.p).map(s => `${s.c} ${Math.round(s.p)}%`).join(', ');
@@ -1391,8 +1538,8 @@
         e.stopPropagation(); activeStop = i; k.setPointerCapture(e.pointerId);
         bar.querySelectorAll('.stop-knob').forEach((x, j) => x.classList.toggle('active', j === i));
         const mv = ev => { const r = bar.getBoundingClientRect(); s.p = Math.round(clamp((ev.clientX - r.left) / r.width * 100, 0, 100)); k.style.left = s.p + '%'; renderGradient(true); syncStopRow(i); };
-        const up = () => { k.removeEventListener('pointermove', mv); k.removeEventListener('pointerup', up); renderGradient(); };
-        k.addEventListener('pointermove', mv); k.addEventListener('pointerup', up);
+        const up = () => { k.removeEventListener('pointermove', mv); k.removeEventListener('pointerup', up); k.removeEventListener('pointercancel', up); renderGradient(); };
+        k.addEventListener('pointermove', mv); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up);
       });
       bar.appendChild(k);
     });
@@ -1402,6 +1549,9 @@
       row.innerHTML = `<input type="color" class="native-color" value="${s.c}"><input class="input" value="${s.c.toUpperCase()}" maxlength="7"><input type="range" min="0" max="100" value="${s.p}"><span class="mono" style="font-size:12px;font-weight:700">${s.p}%</span>
         <button class="icon-btn" title="Прибрати" ${grad.stops.length <= 2 ? 'disabled style="opacity:.3"' : ''}>${svg(I.x)}</button>`;
       const [nc, hx, rg] = row.querySelectorAll('input');
+      nc.setAttribute('aria-label', 'Колір ' + (i+1));
+      hx.setAttribute('aria-label', 'HEX ' + (i+1));
+      rg.setAttribute('aria-label', 'Позиція ' + (i+1));
       nc.oninput = () => { s.c = nc.value; hx.value = s.c.toUpperCase(); renderGradient(true); bar.querySelectorAll('.stop-knob span')[i].style.background = s.c; };
       hx.oninput = () => { const h = normHex(hx.value); if(h){ s.c = h; nc.value = h; renderGradient(true); bar.querySelectorAll('.stop-knob span')[i].style.background = h; } };
       rg.oninput = () => { s.p = +rg.value; row.querySelector('span').textContent = s.p + '%'; bar.querySelectorAll('.stop-knob')[i].style.left = s.p + '%'; renderGradient(true); };
@@ -1418,7 +1568,7 @@
     const st = grad.stops.slice().sort((a, b) => a.p - b.p);
     let a = st[0], b = st[st.length - 1];
     for(let i = 0; i < st.length - 1; i++) if(p >= st[i].p && p <= st[i + 1].p){ a = st[i]; b = st[i + 1]; break; }
-    const t = b.p === a.p ? 0 : (p - a.p) / (b.p - a.p), A = hexToRgb(a.c), Bc = hexToRgb(b.c);
+    const t = b.p === a.p ? 0 : clamp((p - a.p) / (b.p - a.p), 0, 1), A = hexToRgb(a.c), Bc = hexToRgb(b.c);
     grad.stops.push({ c: rgbToHex(...A.map((v, k) => v + (Bc[k] - v) * t)), p });
     activeStop = grad.stops.length - 1; renderGradient();
   });
@@ -1452,7 +1602,7 @@
   };
   const presetsEl = $('grad-presets');
   GRAD_PRESETS.forEach(p => {
-    const b = document.createElement('button');
+    const b = document.createElement('button'); b.title = 'Градієнт ' + p.join(' → ');
     b.style.background = `linear-gradient(135deg, ${p.join(', ')})`;
     b.onclick = () => { grad.stops = p.map((c, i) => ({ c, p: Math.round(i / (p.length - 1) * 100) })); activeStop = 0; renderGradient(); };
     presetsEl.appendChild(b);
@@ -1467,9 +1617,11 @@
   function loadImage(file){
     if(!file || !/^image\//.test(file.type)){ toast('Це не картинка'); return; }
     const url = URL.createObjectURL(file), img = new Image();
+    loadImage.latest = url;
     img.onload = () => {
+      if(loadImage.latest !== url){ URL.revokeObjectURL(url); return; }
       const max = 1400, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-      imgCanvas.width = Math.round(img.naturalWidth * k); imgCanvas.height = Math.round(img.naturalHeight * k);
+      imgCanvas.width = Math.max(1, Math.round(img.naturalWidth * k)); imgCanvas.height = Math.max(1, Math.round(img.naturalHeight * k));
       imgCtx.drawImage(img, 0, 0, imgCanvas.width, imgCanvas.height);
       URL.revokeObjectURL(url);
       imgLoaded = true; picked = [];
@@ -1488,13 +1640,20 @@
     tg.drawImage(imgCanvas, 0, 0, w, h);
     const d = tg.getImageData(0, 0, w, h).data, pts = [];
     for(let i = 0; i < d.length; i += 4) if(d[i + 3] > 200) pts.push(rgbToOklab(d[i], d[i + 1], d[i + 2]));
-    if(!pts.length) return;
+    $('img-to-palette').disabled = !pts.length;
+    if(!pts.length){
+      extracted = [];
+      $('extracted').textContent = 'Немає достатньо непрозорих пікселів. Виберіть колір піпеткою або інше фото.';
+      return;
+    }
     // k-means++ in OKLab
     const dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
     const cents = [pts[Math.floor(Math.random() * pts.length)].slice()];
     while(cents.length < k){
       const ds = pts.map(p => Math.min(...cents.map(c => dist(p, c))));
-      const sum = ds.reduce((a, b) => a + b, 0); let r = Math.random() * sum, i = 0;
+      const sum = ds.reduce((a, b) => a + b, 0);
+      if(sum < 1e-10) break;
+      let r = Math.random() * sum, i = 0;
       while(i < ds.length - 1 && (r -= ds[i]) > 0) i++;
       cents.push(pts[i].slice());
     }
@@ -1515,16 +1674,17 @@
       const b = document.createElement('button');
       b.style.background = e.hex; b.style.color = textOn(e.hex); b.style.flex = String(Math.max(.6, e.share * 6));
       b.innerHTML = `${e.hex.toUpperCase()}<small>${Math.round(e.share * 100)}%</small>`;
-      b.title = 'Клацни — скопіювати'; b.onclick = () => copy(e.hex.toUpperCase(), null, e.hex);
+      b.title = 'Натисніть — скопіювати'; b.onclick = () => copy(e.hex.toUpperCase(), null, e.hex);
       el.appendChild(b);
     });
   }
   $('img-count').onchange = () => { if(imgLoaded) extract(); };
   function renderPicked(){
     const el = $('picked'); el.innerHTML = '';
-    if(!picked.length){ el.innerHTML = '<span class="hint">Клацни на фото, щоб узяти колір</span>'; return; }
+    $('picked-use').classList.toggle('hidden', picked.length < 2);
+    if(!picked.length){ el.innerHTML = '<span class="hint">Натисніть на фото, щоб узяти колір</span>'; return; }
     picked.forEach(h => {
-      const b = document.createElement('button'); b.style.background = h; b.title = h.toUpperCase() + ' — клацни, щоб скопіювати';
+      const b = document.createElement('button'); b.style.background = h; b.title = h.toUpperCase() + ' — натисніть, щоб скопіювати';
       b.onclick = () => copy(h.toUpperCase(), null, h); el.appendChild(b);
     });
   }
@@ -1535,7 +1695,13 @@
     if(x < 0 || y < 0 || x >= imgCanvas.width || y >= imgCanvas.height) return null;
     return { x, y };
   }
-  imgCanvas.addEventListener('pointermove', e => {
+  function hideLoupe(){ loupe.style.display = loupeLabel.style.display = 'none'; }
+  imgCanvas.addEventListener('pointerdown', e => {
+    if(e.isPrimary && e.button === 0){ imgCanvas.setPointerCapture(e.pointerId); magnify(e); }
+  });
+  imgCanvas.addEventListener('pointermove', magnify);
+  function magnify(e){
+    if(!e.isPrimary) return;
     const p = pixelAt(e); if(!p){ loupe.style.display = loupeLabel.style.display = 'none'; return; }
     loupeCtx.imageSmoothingEnabled = false;
     loupeCtx.clearRect(0, 0, 11, 11);
@@ -1543,14 +1709,22 @@
     loupeCtx.strokeStyle = 'rgba(255,255,255,.9)'; loupeCtx.lineWidth = .15; loupeCtx.strokeRect(5, 5, 1, 1);
     const [r, g, b] = imgCtx.getImageData(p.x, p.y, 1, 1).data;
     const hex = rgbToHex(r, g, b);
-    loupe.style.display = 'block'; loupe.style.left = (e.clientX + 18) + 'px'; loupe.style.top = (e.clientY - 110) + 'px';
-    loupeLabel.style.display = 'block'; loupeLabel.textContent = hex.toUpperCase(); loupeLabel.style.left = (e.clientX + 66) + 'px'; loupeLabel.style.top = (e.clientY - 8) + 'px';
-  });
-  imgCanvas.addEventListener('pointerleave', () => { loupe.style.display = loupeLabel.style.display = 'none'; });
-  imgCanvas.addEventListener('click', e => {
+    const x = clamp(e.clientX + 18, 6, innerWidth - 104);
+    const y = e.clientY > 144 ? e.clientY - 136 : e.clientY + 20;
+    loupe.style.display = 'block'; loupe.style.left = x + 'px'; loupe.style.top = y + 'px';
+    loupeLabel.style.display = 'block'; loupeLabel.textContent = hex.toUpperCase();
+    loupeLabel.style.left = (x+48) + 'px'; loupeLabel.style.top = (y+100) + 'px';
+  }
+  imgCanvas.addEventListener('pointerleave', hideLoupe);
+  imgCanvas.addEventListener('pointercancel', hideLoupe);
+  imgCanvas.addEventListener('pointerup', e => {
+    if(!e.isPrimary || e.button !== 0) return;
+    hideLoupe();
     const p = pixelAt(e); if(!p) return;
-    const [r, g, b] = imgCtx.getImageData(p.x, p.y, 1, 1).data, hex = rgbToHex(r, g, b);
-    picked = [hex, ...picked.filter(x => x !== hex)].slice(0, 16); renderPicked();
+    const [r, g, b, a] = imgCtx.getImageData(p.x, p.y, 1, 1).data;
+    if(!a) return toast('Ця ділянка прозора');
+    const hex = rgbToHex(r, g, b);
+    picked = [hex, ...picked.filter(x => x !== hex)].slice(0, 10); renderPicked();
     state.base = hex; persist();
     copy(hex.toUpperCase(), 'Взято ' + hex.toUpperCase() + ' (скопійовано)', hex);
   });
@@ -1567,35 +1741,41 @@
   });
   document.addEventListener('paste', e => {
     const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
-    if(!item) return;
+    if(!item || !modalEl.classList.contains('hidden')) return;
     e.preventDefault(); showTab('image'); loadImage(item.getAsFile());
   });
-  $('img-to-palette').innerHTML = svg(I.palette) + 'Зробити палітрою';
+  $('img-to-palette').innerHTML = svg(I.palette) + 'Взяти головні кольори';
   $('img-to-palette').onclick = () => {
-    const cols = (picked.length >= 3 ? picked.slice(0, 8) : extracted.map(e => e.hex)).slice();
-    // order from light to dark so the palette reads well
+    if(!extracted.length) return;
+    const cols = extracted.map(e => e.hex);
     cols.sort((a, b) => hexToOklch(b)[0] - hexToOklch(a)[0]);
     setPalette(cols); showTab('palette'); toast('Палітру з фото створено');
+  };
+  $('picked-use').onclick = () => {
+    setPalette(picked.slice(0, 10).reverse()); showTab('palette'); toast('Відкрито кольори з піпетки');
   };
 
   // =====================================================================
   // KEYS, LINKS, START
   // =====================================================================
   document.addEventListener('keydown', e => {
+    if(e.defaultPrevented) return;
     if(e.key === 'Escape'){ closeModal(); return; }
     if(!modalEl.classList.contains('hidden')) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if(tag === 'input' || tag === 'select' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(tag === 'button') return;
     if(e.code === 'Space' && state.tab === 'palette'){ e.preventDefault(); regenerate(); }
     else if(e.code === 'Space' && state.tab === 'picker'){ e.preventDefault(); $('random-btn').click(); }
     else if(e.code === 'Space' && state.tab === 'gradient'){ e.preventDefault(); $('grad-random').click(); }
   });
 
   function readHash(){
-    const m = location.hash.match(/^#palette=([0-9a-f-]+)/i);
+    const m = location.hash.match(/^#palette=([0-9a-f-]+)$/i);
     if(!m) return false;
-    const cols = m[1].split('-').map(normHex).filter(Boolean).slice(0, 10);
-    palHistory.length = 0;
+    const cols = m[1].split('-').map(normHex);
+    if(cols.length > 10 || cols.some(c => !c)) return false;
+    palHistory.length = future.length = 0;
     if(cols.length){ state.palette = cols.map(h => ({ hex: h, locked: false })); persist(); }
     window.history.replaceState(null, '', location.pathname + location.search);
     return cols.length > 0;
@@ -1603,8 +1783,111 @@
   window.addEventListener('hashchange', () => { if(readHash()){ showTab('palette'); toast('Відкрито палітру з посилання'); } });
   window.addEventListener('resize', () => { if(state.tab === 'picker') drawSV(); });
 
+  // Приклади для одного кольору й для палітри використовують те саме полотно.
+  const ideas = [
+    ['Сутінки', ['#b3a5ff','#ffbdac','#7061df','#463a99','#201c51']],
+    ['Морська хвиля', ['#bcf1e9','#ffe7ae','#31bcb7','#087b92','#093753']],
+    ['Лісова стежка', ['#daeaad','#ffcd84','#79ae74','#30766e','#143d45']],
+    ['Персиковий сад', ['#ffe1ad','#ffb096','#fa7371','#b53c67','#592658']],
+    ['Космос', ['#65def1','#f98efe','#9655f6','#4b31b7','#171844']],
+    ['Лимонад', ['#eff1b4','#ffd35c','#ff8c5e','#c34958','#6b323f']],
+    ['Північ', ['#d5e8ff','#8bbfff','#4183e9','#26488e','#122049']],
+    ['Лаванда', ['#f8dafe','#edacdf','#ba86e9','#7552b5','#38296a']]
+  ];
+  for(const target of [$('ideas'), $('pal-ideas')]){
+    for(const [title, colors] of ideas){
+      const b = document.createElement('button');
+      b.title = 'Відкрити палітру «' + title + '»';
+      b.innerHTML = '<span class="lib-strip">' + colors.map(h => '<span style="background:' + h + '"></span>').join('') + '</span>' + title;
+      b.onclick = () => {
+        setPalette(colors); showTab('palette'); window.scrollTo(0,0);
+        toast('Відкрито палітру «' + title + '»');
+      };
+      target.appendChild(b);
+    }
+  }
+  const example = $('example'), exampleType = $('example-type');
+  const slot = $('scene-slot');
+  slot.classList.add('example-card');
+  slot.innerHTML = '<div class="card-title"><h2>У дизайні</h2><span class="grow"></span></div>';
+  $('example-png').innerHTML = svg(I.download);
+  let exampleFrame;
+  function paintExample(){
+    cancelAnimationFrame(exampleFrame);
+    const multi = state.tab === 'palette';
+    if(!multi && state.tab !== 'picker') return;
+    const holder = multi ? slot : $('picker-scene');
+    if(holder !== example.parentElement){
+      holder.querySelector('.card-title').append(exampleType, $('example-png'));
+      holder.querySelector('.card-title').after(example);
+    }
+    const [L, C, H] = hexToOklch(state.base);
+    const colors = multi ? Array.from({length:5}, (_, i) => state.palette[Math.round(i * (state.palette.length - 1) / 4)].hex)
+      : [oklchToHex(.81, C * .55, H + 10), '#ffbfaa', state.base,
+         oklchToHex(Math.max(.2, L * .73), C * .8, H), oklchToHex(Math.max(.12, L * .45), C * .5, H)];
+    drawColorExample(example, exampleType.value, colors, textOn);
+  }
+  function requestExample(){
+    cancelAnimationFrame(exampleFrame);
+    exampleFrame = requestAnimationFrame(paintExample);
+  }
+  document.fonts.ready.then(requestExample);
+  exampleType.onchange = paintExample;
+  $('example-png').onclick = () => {
+    paintExample();
+    example.toBlob(blob => blob ? download(blob, exampleType.value + '.png') : toast('Не вдалося створити PNG'));
+  };
+  $('demo-photo').onclick = () => {
+    const c = document.createElement('canvas');
+    c.width = 1000; c.height = 500;
+    drawColorExample(c, 'landscape', ideas[1][1], textOn);
+    c.toBlob(loadImage);
+  };
+  $('sample-text').oninput = e => {
+    $('preview-box').querySelector('h3').textContent = e.target.value.trim() || 'Заголовок уроку';
+  };
+  $('grad-palette').onclick = () => {
+    if(state.palette.length < 2) return toast('Додайте ще один колір у палітру');
+    grad.stops = state.palette.map(({hex}, i) => ({c:hex, p:Math.round(i * 100 / (state.palette.length - 1))}));
+    activeStop = 0; renderGradient();
+  };
+  for(const el of [svBox, hueBar, wheel]){
+    el.onkeydown = e => {
+      const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
+      const dy = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown');
+      if(!dx && !dy) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      if(el === wheel){
+        hsv[0] = (hsv[0] + dx * step + 360) % 360;
+        hsv[1] = clamp(hsv[1] + dy * step / 100, 0, 1);
+        if(!hsv[2]) hsv[2] = 1;
+      }
+      else if(el === hueBar) hsv[0] = clamp(hsv[0] + (dx + dy) * step, 0, 360);
+      else {
+        hsv[1] = clamp(hsv[1] + dx * step / 100, 0, 1);
+        hsv[2] = clamp(hsv[2] + dy * step / 100, 0, 1);
+      }
+      setBase(rgbToHex(...hsvToRgb(...hsv)), true);
+    };
+  }
+  document.addEventListener('keydown', e => {
+    if(!modalEl.classList.contains('hidden') || state.tab !== 'palette' || !(e.metaKey || e.ctrlKey)
+        || e.target.closest('input,select,textarea') || !['KeyZ','KeyY'].includes(e.code)) return;
+    e.preventDefault();
+    $(e.shiftKey || e.code === 'KeyY' ? 'pal-redo' : 'pal-undo').click();
+  });
+  if(!TABS.some(t => t.id === state.tab)) state.tab = 'picker';
+  if(!Object.hasOwn(HARMONIES, state.harmony)) state.harmony = 'analogous';
+  if(!Object.hasOwn(GEN_MODES, state.genMode)) genMode.value = state.genMode = 'auto';
+
+
+  for(const [id, label] of Object.entries({
+    'fg-hex':'HEX тексту', 'fg-color':'Колір тексту', 'bg-hex':'HEX фону', 'bg-color':'Колір фону',
+    'gen-mode':'Стиль палітри', 'img-count':'Кількість кольорів', 'grad-angle':'Кут градієнта'
+  })) $(id).setAttribute('aria-label', label);
   const fromLink = readHash();
-  if(!state.palette) state.palette = generatePalette([{}, {}, {}, {}, {}], state.genMode);
+  if(!state.palette) state.palette = ideas[0][1].map(hex => ({hex, locked:false}));
   showTab(fromLink ? 'palette' : state.tab);
   if(fromLink) toast('Відкрито палітру з посилання');
   window.__colorTool = { state, contrast, oklchToHex, hexToOklch, simulate, colorName };
