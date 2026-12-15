@@ -481,7 +481,6 @@ body.phone .formatRow button{min-height:44px}
 body.phone:not(.land) .exportLayout{grid-template-columns:1fr;gap:12px}
 body.phone:not(.land) #previewImg{height:18dvh;flex:none}
 body.phone #exportModal .modal{border-radius:18px 18px 0 0;padding:16px 14px calc(12px + env(safe-area-inset-bottom))}
-body.phone #exportModal .modal-actions{position:sticky;bottom:0;background:var(--surface);padding:6px 0}
 body.phone #exportModal .modal-actions .btn{flex:1;padding:0 5px}
 .ad-filters{max-width:clamp(235px,100vw - 695px,1250px);scroll-snap-type:x proximity}
 .ad-f,.ap-filter{scroll-snap-align:center}
@@ -997,11 +996,12 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
 <link rel="stylesheet" href="shared/tool-ui.css">
+<link rel="stylesheet" href="snap-ui.css">
 </head>
 <body>
 <header class="topbar">
   <img class="brand-mark" width="32" height="32" src="icons/snap-editor.svg" alt="">
-  <span class="doc-name">Редактор фото</span><span class="doc-meta" id="stMeta"></span>
+  <span class="doc-name">Snap Editor</span><span class="doc-meta" id="stMeta"></span>
   <div class="grow"></div>
   <div id="quickZoom">
     <button data-act="zoomOut" aria-label="Зменшити"><span data-icon="minus"></span></button>
@@ -1030,6 +1030,7 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
     <button class="rb-tab" role="tab" data-rtab="image">Зображення</button>
     <button class="rb-tab" role="tab" data-rtab="view">Вигляд</button>
   </div>
+  <button id="searchTools" aria-label="Знайти інструмент" aria-haspopup="dialog" data-tip="Усі інструменти" data-kbd="Alt+Q"><span data-icon="search"></span><span>Інструменти</span><kbd>Alt Q</kbd></button>
   <div id="photoSpace">
     <button id="roomBtn" aria-pressed="false" title="Сховати інструменти малювання й переміщати фото мишею"><span data-icon="fit"></span><span>Більше місця</span></button>
   </div>
@@ -1151,18 +1152,35 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
     <div id="scene"><div id="framePrev" aria-hidden="true"></div><canvas id="canvas" width="0" height="0"></canvas></div>
     <div class="empty" id="empty">
       <div class="empty-card">
-        <svg class="welcome-art" viewBox="0 0 220 106" aria-hidden="true">
-          <g transform="rotate(-9 108 54)"><rect x="45" y="13" width="116" height="76" rx="10" fill="#ffce89"/></g>
-          <rect x="58" y="14" width="116" height="78" rx="10" fill="#fffaf1" stroke="#ce833a" stroke-width="2"/>
-          <rect x="65" y="21" width="102" height="64" rx="5" fill="#ffedd8"/>
-          <circle cx="139" cy="38" r="10" fill="#ffc947"/>
-          <path d="M65 69 95 37 135 85H70Q65 85 65 80" fill="#e49848"/>
-          <path d="M88 85 123 52 143 69 155 58 167 69V80Q167 85 162 85Z" fill="#a85412"/>
-          <path d="M25 72Q23 38 67 43M56 30 69 43 54 52" stroke="#ee654e" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="5"/>
-          <g transform="rotate(9 174 77)"><rect x="155" y="57" width="40" height="40" rx="10" fill="#653310"/><path d="M165 69H185M175 69V86M170 86H180" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></g>
+        <div class="welcome-picture">
+        <svg class="welcome-art" viewBox="0 0 360 306" aria-hidden="true">
+          <defs>
+            <linearGradient id="skySnap" x2="0" y2="1"><stop stop-color="#ffd198"/><stop offset="1" stop-color="#fff0c0"/></linearGradient>
+            <clipPath id="cropSnap"><rect x="65" y="59" width="225" height="178" rx="12"/></clipPath>
+          </defs>
+          <rect x="52" y="48" width="247" height="201" rx="16" fill="#b97438" opacity=".32" transform="rotate(-10 175 148)"/>
+          <g transform="rotate(4 177 148)">
+            <rect x="55" y="49" width="245" height="198" rx="19" fill="white"/>
+            <g clip-path="url(#cropSnap)">
+              <rect x="65" y="59" width="225" height="178" fill="url(#skySnap)"/>
+              <circle cx="225" cy="113" r="31" fill="#fff9de"/>
+              <path d="M65 142l45-39 51 48 32-21 44 26 53-56v140H65" fill="#dc8246"/>
+              <path d="M65 162l77-73 73 80 43-36 32 28v90H65" fill="#b4532d"/>
+              <path d="M101 128l41-39 33 36-24-14-10 10-11-7z" fill="#fff0d6"/>
+              <path d="M65 149q97 22 135 38l90-43v96H65" fill="#713f33"/>
+              <path d="M65 195q48-24 119-6t106-14v70H65" fill="#e7a457"/>
+              <path d="M65 203l80-6 83 8-42 3-68-1-53 6zm94 14 103-5-47 7-43 1z" fill="#ffdb96"/>
+            </g>
+            <g stroke="#fff" fill="none" stroke-width="2"><rect x="96" y="78" width="175" height="139" stroke-dasharray="6 4"/><path stroke-width="5" d="M96 96V78h18m139 0h18v18m0 103v18h-18m-139 0H96v-18"/></g>
+          </g>
+          <path d="M17 133Q22 68 82 80l-12-18m12 18L60 93" stroke="#df572b" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+          <g transform="translate(263 17) rotate(9)"><rect width="57" height="57" rx="16" fill="#783614"/><path d="M17 23v-5h23v5m-11-5v22m-6 0h12" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/></g>
+          <g transform="translate(61 227) rotate(-4)"><rect width="162" height="48" rx="15" fill="#fff"/><circle cx="26" cy="24" r="12" fill="#ffbd50"/><circle cx="62" cy="24" r="12" fill="#e66438"/><circle cx="98" cy="24" r="12" fill="#993f24"/><circle cx="134" cy="24" r="12" fill="#442e2b"/></g>
         </svg>
+        </div>
+        <div class="welcome-copy">
         <h2>Фото та скріншоти</h2>
-        <p>Налаштуйте світло й колір, додайте позначки<br> або приховайте зайве.</p>
+        <p>Налаштуйте світло й колір, додайте позначки або приховайте зайве.</p>
         <div class="empty-actions">
           <button class="btn btn-primary" data-act="open"><span data-icon="image"></span>Вибрати фото</button>
           <button class="btn btn-outline ph-only" id="takePhoto"><span data-icon="camera"></span>Зробити фото</button>
@@ -1170,6 +1188,7 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
         </div>
         <div class="empty-drop">Перетягніть файл сюди або вставте через <span class="kbd">Ctrl</span> + <span class="kbd">V</span></div>
         <small>Зображення обробляється на вашому пристрої</small>
+        </div>
       </div>
     </div>
     <div class="drop-hint" id="dropHint">Відпустіть, щоб відкрити зображення</div>
@@ -1227,8 +1246,8 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
 <div id="sheetShade"></div>
 <div class="pop" id="pop"></div>
 
-<div class="overlay" id="looksModal">
-  <div class="modal" role="dialog" aria-labelledby="looksTitle">
+<dialog class="overlay" id="looksModal" role="dialog" aria-labelledby="looksTitle">
+  <div class="modal">
     <div class="modal-head"><h3 id="looksTitle">Мої пресети</h3><button class="btn btn-icon" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
     <form id="saveLook">
       <canvas id="lookPreview" width="1" height="1" aria-label="Поточна корекція"></canvas>
@@ -1241,28 +1260,37 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
     <p id="lookInfo" role="status"></p>
     <div id="lookList"></div>
   </div>
-</div>
-<div class="overlay" id="newModal">
-  <div class="modal" role="dialog">
-    <div class="modal-head"><h3>Нове полотно</h3><button class="btn btn-icon" data-close><span data-icon="close"></span></button></div>
+</dialog>
+<dialog class="overlay" id="newModal" role="dialog" aria-labelledby="newTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="newTitle">Нове полотно</h3><button class="btn btn-icon" data-close><span data-icon="close"></span></button></div>
+    <div class="new-body">
+      <div class="size-sample" aria-hidden="true"><div class="paper-box"><div id="paperRatio"></div></div><strong id="newDimensions"></strong></div>
+      <div class="new-options">
     <div class="presets" id="presets">
       <button class="preset on" data-w="1280" data-h="720"><b>HD</b><span>1280 × 720</span></button>
       <button class="preset" data-w="1920" data-h="1080"><b>Full HD</b><span>1920 × 1080</span></button>
       <button class="preset" data-w="1200" data-h="800"><b>Стандартне</b><span>1200 × 800</span></button>
       <button class="preset" data-w="1080" data-h="1080"><b>Квадрат</b><span>1080 × 1080</span></button>
-      <button class="preset" data-w="1240" data-h="1754"><b>A4 (вертикально)</b><span>1240 × 1754</span></button>
+      <button class="preset" data-w="1240" data-h="1754"><b>Аркуш A4</b><span>1240 × 1754</span></button>
       <button class="preset" data-w="800" data-h="600"><b>Маленьке</b><span>800 × 600</span></button>
     </div>
-    <span class="field-label">Свій розмір, px</span>
-    <div class="custom-size"><input type="number" id="customW" min="16" max="8000" placeholder="Ширина"><span>×</span><input type="number" id="customH" min="16" max="8000" placeholder="Висота"></div>
+    <div class="custom-size">
+      <label>Ширина, px<input type="number" inputmode="numeric" id="customW" min="16" max="8000" required></label>
+      <button id="swapPaper" class="btn btn-icon" aria-label="Поміняти ширину й висоту місцями" title="Змінити орієнтацію"><span data-icon="swap"></span></button>
+      <label>Висота, px<input type="number" inputmode="numeric" id="customH" min="16" max="8000" required></label>
+    </div>
+    <span role="status" id="paperError" hidden>Введіть цілі значення від 16 до 8000 px.</span>
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-outline" data-close>Скасувати</button>
       <button class="btn btn-primary" id="newOk">Створити</button>
     </div>
   </div>
-</div>
-<div class="overlay" id="confirmModal">
-  <div class="modal" role="alertdialog">
+</dialog>
+<dialog class="overlay" id="confirmModal" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <div class="modal">
     <div class="modal-head"><h3 id="confirmTitle">Підтвердження</h3></div>
     <p class="msg" id="confirmMsg"></p>
     <div class="modal-actions">
@@ -1270,18 +1298,19 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
       <button class="btn btn-primary" id="confirmOk">Так</button>
     </div>
   </div>
-</div>
-<div class="overlay" id="helpModal">
-  <div class="modal" style="max-width:520px" role="dialog">
-    <div class="modal-head"><h3>Гарячі клавіші</h3><button class="btn btn-icon" data-close><span data-icon="close"></span></button></div>
+</dialog>
+<dialog class="overlay" id="helpModal" role="dialog" aria-labelledby="helpTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="helpTitle">Гарячі клавіші</h3><button class="btn btn-icon" data-close><span data-icon="close"></span></button></div>
+    <label class="tool-search"><span data-icon="search"></span><input id="keyQuery" type="search" placeholder="Знайти дію…" aria-label="Пошук у довідці"></label>
     <div class="kgrid" id="helpGrid"></div>
   </div>
-</div>
+</dialog>
 <div class="toast" id="toast"></div>
 <div id="tip"></div>
 <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
-<div class="overlay" id="captionModal">
-  <div class="modal" role="dialog" aria-labelledby="captionTitle">
+<dialog class="overlay" id="captionModal" role="dialog" aria-labelledby="captionTitle">
+  <div class="modal">
     <div class="modal-head">
       <button class="btn" data-close>Скасувати</button>
       <strong id="captionTitle">Текст</strong>
@@ -1291,32 +1320,34 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
     <label>Розмір<input type="range" min="10" id="captionSize"><output id="captionValue"></output></label>
     <small id="captionWarning" hidden>Текст не вміщується. Зменште розмір або перенесіть слова на новий рядок.</small>
   </div>
-</div>
-<div class="overlay" id="alignModal">
-  <div class="modal" role="dialog" aria-labelledby="alignTitle">
+</dialog>
+<dialog class="overlay" id="alignModal" role="dialog" aria-labelledby="alignTitle">
+  <div class="modal">
     <div class="modal-head"><h3 id="alignTitle">Вирівняти між собою</h3><button data-close aria-label="Закрити" class="btn btn-icon"><span data-icon="close"></span></button></div>
     <div id="alignGrid"></div>
     <p>Відносно спільної рамки вибраних позначок</p>
   </div>
-</div>
-<div class="overlay" id="pickModal">
-  <div class="modal" role="dialog" aria-labelledby="pickTitle">
+</dialog>
+<dialog class="overlay" id="pickModal" role="dialog" aria-labelledby="pickTitle">
+  <div class="modal">
     <div class="modal-head"><h3 id="pickTitle">Вибрано</h3><button data-close aria-label="Закрити" class="btn btn-icon"><span data-icon="close"></span></button></div>
     <div id="pickList"></div>
     <div class="pickFoot"><button data-pick="all">Усі</button><button data-pick="clear">Зняти вибір</button><button class="btn btn-primary" data-close>Готово</button></div>
   </div>
-</div>
-<div class="overlay" id="toolsModal">
-  <div class="modal" role="dialog" aria-labelledby="toolsTitle">
+</dialog>
+<dialog class="overlay" id="toolsModal" role="dialog" aria-labelledby="toolsTitle">
+  <div class="modal">
     <div class="modal-head"><h3 id="toolsTitle">Усі інструменти</h3><button class="btn btn-icon" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
+    <label class="tool-search"><span data-icon="search"></span><input id="toolQuery" type="search" placeholder="Інструмент або позначка…" autocomplete="off" aria-label="Пошук інструментів і позначок"></label>
     <nav id="toolJump" aria-label="Розділи інструментів">
       <button>Позначки</button><button>Фото</button><button>Об’єкти</button><button id="gridMulti">Кілька</button>
     </nav>
     <div id="toolGrid"></div>
+    <p id="toolEmpty" hidden role="status">Нічого не знайдено. Спробуйте коротший запит.</p>
   </div>
-</div>
-<div class="overlay" id="exportModal">
-  <div class="modal" role="dialog" aria-labelledby="exportTitle">
+</dialog>
+<dialog class="overlay" id="exportModal" role="dialog" aria-labelledby="exportTitle">
+  <div class="modal">
     <div class="modal-head"><h3 id="exportTitle">Експорт зображення</h3><button class="btn btn-icon" data-close aria-label="Закрити"><span data-icon="close"></span></button></div>
     <div class="exportLayout">
       <div class="previewBox"><img id="previewImg" alt="Попередній перегляд"><output id="fileSize" aria-live="polite"></output></div>
@@ -1331,9 +1362,9 @@ body.phone.has-marks #propbar:not(.expanded) .moreProps span{display:block;max-w
         <div class="formatRow"><button data-scale="1">Оригінал</button><button data-scale=".75">75%</button><button data-scale=".5">50%</button><button data-scale=".25">25%</button></div>
       </div>
     </div>
-    <div class="modal-actions"><button class="btn btn-outline" id="sendFile">Поділитися</button><button class="btn btn-primary" id="getFile"><span data-icon="download"></span>Завантажити</button></div>
+    <div class="modal-actions"><button class="btn btn-outline" id="cancelExport" data-close>Скасувати</button><button class="btn btn-outline" id="sendFile">Поділитися</button><button class="btn btn-primary" id="getFile"><span data-icon="download"></span>Завантажити</button></div>
   </div>
-</div>
+</dialog>
 <input type="file" id="fileInput" accept="image/*" hidden>
 <script src="snap-adjust.js"></script>
 <script>
@@ -1356,6 +1387,10 @@ const uid = () => 'o' + Date.now().toString(36) + Math.random().toString(36).sli
 
 /* ═══════════ ІКОНКИ ═══════════ */
 const I = {
+  search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
+  effects:'<path d="m10 3 2.6 6.4L19 12l-6.4 2.6L10 21l-2.6-6.4L1 12l6.4-2.6zM19 2v6m-3-3h6"/>',
+  swap:'<path d="M4 7h16l-4-4m4 14H4l4 4"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   logo: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>',
@@ -3172,15 +3207,33 @@ $('#railFilters').onclick = () => {
 };
 $('#railAll').onclick = () => {
   const grid = $('#toolGrid');
+  const tab = id => $('.rb-tab[data-rtab="'+id+'"]').click();
+  const phone = onPhone();
+  $('#toolQuery').value = '';
+  $('#toolJump').hidden = false;
+  $('#toolEmpty').hidden = true;
   grid.replaceChildren();
   const group = title => {
     const h = document.createElement('h4'); h.textContent = title; grid.append(h);
   };
+  const aliases = {blur:'блюр розмити мозаїка',spot:'виділити світло фокус',step:'цифра номер',rect:'рамка квадрат',ellipse:'коло овал',text:'підпис'};
   const add = (source, title) => {
     const b = document.createElement('button');
-    b.append(source.querySelector('svg').cloneNode(true), title);
+    const symbol = source.querySelector('svg');
+    if (symbol) b.append(symbol.cloneNode(true));
+    else b.innerHTML = icon('download');
+    b.append(title);
     b.classList.toggle('on', source.classList.contains('on'));
-    b.onclick = () => { closeModal('toolsModal'); source.click(); };
+    b.dataset.keywords = [source.dataset.tip,source.dataset.tool,source.dataset.kbd,aliases[source.dataset.tool]].filter(Boolean).join(' ');
+    b.onclick = () => {
+      closeModal('toolsModal');
+      if (!phone) {
+        if (source.id === 'railAdj') return tab('adjust');
+        if (source.id === 'railFilters') return tab('filters');
+        if (source.dataset.tool || source.id === 'btnFrame') tab('marks');
+      }
+      source.click();
+    };
     grid.append(b);
   };
   const tools = ids => ids.forEach(id => {
@@ -3199,6 +3252,11 @@ $('#railAll').onclick = () => {
   add($('#openLooks'),'Пресети');
   add($('.quickEdit [data-adj=auto]'),'Авто');
   add($('#focusBtn'),'Перегляд');
+  if (!phone) {
+    add($('.rb-tab[data-rtab=effects]'),'Ефекти');
+    add($('#exportBtn'),'Експорт');
+    add($('[data-act=help]'),'Гарячі клавіші');
+  }
 
   if (S.objects.length) {
     const labels=groupLabels();
@@ -3211,26 +3269,94 @@ $('#railAll').onclick = () => {
       b.append($('#rail [data-tool="'+o.type+'"] svg').cloneNode(true),o.text?.slice(0,42) || TOOL_NAMES[o.type],num);
       b.onclick = () => {
         closeModal('toolsModal');
+        if (!phone) tab('marks');
         setTool('select'); if (multi) toggleMark(o); else S.selId = o.id;
         renderProps(); render();
       };
       grid.append(b);
     });
   }
+  // Стрічка скасовує стандартний фокус миші. Після закриття повертаємося до кнопки пошуку.
+  $(phone ? '#railAll' : '#searchTools').focus({preventScroll:true});
   openModal('toolsModal');
   const heads = $$('h4',grid), tabs=$$('#toolJump button');
+  // Показуємо окремі повзунки лише під час пошуку.
+  if (window.SnapAdjustUI && S.doc) {
+    group('Параметри фото');
+    grid.lastElementChild.hidden = true;
+    for (const row of $$('#photoDock .ad-row[data-k]')) {
+      const b = document.createElement('button');
+      b.hidden = true;
+      b.dataset.setting = row.dataset.k;
+      b.innerHTML = icon('tune');
+      b.append($('.ad-l',row).textContent);
+      b.onclick = () => {
+        closeModal('toolsModal');
+        window.SnapAdjustUI.revealSetting(b.dataset.setting);
+      };
+      grid.append(b);
+    }
+  }
   tabs[2].disabled=!S.objects.length;
-  tabs[3].onclick=()=>{closeModal('toolsModal');pickMode(true);};
+  tabs[3].onclick=()=>{closeModal('toolsModal');if (!phone) tab('marks');pickMode(true);};
   tabs.slice(0,3).forEach((b,i)=>b.onclick=()=>{
     if (heads[i]) grid.scrollTop+=heads[i].getBoundingClientRect().top-grid.getBoundingClientRect().top-5;
   });
   grid.onscroll=()=>{
+    if ($('#toolJump').hidden) return;
     const edge=grid.getBoundingClientRect().top+16;
     const last=grid.scrollTop>0 && grid.scrollHeight-grid.clientHeight-grid.scrollTop<2;
     const index=last?heads.length-1:Math.max(0,heads.filter(h=>h.getBoundingClientRect().top<=edge).length-1);
     tabs.forEach((b,i)=>b.classList.toggle('on',i===index));
   };
   grid.scrollTop=0; grid.onscroll();
+  if (!phone) $('#toolQuery').focus({preventScroll:true});
+};
+const toolQuery = $('#toolQuery');
+const normalizeSearch = value => value.toLowerCase().replace(/[’ʼ']/g,'').trim();
+$('#searchTools').onclick = () => $('#railAll').click();
+toolQuery.oninput = () => {
+  const q = normalizeSearch(toolQuery.value);
+  const grid = $('#toolGrid');
+  const terms = q.split(/\s+/);
+  let head, matches = 0;
+  for (const row of grid.children) {
+    if (row.matches('h4')) {
+      head = row;
+      head.hidden = true;
+    } else {
+      const label = normalizeSearch([row.textContent,row.dataset.keywords,row.dataset.setting,head.textContent].join(' '));
+      row.hidden = (!q && !!row.dataset.setting) || !terms.every(part => label.includes(part));
+      if (!row.hidden) { head.hidden = false; matches++; }
+    }
+  }
+  $('#toolJump').hidden = !!q;
+  $('#toolEmpty').hidden = !!matches;
+  grid.scrollTop = 0;
+  if (!q) grid.onscroll();
+};
+$('#toolsModal').addEventListener('keydown',e => {
+  if (e.isComposing) return;
+  const buttons = $$('#toolGrid button:not([hidden])');
+  if (e.key === 'Enter' && e.target === toolQuery) {
+    e.preventDefault();
+    buttons[0]?.click();
+  } else if (['ArrowDown','ArrowUp'].includes(e.key) && (e.target === toolQuery || buttons.includes(e.target))) {
+    e.preventDefault();
+    const next = buttons.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1);
+    (buttons[next] || toolQuery).focus();
+  }
+});
+$('#keyQuery').oninput = () => {
+  let group;
+  const normalizeKey = value => normalizeSearch(value).replace(/⌘|cmd/g,'ctrl').replace(/⇧/g,'shift').replace(/[+\s]/g,'');
+  const q = normalizeKey($('#keyQuery').value);
+  for (const row of $('#helpGrid').children) {
+    if (row.matches('.grp')) { group = row; row.hidden = true; continue; }
+    row.hidden = !normalizeKey(row.textContent).includes(q);
+    if (!row.hidden) group.hidden = false;
+  }
+  $('#helpGrid').scrollTop = 0;
 };
 let cropRatio = 0;
 function presetCrop(value) {
@@ -3424,12 +3550,39 @@ function toast(msg, type, opts) {
   toastTimer = setTimeout(() => t.classList.remove('show'), opts.duration || 2800);
 }
 let confirmResolve = null;
-function openModal(id) { collapseProps(); closePop(); $('#toast').classList.remove('show'); $('#' + id).classList.add('open'); }
+function openModal(id) {
+  collapseProps(); closePop();
+  const dialog = $('#' + id);
+  $('#toast').classList.remove('show');
+  $('#tip').classList.remove('show');
+  dialog.classList.add('open');
+  dialog.showModal();
+  $('.modal',dialog).scrollTop = 0;
+  dialog.append($('#toast'));
+  syncDialogViewport();
+}
+function syncDialogViewport() {
+  const viewport = window.visualViewport;
+  if (!viewport || viewport.scale !== 1) return;
+  for (const d of $$('.overlay.open')) {
+    d.style.setProperty('--visible-height',viewport.height+'px');
+    d.style.setProperty('--visible-top',viewport.offsetTop+'px');
+    d.classList.toggle('has-keyboard', innerHeight - viewport.height > 100);
+  }
+}
+window.visualViewport?.addEventListener('resize', syncDialogViewport);
+window.visualViewport?.addEventListener('scroll', syncDialogViewport);
 function closeModal(id) {
+  const dialog = $('#' + id);
+  if (!dialog.open) return;
+  dialog.close();
+  dialog.classList.remove('open');
+  const top = $$('.overlay.open').at(-1);
+  (top || document.body).append($('#toast'));
+  if (id === 'toolsModal') $('#toolGrid').replaceChildren();
   if (id === 'looksModal') { lookBase = null; lookList.replaceChildren(); }
   if (id === 'captionModal') { caption = null; render(); }
-  if (id === 'exportModal') { clearExport(); $('#exportBtn').focus({preventScroll:true}); }
-  $('#' + id).classList.remove('open');
+  if (id === 'exportModal') clearExport();
   if (id === 'confirmModal' && confirmResolve) { const r = confirmResolve; confirmResolve = null; r(false); }
 }
 function anyModal() { return $$('.overlay.open').length > 0; }
@@ -3440,13 +3593,22 @@ function confirmDialog(title, msg, ok) {
     $('#confirmMsg').textContent = msg;
     $('#confirmOk').textContent = ok || 'Так';
     openModal('confirmModal');
-    setTimeout(() => $('#confirmOk').focus(), 30);
+    $('#confirmCancel').focus({preventScroll:true});
   });
 }
 $('#confirmOk').addEventListener('click', () => { const r = confirmResolve; confirmResolve = null; closeModal('confirmModal'); if (r) r(true); });
 $('#confirmCancel').addEventListener('click', () => closeModal('confirmModal'));
 $$('.overlay').forEach(ov => {
-  ov.addEventListener('pointerdown', e => { if (e.target === ov) closeModal(ov.id); });
+  ov.addEventListener('cancel', e => { e.preventDefault(); closeModal(ov.id); });
+  let outside = false;
+  ov.addEventListener('pointerdown', e => { outside = e.target === ov; });
+  ov.addEventListener('click', e => {
+    if (outside && e.target === ov) closeModal(ov.id);
+    outside = false;
+  });
+  for (const b of $$('.btn-icon[data-close]',ov)) b.setAttribute('aria-label','Закрити');
+  const symbol = {looksModal:'bookmark',newModal:'image',helpModal:'help',toolsModal:'grid',exportModal:'download',alignModal:'center',pickModal:'multi'}[ov.id];
+  if (symbol) $('.modal-head',ov).insertAdjacentHTML('afterbegin',icon(symbol));
   $$('[data-close]', ov).forEach(b => b.addEventListener('click', () => closeModal(ov.id)));
 });
 const tip = $('#tip');
@@ -3752,6 +3914,7 @@ function renderHelp() {
   const k = s => s.split('+').map(x => '<span class="kbd">' + esc(IS_MAC ? x.replace('Ctrl', '⌘').replace('Shift', '⇧') : x) + '</span>').join('');
   const rows = [
     ['grp', 'Інструменти'],
+    ['Знайти інструмент або позначку', k('Alt+Q')],
     ['Вибір / Обрізання', k('V') + ' ' + k('C')],
     ['Стрілка / Прямокутник / Еліпс / Лінія', k('A') + ' ' + k('R') + ' ' + k('E') + ' ' + k('L')],
     ['Олівець / Маркер / Текст', k('P') + ' ' + k('H') + ' ' + k('T')],
@@ -3769,11 +3932,12 @@ function renderHelp() {
     ['Посунути позначку', k('←↑→↓') + ' (з ' + k('Shift') + ' — на 10 px)'],
     ['Застосувати обрізання', k('Enter')],
     ['grp', 'Перегляд'],
-    ['Масштаб', 'колесо миші, ' + k('Ctrl++') + ' ' + k('Ctrl+−')],
+    ['Масштаб', 'колесо миші, ' + k('Ctrl') + k('＋') + ' ' + k('Ctrl+−')],
     ['Вписати / 100%', k('Ctrl+0') + ' ' + k('Ctrl+1')],
     ['Переміщення', k('Пробіл') + ' + тягнути, або середня кнопка миші'],
   ];
-  $('#helpGrid').innerHTML = rows.map(r => r[0] === 'grp' ? '<div class="grp">' + r[1] + '</div>' : '<span>' + esc(r[0]) + '</span><span>' + r[1] + '</span>').join('');
+  $('#keyQuery').value = '';
+  $('#helpGrid').innerHTML = rows.map(r => r[0] === 'grp' ? '<div class="grp">' + r[1] + '</div>' : '<div class="key-row"><span>' + esc(r[0]) + '</span><span>' + r[1] + '</span></div>').join('');
 }
 
 /* ═══════════ ДІЇ ═══════════ */
@@ -3827,24 +3991,42 @@ $$('.rb-tab').forEach(t => t.addEventListener('click', () => { setRibbonTab(t.da
 try { setRibbonTab(localStorage.getItem('snapedit_tab') || 'marks'); const pref = localStorage.getItem('snapedit_objs'); if (['on','off'].includes(pref)) document.documentElement.dataset.objs = pref; } catch (e) { /* ignore */ }
 syncObjPanel();
 window.addEventListener('resize', syncObjPanel);
+const paperWidth = $('#customW'), paperHeight = $('#customH');
+function updatePaper() {
+  const w = +paperWidth.value, h = +paperHeight.value;
+  const valid = paperWidth.validity.valid && paperHeight.validity.valid;
+  for (const input of [paperWidth, paperHeight]) input.setAttribute('aria-invalid', String(!input.validity.valid));
+  $('#newOk').disabled = !valid;
+  $('#paperError').hidden = valid;
+  for (const b of $$('#presets .preset')) {
+    const selected = w === +b.dataset.w && h === +b.dataset.h;
+    b.classList.toggle('on', selected);
+    b.setAttribute('aria-pressed', String(selected));
+  }
+  if (!valid) return;
+  const ratio = $('#paperRatio');
+  ratio.style.width = (100 * w / Math.max(w,h)) + '%';
+  ratio.style.height = (100 * h / Math.max(w,h)) + '%';
+  $('#newDimensions').textContent = w + ' × ' + h + ' px';
+}
+function setPaper(w, h) {
+  paperWidth.value = w;
+  paperHeight.value = h;
+  updatePaper();
+}
 function openNewModal() {
-  $$('#presets .preset').forEach((b, i) => b.classList.toggle('on', i === 0));
-  $('#customW').value = ''; $('#customH').value = '';
+  setPaper(1280,720);
   openModal('newModal');
 }
+$('#swapPaper').onclick = () => setPaper(paperHeight.value, paperWidth.value);
 $('#presets').addEventListener('click', e => {
   const b = e.target.closest('.preset');
-  if (!b) return;
-  $$('#presets .preset').forEach(x => x.classList.toggle('on', x === b));
-  $('#customW').value = ''; $('#customH').value = '';
+  if (b) setPaper(b.dataset.w,b.dataset.h);
 });
 $('#presets').addEventListener('dblclick', e => { if (e.target.closest('.preset')) $('#newOk').click(); });
-['#customW', '#customH'].forEach(s => $(s).addEventListener('input', () => $$('#presets .preset').forEach(x => x.classList.remove('on'))));
+for (const input of [paperWidth, paperHeight]) input.oninput = updatePaper;
 $('#newOk').addEventListener('click', () => {
-  const sel = $('#presets .preset.on');
-  let w = +$('#customW').value, h = +$('#customH').value;
-  if (!(w >= 16 && h >= 16)) { if (sel) { w = +sel.dataset.w; h = +sel.dataset.h; } else { toast('Вкажіть ширину й висоту (від 16 px)', 'err'); return; } }
-  w = clamp(Math.round(w), 16, 8000); h = clamp(Math.round(h), 16, 8000);
+  const w = +paperWidth.value, h = +paperHeight.value;
   closeModal('newModal');
   replaceDocWith(() => { newDoc(blankCanvas(w, h)); if (S.tool === 'crop') setTool('arrow'); }, 'Нове полотно');
 });
@@ -3873,19 +4055,22 @@ document.addEventListener('drop', e => {
 const TOOL_KEYS = { KeyV: 'select', KeyC: 'crop', KeyA: 'arrow', KeyR: 'rect', KeyE: 'ellipse', KeyL: 'line', KeyP: 'pen', KeyH: 'highlighter', KeyT: 'text', KeyN: 'step', KeyB: 'blur', KeyF: 'spot', KeyX: 'eraser' };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (anyModal()) { e.preventDefault(); closeModal($$('.overlay.open').at(-1).id); return; }
     if (viewing()) { photoView(false); return; }
     if (roomy() && !anyModal() && !S.op && !document.activeElement.matches('input')) { photoSpace(false); return; }
     if ($('#propbar').classList.contains('expanded')) { collapseProps(); return; }
     if (pop.classList.contains('open')) { closePop(); return; }
-    const open = $$('.overlay.open');
-    if (open.length) { closeModal(open[open.length - 1].id); return; }
+
   }
   if (onPhone() && ($('#propbar').classList.contains('expanded') || pop.classList.contains('open') || document.body.classList.contains('ph-sheet'))) return;
-  if (anyModal()) { if (e.key === 'Enter' && $('#newModal').classList.contains('open')) { e.preventDefault(); $('#newOk').click(); } return; }
+  if (anyModal()) { if (e.key === 'Enter' && !e.isComposing && e.target.matches('#newModal input')) { e.preventDefault(); $('#newOk').click(); } return; }
   const inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName);
   if (inField) {
     if (!(e.ctrlKey || e.metaKey) || !document.activeElement.matches('.ad-row input[type=range]')) return;
     document.activeElement.blur();
+  }
+  if (e.altKey && e.code === 'KeyQ' && !onPhone() && S.doc && !S.op && !roomy()) {
+    e.preventDefault(); $('#railAll').click(); return;
   }
   const mod = e.ctrlKey || e.metaKey;
   const c = e.code;
@@ -3951,6 +4136,25 @@ new ResizeObserver(() => {
 /* ═══════════ СТАРТ ═══════════ */
 async function init() {
   fillIcons(document);
+  document.addEventListener('DOMContentLoaded', () => {
+    const symbols = {file:'folder',marks:'pen',filters:'filters',adjust:'tune',effects:'effects',image:'image',view:'fit'};
+    for (const tab of $$('.rb-tab')) {
+      const key = tab.dataset.rtab;
+      const panel = $('.rb-panel[data-panel="'+key+'"]');
+      tab.insertAdjacentHTML('afterbegin',icon(symbols[key]));
+      tab.id = 'tab-' + key;
+      panel.id = 'panel-' + key;
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('aria-labelledby',tab.id);
+    }
+    for (const button of $$('button[data-tip]')) {
+      if (!button.hasAttribute('aria-label') && !button.textContent.trim()) button.setAttribute('aria-label',button.dataset.tip);
+    }
+    for (const [title,symbol] of $$('#objs>.objs-head').map((h,i)=>[h,['tune','effects','list'][i]])) {
+      title.insertAdjacentHTML('afterbegin',icon(symbol));
+    }
+    $('.welcome-copy small').insertAdjacentHTML('afterbegin',icon('lock'));
+  });
   $('#themeIco').innerHTML = icon(document.documentElement.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon');
   setTool('arrow');
   renderProps();

@@ -1,0 +1,322 @@
+/* Snap Editor · оформлення робочого простору. Інтерфейс не входить до полотна й експорту. */
+:root {
+  --snap-line:color-mix(in srgb,var(--text) 12%,transparent);
+  --snap-stage:color-mix(in srgb,var(--surface2) 94%,var(--text));
+  --snap-raised:0 2px 4px #1a263309,0 8px 24px #1a263307;
+}
+button:focus-visible, [role=button]:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
+#viewport {
+  background-color:var(--snap-stage);
+  background-image:radial-gradient(circle,var(--snap-line) .85px,transparent 1px);
+  background-size:19px 19px;
+}
+#scene { box-shadow:0 1px 4px #14203720,0 10px 30px #11213720 }
+.topbar .brand-mark { border-radius:10px }
+.topbar .doc-name { font-weight:730; font-size:17px; letter-spacing:-.45px }
+.topbar .doc-meta { padding-left:13px; margin-left:4px; border-left:1px solid var(--border); color:var(--text2) }
+.topbar .split { border-radius:11px; overflow:hidden }
+.topbar .btn,.topbar #quickZoom { border-radius:10px }
+.topbar #quickZoom { background:var(--surface2); padding:1px }
+#zoomFit,.statusbar b,output { font-variant-numeric:tabular-nums }
+#viewport:has(.empty:not(.hidden)) { background-color:var(--surface2) }
+.empty .empty-card {
+  display:flex; align-items:stretch; width:min(820px,100%); max-width:none; gap:0;
+  padding:0; border-radius:24px; overflow:hidden; flex:none;
+}
+.welcome-picture {
+  background:radial-gradient(#a5510822 1px,transparent 1.35px) 0 0/15px 15px,linear-gradient(140deg,#fff5e5,#f7e2cd);
+  display:grid; place-items:center; flex:1;
+}
+[data-theme=dark] .welcome-picture { background:radial-gradient(#ffe4bf20 1px,transparent 1.3px) 0 0/15px 15px,linear-gradient(140deg,#493829,#35281e) }
+.empty-card .welcome-art { display:block; width:100%; height:auto; max-height:290px; margin:0 }
+.welcome-copy { flex:1.16; min-width:0; padding:38px 32px 30px; text-align:left }
+.welcome-copy h2 { font-family:inherit; font-size:clamp(24px,2.2vw,31px); font-weight:740; letter-spacing:-.65px }
+.welcome-copy p { max-width:39ch; margin:10px 0 20px; text-wrap:pretty }
+.welcome-copy .empty-actions { justify-content:start }
+.welcome-copy .empty-drop { text-align:center; background:var(--surface2); margin:18px 0 15px; padding:13px 6px; line-height:1.8 }
+.welcome-copy small { display:flex; gap:6px; align-items:center; line-height:1.4 }
+.welcome-copy small .ico { width:15px; height:15px; flex:none; color:var(--accent) }
+body:has(#empty:not(.hidden)) :is(#searchTools,#photoSpace,.rg-hist) { display:none!important }
+body:has(#empty:not(.hidden)) .rb-tabs { justify-content:center }
+body:has(#empty:not(.hidden)) #ribbon .rb-panel[data-panel=marks] { display:none }
+@media (max-width:840px) {
+  .welcome-copy { padding:24px 18px; flex:1.5 }
+  .welcome-copy .empty-actions .btn { padding-inline:11px }
+}
+body.phone:not(.land) .empty .empty-card { padding:0; flex-direction:column; max-width:420px }
+body.phone:not(.land) .welcome-copy .empty-actions { grid-template-columns:1fr; justify-content:stretch }
+body.phone.land .welcome-picture { display:none }
+body.phone .welcome-copy { text-align:center; padding:20px 18px }
+body.phone .welcome-copy p { font-size:14px; margin:8px auto 16px }
+body.phone .welcome-copy small { justify-content:center }
+body.phone .welcome-copy h2 { font-size:24px }
+body.phone .welcome-art { height:clamp(106px,23dvh,206px) }
+body.phone.land .empty .empty-card { max-width:620px; padding:0 }
+body.phone.land .welcome-copy { padding:12px 18px }
+body.phone.land .welcome-art { height:158px }
+body.phone.land .welcome-copy :is(p,small) { display:none }
+body.phone.land .welcome-copy .empty-actions { margin:8px auto 0; justify-content:center }
+@media (max-height:620px) {
+  body.phone .welcome-copy p { display:none }
+  body.phone .welcome-copy .empty-actions { margin-block:12px }
+}
+
+/* Стрічка і властивості позначок. */
+.tabStrip { background:var(--surface); padding-block:5px }
+.tabStrip .rb-tabs { align-items:center }
+.tabStrip .rb-tab,#searchTools { display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap }
+.tabStrip .rb-tab .ico,#searchTools .ico { width:16px; height:16px; flex:none }
+.tabStrip .rb-tab { font-weight:570; padding-inline:11px }
+.tabStrip .rb-tab.on { font-weight:670; box-shadow:inset 0 0 0 1px var(--accent-border) }
+#searchTools { padding:0 9px; height:34px; border-radius:10px; background:var(--surface2); color:var(--text2); font-size:13px; font-weight:550; flex:none }
+#searchTools kbd { font-weight:500; font-family:inherit; font-size:11px; padding:2px 5px; background:var(--surface); border:1px solid var(--border); border-radius:5px }
+#searchTools:hover,#searchTools:focus-visible { background:var(--accent-light); color:var(--accent) }
+#ribbon .rb-panel:not(.ad-panel) { background:var(--surface) }
+body:not(.phone) #ribbon .rb-panel .rb-big { border-radius:10px; font-weight:540 }
+#ribbon .rg-tools .rb-big.on .ico { stroke-width:2.25 }
+#ribbon .rg-hist .rb-big { border-radius:9px; background:var(--surface2) }
+#ribbon .rg-hist .rb-big:hover:enabled { background:var(--accent-light) }
+body:not(.phone) #propbar { background:color-mix(in srgb,var(--surface2) 60%,var(--surface)); padding-inline:15px }
+#propbar .seg { border:1px solid var(--border); background:var(--surface); border-radius:10px }
+#propbar .seg button { border-radius:7px }
+#propbar .pb-title { color:var(--accent); font-weight:650 }
+#propbar .sw:not(.on) { box-shadow:inset 0 0 0 1px #24385120 }
+.statusbar { border-top:1px solid var(--border); color:var(--text2) }
+@media(max-width:1280px) {
+  .tabStrip .rb-tab { padding-inline:8px; gap:5px }
+  #searchTools kbd { display:none }
+}
+@media(max-width:1150px) {
+  .tabStrip .rb-tab .ico { display:none }
+}
+@media(max-width:990px) {
+  #searchTools span:not([data-icon]) { display:none }
+  .tabStrip .rb-tab { padding-inline:6px }
+}
+@media(max-width:820px) {
+  .tabStrip .rb-tab { padding-inline:4px; font-size:11.8px }
+  #roomBtn span:last-child { display:none }
+}
+
+/* Панель фото, швидка корекція та список об’єктів. */
+#photoDock,#objs { box-shadow:-4px 0 18px #17233905 }
+#objs>.objs-head { justify-content:flex-start; gap:7px; font-size:14px; letter-spacing:-.12px }
+#objs>.objs-head>.ico { color:var(--accent); width:17px; height:17px; flex:none }
+#objs>.objs-head :is(#allAdjust,#objCount) { margin-left:auto }
+#objs #allAdjust { padding:5px 8px; border-radius:8px; background:var(--accent-light); font-size:11.5px }
+#objs .quickActions { padding-inline:14px; gap:7px }
+#objs .quickActions button,#inspector .itemTools button { border-radius:10px; border:1px solid var(--border); color:var(--text2) }
+#objs .quickActions button { min-height:37px; background:var(--surface); font-weight:550 }
+#objs .quickActions button:hover,#inspector .itemTools button:hover { border-color:var(--accent-border); background:var(--accent-light); color:var(--accent) }
+#inspector .itemTools #dropItem { color:var(--danger) }
+#objs .quickEdit { padding-bottom:16px }
+#objs .quickEdit button { border-radius:10px; height:36px }
+#objs .quickEdit .ad-row,.dockBody .ad-row { font-size:13px; row-gap:1px }
+.ad-row output { font-variant-numeric:tabular-nums; border:1px solid var(--border); border-radius:7px }
+.ad-row.mod .ad-l { color:var(--accent); font-weight:600 }
+.ad-row[data-k] input[type=range]:not(.hue),#apRange:not(.hue) {
+  appearance:none; background:linear-gradient(to right,var(--border2) var(--lo,50%),var(--accent) var(--lo,50%) var(--hi,50%),var(--border2) var(--hi,50%)) no-repeat center / 100% 5px;
+}
+:is(.ad-row[data-k],.ap-slider) input[type=range]:not(.hue)::-webkit-slider-thumb {
+  appearance:none; width:16px; height:16px; border-radius:50%; background:var(--surface); border:3px solid var(--accent); box-shadow:0 1px 4px #1112;
+}
+.ap-slider #apRange:not(.hue)::-webkit-slider-thumb { width:23px; height:23px; border-width:4px }
+.dockNav { gap:5px; padding:8px 12px }
+.dockNav button { min-height:34px; border-radius:9px }
+.dockNav .current { background:var(--accent-light); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent-border); font-weight:620 }
+.dockBody .rg-cap { font-size:14px; color:var(--text); font-weight:650 }
+.dockBody .ad-filters { gap:10px 6px }
+.dockBody .ad-filters .ad-f { min-width:0; border-radius:12px; border:1px solid var(--border); font-size:12px; gap:7px; padding:4px 4px 7px }
+.dockBody .ad-filters .ad-f:is(:hover,.on) { border-color:var(--accent); color:var(--accent); background:var(--accent-light) }
+.dockBody .ad-filters .ad-f canvas { border-radius:9px; box-shadow:none }
+#photoDock .dockHead { min-height:51px }
+#photoDock #openLooks { border-radius:9px; padding-inline:10px; color:var(--accent); background:var(--accent-light) }
+#photoDock .ad-panel>.rg .rb-big { border-radius:9px; min-height:37px }
+
+
+/* Діалоги. Прокручується лише вміст між заголовком і діями. */
+dialog.overlay {
+  --inset:20px; margin:0; border:none; color:var(--text); top:var(--visible-top,0);
+  width:100%; max-width:none; height:var(--visible-height,100dvh); max-height:none;
+  background:#11161f70; overscroll-behavior:contain;
+}
+dialog.overlay::backdrop { background:transparent }
+dialog.overlay [hidden] { display:none!important }
+dialog.overlay.open:not(#captionModal) .modal {
+  padding:0; display:flex; flex-direction:column; overflow:hidden; border-radius:20px;
+  border:1px solid var(--border); max-height:100%; background:var(--surface); box-shadow:var(--shadow-lg)
+}
+dialog.overlay:not(#captionModal) .modal .modal-head {
+  position:relative; inset:auto; padding:10px var(--inset); display:flex; align-items:center;
+  flex:none; gap:10px; margin:0; background:var(--surface); border-bottom:1px solid var(--border);
+}
+.modal-head .ico { flex:none }
+.modal-head>.ico { width:21px; height:21px; color:var(--accent) }
+.modal .modal-head h3 { flex:1; font:inherit; font-size:19px; font-weight:680; letter-spacing:-.35px; line-height:1.2 }
+.modal-head [data-close].btn-icon { height:36px; width:36px; border-radius:10px; background:var(--surface2); flex:none }
+dialog.overlay .modal .modal-actions,dialog.overlay .pickFoot {
+  display:flex; align-items:center; flex:none; padding:12px var(--inset); gap:8px;
+  background:var(--surface); border-top:1px solid var(--border); margin:0;
+}
+.modal-actions .btn { min-height:40px }
+.modal :is(input:not([type=range]),textarea,.btn,.preset,.formatRow button) { border-radius:10px }
+.modal input[aria-invalid=true] { border-color:var(--danger) }
+.modal :is(.new-body,.exportLayout,#lookList,#alignGrid,#helpGrid,#toolGrid,#pickList,.msg) { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.modal .msg { padding:var(--inset); margin:0; font-size:15px; line-height:1.6; overflow-wrap:anywhere }
+#confirmModal .modal-head h3 { padding-block:6px }
+#confirmModal #confirmOk { background:#b33629; border-color:#b33629; color:#fff }
+#confirmModal #confirmOk:hover { background:#982b20 }
+#newModal .modal { max-width:800px }
+.new-body { display:grid; grid-template-columns:minmax(210px,.76fr) minmax(0,1.24fr) }
+.size-sample { display:grid; align-content:center; justify-items:center; gap:16px; background:var(--surface2); padding:20px; border-right:1px solid var(--border) }
+.paper-box { width:min(100%,175px); aspect-ratio:1; display:flex; align-items:center; justify-content:center }
+#paperRatio { background:white; border-radius:5px; min-width:4px; min-height:4px; box-shadow:var(--shadow-md); outline:1px solid var(--snap-line) }
+#newDimensions { font-size:13px; color:var(--text2); font-variant-numeric:tabular-nums }
+.new-options { min-width:0; padding:var(--inset) }
+#presets { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:14px }
+#presets .preset { min-width:0; display:grid; grid-template-columns:32px minmax(0,1fr); column-gap:10px; row-gap:3px; align-items:center; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:12px }
+#presets .preset::before { content:''; grid-row:span 2; width:28px; aspect-ratio:16/9; border:2px solid currentColor; border-radius:4px; color:var(--muted); justify-self:center }
+#presets [data-w="1080"]::before { aspect-ratio:1; width:24px }
+#presets [data-w="1240"]::before { aspect-ratio:1/1.41; width:19px }
+#presets [data-w="1200"]::before { aspect-ratio:1.5 }
+#presets [data-w="800"]::before { aspect-ratio:4/3; width:23px }
+#presets .preset:hover { border-color:var(--accent-border) }
+#presets .preset.on { color:var(--accent); background:var(--accent-light); border-color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent) }
+#presets .preset.on::before { color:var(--accent) }
+.preset span { color:var(--text2); font-variant-numeric:tabular-nums }
+.custom-size { align-items:flex-end }
+.custom-size label { flex:1; min-width:0; color:var(--text2); font-size:13px; font-weight:580 }
+.custom-size input { width:100%; height:40px; background:var(--surface); display:block; color:var(--text); padding-inline:8px; margin-top:6px; font-size:14px }
+#swapPaper { height:40px; color:var(--accent); background:var(--accent-light) }
+#paperError { display:block; margin-top:8px; color:var(--danger); font-size:13px }
+#exportModal .modal { max-width:870px }
+.exportLayout { gap:0 }
+.previewBox { padding:20px; justify-content:center; align-items:center; gap:12px; border-right:1px solid var(--border); border-radius:0 }
+.previewBox #previewImg { padding:0; max-height:340px; min-height:0; width:100%; object-fit:contain; flex:auto }
+#fileSize { padding:7px 12px; border-radius:9px; color:var(--text2); background:var(--surface); font-size:13px; max-width:100%; text-align:center }
+.exportFields { padding:var(--inset); gap:13px; min-width:0 }
+.exportFields .formatRow button { min-height:40px; border:1px solid var(--border); background:var(--surface); font-weight:550 }
+.exportFields .formatRow button.on { background:var(--accent-light); color:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 .5px var(--accent) }
+#cancelExport { margin-right:auto }
+#formatHint { line-height:1.45 }
+#helpModal .modal { max-width:660px }
+.tool-search { display:flex; flex:none; align-items:center; gap:10px; border:1px solid var(--border2); background:var(--surface2); border-radius:11px; padding-inline:12px; margin:14px var(--inset) 5px }
+.tool-search:focus-within { background:var(--surface); border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-light) }
+.tool-search .ico { color:var(--muted); width:17px; height:17px; flex:none }
+.tool-search input { min-width:0; width:100%; height:42px; font-size:14px; background:transparent; outline:none; border:none; color:var(--text) }
+#helpGrid { display:block; padding:0 var(--inset) 16px }
+#helpGrid .grp { padding-block:8px; color:var(--accent); font-size:14px; margin-top:4px }
+.key-row { display:flex; gap:10px; justify-content:space-between; padding:8px 0; align-items:center; border-bottom:1px solid var(--border); line-height:1.5 }
+.key-row span+span { text-align:right; color:var(--text2) }
+#helpGrid:not(:has(.key-row:not([hidden])))::after { content:'Нічого не знайдено'; display:block; padding:18px; text-align:center }
+#toolsModal .modal { max-width:740px }
+#toolJump { padding:10px var(--inset) }
+#toolJump button { border-radius:10px; font-weight:560 }
+#toolGrid { grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:max-content; padding:0 var(--inset) 16px; gap:8px }
+#toolGrid button { background:var(--surface); border:1px solid var(--border); border-radius:12px; font-weight:540; overflow-wrap:anywhere }
+#toolGrid button:is(.on,:hover,:focus-visible) { color:var(--accent); background:var(--accent-light); border-color:var(--accent-border) }
+#toolGrid .markRow { grid-column:1/-1; flex-direction:row; text-align:left; justify-content:start; padding:9px; min-height:44px }
+#toolGrid .markRow b { margin-left:auto; color:var(--accent); white-space:nowrap }
+#toolGrid h4 { font-size:13px; font-weight:650; color:var(--text2); margin:8px 0 2px }
+#toolEmpty { margin:8px var(--inset) 20px; font-size:14px; color:var(--text2) }
+#looksModal .modal #saveLook { margin:14px var(--inset) 0; padding:12px; border-radius:14px; background:var(--surface2) }
+#lookInfo { margin-inline:var(--inset); font-size:13px; line-height:1.45 }
+#lookList,#pickList,#alignGrid { padding:14px var(--inset) }
+#alignGrid button { border:1px solid var(--border); background:var(--surface); min-height:72px; border-radius:12px }
+#alignGrid button:hover { background:var(--accent-light) }
+#alignModal p { margin:0 var(--inset) 16px }
+#pickList button { border:1px solid var(--border); border-radius:10px; background:var(--surface); font-size:14px }
+#pickList button[aria-pressed=true] { background:var(--accent-light) }
+#captionModal.open .modal { max-height:100%; padding:10px 14px; border:none; box-shadow:var(--shadow-lg) }
+#captionModal #captionInput { min-height:60px; background:var(--surface2); font-size:16px; border-radius:12px; resize:none }
+#captionModal label { min-height:42px }
+.pop { border-radius:16px; box-shadow:var(--shadow-lg); border-color:var(--border) }
+
+
+.exportFields .formatRow button[aria-pressed=true] { color:var(--accent); background:var(--accent-light); border-color:var(--accent); font-weight:650 }
+body.phone dialog.overlay { --inset:15px; padding:0; align-items:flex-end }
+body.phone:not(.land) dialog.overlay.open:not(#captionModal) .modal {
+  max-width:none; max-height:calc(100% - 8px - env(safe-area-inset-top)); width:100%;
+  border-radius:20px 20px 0 0; border-width:1px 0 0; padding-bottom:env(safe-area-inset-bottom);
+}
+body.phone.land dialog.overlay.open:not(#captionModal) .modal { max-width:min(630px,88vw); margin:0 0 0 auto; border-radius:16px 0 0 16px }
+body.phone dialog.overlay:not(#captionModal) .modal .modal-head { padding-block:8px }
+body.phone .modal .modal-head h3 { font-size:17px }
+body.phone .modal .btn { min-height:44px }
+body.phone .modal .btn-icon { min-width:44px }
+body.phone dialog.overlay .modal .modal-actions { padding:10px var(--inset); gap:8px }
+body.phone .modal-actions .btn { flex:1; padding-inline:7px }
+body.phone .modal :is(input:not([type=range]),textarea) { font-size:16px }
+body.phone #cancelExport { display:none }
+body.phone:not(.land) #exportModal .exportLayout { gap:0; display:block }
+body.phone .previewBox { gap:6px; padding:12px; border-right:0; border-bottom:1px solid var(--border) }
+body.phone #exportModal .previewBox #previewImg { height:clamp(90px,21dvh,194px) }
+body.phone .exportFields { gap:10px }
+body.phone #fileSize { padding:4px 10px }
+body.phone .exportFields .formatRow button { min-height:44px }
+body.phone .new-body { display:block }
+body.phone .size-sample { display:flex; gap:14px; justify-content:center; padding:10px; border-right:0; border-bottom:1px solid var(--border) }
+body.phone .paper-box { width:64px }
+body.phone #presets .preset { padding:10px; grid-template-columns:22px minmax(0,1fr); column-gap:8px }
+body.phone #presets .preset::before { max-width:20px }
+body.phone #presets .preset b { font-size:13px }
+body.phone #presets .preset span { font-size:11.5px }
+body.phone #presets { gap:7px }
+body.phone :is(#swapPaper,.custom-size input) { height:44px }
+body.phone .tool-search { margin-top:10px }
+body.phone #toolsModal #toolGrid { gap:7px; grid-template-columns:repeat(3,minmax(0,1fr)); padding:4px var(--inset) 14px }
+body.phone #toolsModal #toolGrid button:not(.markRow) { min-height:65px; font-size:12px; gap:6px; padding-inline:2px }
+body.phone #toolJump { padding:6px var(--inset) }
+body.phone #toolJump button { min-height:44px }
+body.phone #toolsModal .modal-head::before { left:50%; top:4px }
+body.phone .key-row { flex-direction:column; align-items:flex-start; gap:4px }
+body.phone .key-row span+span { text-align:left }
+body.phone .overlay.has-keyboard .previewBox,body.phone .has-keyboard .size-sample { display:none }
+body.phone .overlay.has-keyboard:not(#captionModal) .modal .modal-head { padding-block:3px }
+body.phone .has-keyboard #toolJump { display:none }
+body.phone #phSheet .ph-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:6px; padding:0 14px 16px; scrollbar-width:thin }
+body.phone #phSheet .ph-h { grid-column:1/-1; text-transform:none; font-size:14px; color:var(--text); letter-spacing:0; padding:12px 0 3px }
+body.phone #phSheet .ph-it { padding:8px 10px; gap:9px; min-height:52px; border:1px solid var(--border); font-size:13px; font-weight:540; line-height:1.28; background:var(--surface2); overflow-wrap:anywhere }
+body.phone #phSheet .ph-it .ico { width:19px; height:19px; color:var(--accent); flex:none }
+body.phone #phSheet .ph-it:active { background:var(--accent-light) }
+body.phone #phSheet [data-tips]:last-child:nth-child(even) { grid-column:1/-1 }
+body.phone .ph-grab b { font-size:18px; font-weight:660 }
+body.phone .ph-grab .btn { min-height:44px }
+body.phone .topbar .ph-top { border-radius:12px }
+body.phone #quickZoom { background:transparent; padding:0 }
+body.phone .topbar .ph-burger { background:var(--surface2); color:var(--text) }
+body.phone .topbar #zoomFit { background:var(--surface2); border-radius:12px; font-size:13px }
+body.phone #exportBtn { padding-inline:13px; font-size:14px }
+body.phone:not(.land) #rail { gap:3px; padding:4px 6px calc(4px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--border) }
+body.phone:not(.land) #rail .tool { min-height:48px; gap:5px; border-radius:13px; font-weight:570 }
+body.phone #rail .tool .ico { width:21px; height:21px }
+body.phone #rail .tool .ph-l { font-size:clamp(10px,2.75vw,12px); line-height:1.1; font-weight:550; letter-spacing:-.12px }
+body.phone #rail .tool.on { background:var(--accent-light); color:var(--accent) }
+body.phone #rail .tool.on:not(#railAll) { box-shadow:inset 0 0 0 1px var(--accent-border) }
+body.phone.pan-photo #rail .tool.on:not(#railPan) { background:none; color:var(--text2); box-shadow:none }
+body.phone #rail #railAll { background:var(--text); color:var(--surface) }
+body.phone #propbar:not(.expanded) { background:var(--surface); border-top:1px solid var(--border); box-shadow:0 -6px 18px #17253808 }
+body.phone #propbar .moreProps { border-radius:12px; font-weight:600 }
+body.phone #propbar.expanded,body.phone #pop.open,body.phone #phSheet:not([hidden]) { box-shadow:0 -10px 42px #0b1e3429 }
+body.phone #propbar.expanded .pb-group { border-radius:13px }
+body.phone .ap-slider,body.phone #adjPanel,body.phone #adjCats { background:var(--surface) }
+body.phone .ap-slider #apOut { color:var(--accent); font-weight:650 }
+body.phone .ap-chip { border:1px solid var(--border); background:var(--surface); border-radius:12px }
+body.phone #apChips { background:var(--surface2) }
+body.phone #apChips .ap-chip.on { background:var(--accent-light); color:var(--accent); border-color:var(--accent) }
+body.phone #adjCats .ap-cat.on { color:var(--accent); background:var(--accent-light); border-radius:12px }
+body.phone #adjCats .ap-exit { color:var(--on-accent); background:var(--accent); border-radius:12px }
+body.phone #photoControls :is([aria-pressed=true],#exitView) { color:#552905; background:#ffdbb9 }
+@media(max-width:359px) {
+  body.phone dialog.overlay { --inset:11px }
+  body.phone #toolJump { gap:4px }
+  body.phone #toolJump button { font-size:11px }
+  body.phone #exportBtn { padding-inline:9px; font-size:13px }
+  body.phone #presets .preset { padding-inline:6px; column-gap:6px }
+  body.phone:not(.land) #rail { gap:1px; padding-inline:3px }
+  body.phone #phSheet .ph-it { font-size:12px; padding-inline:6px; gap:6px }
+}
+@media(max-height:480px) {
+  body.phone .size-sample { display:none }
+  body.phone .tool-search { margin-top:4px }
+}

@@ -75,6 +75,16 @@
           };
           nav.append(button);
         });
+        const highlight = group => {
+          for (const [i,btn] of [...nav.children].entries()) btn.classList.toggle('current', scroll.children[i] === group);
+        };
+        scroll.onfocusin = e => highlight(e.target.closest('.rg'));
+        scroll.onscroll = () => {
+          const edge = scroll.getBoundingClientRect().top + 20;
+          const atEnd = scroll.scrollTop > 0 && scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2;
+          highlight(atEnd ? scroll.lastElementChild : [...scroll.children].filter(g => g.getBoundingClientRect().top <= edge).at(-1));
+        };
+        highlight(scroll.firstElementChild);
         p.prepend(nav);
       }
       if (id === 'filters') p.prepend(scroll);
@@ -111,12 +121,22 @@
   }
 
   /* ── синхронізація з станом ── */
+  // На двобічній шкалі виділяємо лише відхилення від початкового значення.
+  function paintRange(input, value) {
+    if (input.classList.contains('hue')) return;
+    const min = +input.min, span = +input.max - min;
+    if (!span) return;
+    const zero = Math.max(min, 0);
+    input.style.setProperty('--lo', ((Math.min(value,zero)-min)*100/span)+'%');
+    input.style.setProperty('--hi', ((Math.max(value,zero)-min)*100/span)+'%');
+  }
   function sync() {
     const a = hasDoc() ? cur() : A.fresh(), doc = hasDoc();
     $$('.ad-row[data-k]').forEach(r => {
       const k = r.dataset.k, inp = $('input', r), out = $('output', r), v = toUi(k, a[k]);
       if (document.activeElement !== inp) inp.value = v;
       out.textContent = v; inp.disabled = !doc;
+      paintRange(inp,v);
       r.classList.toggle('mod', Math.abs(a[k] - P[k].def) > 1e-4);
     });
     $$('.ad-f').forEach(b => { const on = a.fid === b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.disabled = !doc; });
@@ -274,6 +294,7 @@
     if (apCat === 'filters') {
       $('#apName').textContent = a.fid === 'none' ? 'Виберіть фільтр' : 'Сила фільтра'; rng.min = 0; rng.max = 100; rng.className = '';
       if (document.activeElement !== rng) rng.value = Math.round((a.famt == null ? 1 : a.famt) * 100);
+      paintRange(rng,+rng.value);
       $('#apOut').textContent = rng.value + '%'; rng.disabled = !doc || a.fid === 'none';
       $$('.ap-filter').forEach(b => b.classList.toggle('on', b.dataset.f === a.fid));
       return;
@@ -281,6 +302,7 @@
     rng.disabled = !doc; rng.min = uiMin(apKey); rng.max = uiMax(apKey); rng.className = P[apKey].hue ? 'hue' : '';
     $('#apName').textContent = P[apKey].t;
     if (document.activeElement !== rng) rng.value = toUi(apKey, a[apKey]);
+    paintRange(rng,+rng.value);
     $('#apOut').textContent = toUi(apKey, a[apKey]);
     $$('.ap-chip').forEach(ch => { const k = ch.dataset.k, v = toUi(k, a[k]); $('b', ch).textContent = v; ch.classList.toggle('on', k === apKey); ch.classList.toggle('mod', Math.abs(a[k] - P[k].def) > 1e-4); });
   }
@@ -373,5 +395,22 @@
   // нове фото або обрізання змінюють основу: мініатюри оновлюємо
   document.addEventListener('snap-adj', () => { const t = $('.rb-tab[data-rtab="filters"]'); if ((t && t.classList.contains('on')) || document.body.classList.contains('adj-mode')) { const old = thumbKey; thumbs(); if (old !== thumbKey && document.body.classList.contains('adj-mode') && apCat === 'filters') phoneRenderChips(); } });
   sync();
-  window.SnapAdjustUI = { setMode, sync, thumbs };
+  function revealSetting(k) {
+    if (!hasDoc() || !P[k]) return;
+    if (document.body.classList.contains('phone')) {
+      const cat = CATS.find(c => c[3]?.includes(k));
+      if (!cat) return;
+      setMode(true, cat[0]);
+      const chip = $('#apChips [data-k="' + k + '"]');
+      chip.click();
+      chip.scrollIntoView({block:'nearest',inline:'center'});
+    } else {
+      const slider = $('#photoDock input[data-k="' + k + '"]');
+      const id = slider.closest('[data-panel]').dataset.panel;
+      $('.rb-tab[data-rtab="' + id + '"]').click();
+      slider.scrollIntoView({block:'nearest'});
+      slider.focus({preventScroll:true});
+    }
+  }
+  window.SnapAdjustUI = { setMode, sync, thumbs, revealSetting };
 })();

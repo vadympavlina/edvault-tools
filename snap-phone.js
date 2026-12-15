@@ -40,8 +40,17 @@
     document.addEventListener('click', function (e) { var t = e.target.closest('.rail .tool'); if (t) t.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
     // шторка меню
     var back = document.createElement('div'); back.id = 'phBack'; back.hidden = true; back.addEventListener('pointerdown', closeMenu);
-    sheet = document.createElement('div'); sheet.id = 'phSheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Меню');
+    sheet = document.createElement('div'); sheet.id = 'phSheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Меню');
     document.body.append(back, sheet);
+    sheet.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var buttons = sheet.querySelectorAll('button:not(:disabled)');
+      var first = buttons[0], last = buttons[buttons.length - 1];
+      if (e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    });
     sheet.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sel]'); if (b) { var t = $(b.dataset.sel); closeMenu(); if (t) setTimeout(function () { t.click(); }, 60); return; }
       if (e.target.closest('[data-pwa]')) { closeMenu(); window.SnapPwa && window.SnapPwa.install(); return; }
@@ -57,6 +66,8 @@
     var s = sheet; s.hidden = false; $('#phBack').hidden = false; document.body.classList.add('ph-sheet');
     s.innerHTML = '<div class="ph-grab"><b>Підказки для телефона</b><button type="button" class="btn btn-primary" data-close>Готово</button></div><ul class="ph-tips">' +
       ['<b>«Рух»</b> дозволяє пересувати фото одним пальцем. Двічі торкніться фото для збільшення або повернення до початкового масштабу.', '<b>«Усі»</b> відкриває інструменти й список позначок на фото.', '<b>Один палець</b> малює обраним інструментом або пересуває вибрану позначку.', '<b>Два пальці</b> змінюють масштаб і пересувають полотно.', '<b>Дотик до позначки</b> у режимі «Вибрати» виділяє її. Тягніть кути, щоб змінити розмір.', '<b>«Приховати»</b> розмиває ділянки фото. Для паролів вибирайте суцільну заливку «Закрити».', '<b>Меню зліва вгорі</b> містить відкриття, збереження, копіювання, поля й тінь, масштаб і тему.'].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    s.setAttribute('aria-label','Підказки для телефона');
+    s.querySelector('[data-close]').focus({preventScroll:true});
   }
   function openMenu() {
     build(); var s = sheet; s.hidden = false; $('#phBack').hidden = false; document.body.classList.add('ph-sheet');
@@ -64,14 +75,16 @@
     GROUPS.forEach(function (g) {
       var items = g[1].filter(function (i) { var t = $(i[1]); return t && !t.disabled; });
       if (!items.length) return;
-      html += '<div class="ph-h">' + esc(g[0]) + '</div>' + items.map(function (i) { return '<button type="button" class="ph-it" data-sel="' + esc(i[1]) + '">' + esc(i[0]) + '</button>'; }).join('');
+      html += '<div class="ph-h">' + esc(g[0]) + '</div>' + items.map(function (i) { return '<button type="button" class="ph-it" data-sel="' + esc(i[1]) + '">' + (iconOf(i[1]) || iconOf('#focusBtn')) + '<span>' + esc(i[0]) + '</span></button>'; }).join('');
     });
     html += '<div class="ph-h">Застосунок</div>';
-    if (window.SnapPwa && window.SnapPwa.canInstall()) html += '<button type="button" class="ph-it" data-pwa>Встановити на екран</button>';
-    html += '<button type="button" class="ph-it" data-tips>Підказки для телефона</button></div>';
+    if (window.SnapPwa && window.SnapPwa.canInstall()) html += '<button type="button" class="ph-it" data-pwa>' + iconOf('#btnDownload') + '<span>Встановити на екран</span></button>';
+    html += '<button type="button" class="ph-it" data-tips>' + iconOf('[data-act="help"]') + '<span>Підказки для телефона</span></button></div>';
     s.innerHTML = html;
+    s.setAttribute('aria-label','Меню Snap Editor');
+    s.querySelector('[data-close]').focus({preventScroll:true});
   }
-  function closeMenu() { if (!sheet) return; sheet.hidden = true; $('#phBack').hidden = true; document.body.classList.remove('ph-sheet'); }
+  function closeMenu() { if (!sheet || sheet.hidden) return; if (sheet.contains(document.activeElement)) $('.ph-burger').focus({preventScroll:true}); sheet.hidden = true; $('#phBack').hidden = true; document.body.classList.remove('ph-sheet'); }
 
   function apply() {
     var mq = matchMedia(Q), land = matchMedia('(orientation:landscape)');
