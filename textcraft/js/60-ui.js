@@ -410,6 +410,8 @@ const UI = {
   raf: null, selectedFigure: null, currentTable: null, hoverBlock: null, activeBlock: null, blockBarKey: '',
   refreshSoon() { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = null; this.sync(); }); },
   hideTransient() {
+    $('#formatDialog[open]')?.close();
+    GridTools.reset();
     this.deselectFigure();
     ['#selBar', '#blockBar', '#tableBar', '#linkBar'].forEach(s => $(s).classList.remove('show'));
     this.activeBlock = null; this.hoverBlock = null; this.blockBarKey = '';
@@ -442,27 +444,25 @@ const UI = {
     const tbar = $('#tableBar');
     const cell = r ? closestIn(r.startContainer, 'td,th') : null;
     this.currentTable = cell ? cell.closest('table') : null;
-    if (this.currentTable && !showSel) {
-      if (!tbar.innerHTML) tbar.innerHTML = bar([
-        { b: 'm:rows', icon: 'tRows', label: 'Рядки', tip: 'Додати чи видалити рядок' },
-        { b: 'm:cols', icon: 'tCols', label: 'Стовпці', tip: 'Додати, видалити, ширина' },
-        { b: 'm:cell', icon: 'tCell', label: 'Клітинка', tip: 'Об’єднати, колір' },
-        { b: 'm:look', icon: 'tLook', label: 'Вигляд', tip: 'Заголовок, смуги' }, '|',
-        { b: 'rowBelow', icon: 'rowBelow', tip: 'Швидко: рядок нижче' }, { b: 'colRight', icon: 'colRight', tip: 'Швидко: стовпець праворуч' },
-      ]);
+    GridTools.sync(cell,tbar);
+    if (this.currentTable && !showSel && !Tabs.readOnly && !this.selectedFigure) {
+      tbar.classList.add('show');
       const tr = this.currentTable.getBoundingClientRect();
       const area = scrollArea.getBoundingClientRect();
       if (visibleInArea(tr)) {
         const bh = tbar.offsetHeight || 38;
         let top = tr.top - bh - 8;
-        if (top < area.top + 4) top = Math.min(area.top + 6, tr.bottom - bh);
+        if (top < area.top + 4) {
+          const box = cell.getBoundingClientRect();
+          top = box.top >= area.top + bh + 12 ? area.top + 5 : box.bottom + 6;
+        }
         placeBar(tbar, tr, { top, left: tr.left });
       } else tbar.classList.remove('show');
     } else tbar.classList.remove('show');
     // Панель блоку (callout / промпт / код)
     const caretBlock = r ? closestIn(r.startContainer, '.tc-block,pre.tc-code') : null;
     this.activeBlock = (this.hoverBlock && this.hoverBlock.isConnected ? this.hoverBlock : null) || caretBlock;
-    this.renderBlockBar(showSel);
+    this.renderBlockBar(showSel || (this.currentTable && (!this.hoverBlock || this.hoverBlock.contains(this.currentTable))));
     // Зображення
     this.positionFigure();
     // Статус виділення
@@ -563,19 +563,28 @@ const UI = {
       ];
     } else {
       key = 'callout:' + b.dataset.type;
-      const cols = { tip: 'var(--tip-ac)', success: 'var(--ok-ac)', warn: 'var(--warn-ac)', error: 'var(--err-ac)', note: 'var(--note-ac)' };
-      items = Object.keys(CALLOUT_TYPES).map(t => ({ b: 'type:' + t, dot: cols[t], tip: CALLOUT_TYPES[t].label, on: b.dataset.type === t }));
-      items.push('|', { b: 'toPrompt', icon: 'prompt', tip: 'Перетворити на промпт' }, { b: 'unwrap', icon: 'text', tip: 'Прибрати оформлення (текст залишиться)' }, { b: 'delete', icon: 'trash', tip: 'Видалити блок разом з текстом', cls: 'danger' });
+      items = [
+        { b: 'format', icon: 'tLook', label: 'Оформити', cls:'primary', tip:'Заголовок, тип і стиль блоку' },
+        { b: 'convert', icon: 'more', tip: 'Змінити тип блоку' },
+        { b: 'unwrap', icon: 'text', tip: 'Прибрати оформлення (текст залишиться)' },
+        { b: 'delete', icon: 'trash', tip: 'Видалити блок', cls:'danger' }
+      ];
     }
+    items.splice(items.length - 2, 0, {b:'arrange',icon:'duplicate',tip:'Дублювати або перемістити блок'});
     if (this.blockBarKey !== key || !bb.classList.contains('show')) { bb.innerHTML = bar(items); this.blockBarKey = key; }
     bb._block = b;
     bb.classList.add('show');
     const bh = bb.offsetHeight;
     const area = scrollArea.getBoundingClientRect();
     let top;
-    if (isTcBlock(b) && b.classList.contains('tc-callout')) top = rect.top - bh / 2;
-    else top = rect.top + 3;
-    if (top < area.top + 4 && rect.bottom > area.top + bh + 20) top = area.top + 4;
+    if (isCode(b) || b.classList.contains('tc-prompt')) top = rect.top + 3;
+    else {
+      top = rect.top - bh - 5;
+      if (top < area.top + 4 || (b.previousElementSibling?.matches('table') && top < b.previousElementSibling.getBoundingClientRect().bottom)) {
+        top = rect.bottom + 5;
+      }
+    }
+    if (top + bh > area.bottom && rect.top > area.top + bh + 8) top = rect.top - bh - 5;
     placeBar(bb, rect, { top, right: rect.right - 8 });
   },
   selectFigure(fig) {
@@ -724,6 +733,8 @@ $('#blockBar').addEventListener('click', async e => {
   const b = bb._block;
   if (!btn || !b || !b.isConnected) return;
   const v = btn.dataset.b;
+  if (v === 'format') { StudioFormat.callout(b); return; }
+  if (v === 'arrange') { StudioFormat.arrange(b,btn); return; }
   if (v === 'copy') {
     const ok = await copyText(plainText(b));
     const lbl = btn.querySelector('span');
@@ -766,7 +777,7 @@ $('#blockBar').addEventListener('click', async e => {
     toast('Блок видалено', '', { action: 'Повернути', onAction: () => History.undo() });
     return;
   }
-  if (v.startsWith('type:')) { mutate(() => { b.dataset.type = v.slice(5); }); UI.blockBarKey = ''; UI.refreshSoon(); }
+
 });
 $('#tableBar').addEventListener('click', e => {
   const b = e.target.closest('[data-b]');

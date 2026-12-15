@@ -49,7 +49,7 @@
 }
 
 /* Аркуш документа лишається світлим і в темній темі — темна тільки рамка інтерфейсу довкола */
-:root[data-theme="dark"] .page, :root[data-ed-tool="text-craft"] .page{
+:root[data-theme="dark"] :is(.page,.fmt-preview), :root[data-ed-tool="text-craft"] :is(.page,.fmt-preview){
   color-scheme:light;
   /* парта (тло застосунку) і аркуш */
   --bg:#dfe4ea;--surface:#fdfefb;--surface2:#f2f5f7;--surface3:#e8edf1;

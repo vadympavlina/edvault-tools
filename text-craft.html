@@ -56,6 +56,7 @@
 <link rel="stylesheet" href="shared/tool-ui.css">
 <link rel="stylesheet" href="textcraft/studio.css">
 <link rel="stylesheet" href="textcraft/layout.css">
+<link rel="stylesheet" href="textcraft/format.css">
 </head>
 <body>
 
@@ -362,7 +363,14 @@
 <!-- ═══════ FLOATING UI ═══════ -->
 <div class="fbar dark" id="selBar" role="toolbar" aria-label="Форматування виділеного"></div>
 <div class="fbar" id="blockBar" role="toolbar"></div>
-<div class="fbar" id="tableBar" role="toolbar"></div>
+<div class="fbar" id="tableBar" role="toolbar" aria-label="Таблиця"></div>
+<div id="cellMark" aria-hidden="true" hidden></div>
+<div id="sizeGuide" aria-hidden="true" hidden><span></span></div>
+<dialog class="layout-dialog" id="formatDialog" aria-labelledby="formatTitle">
+  <div class="layout-head"><h2 id="formatTitle"></h2><button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button></div>
+  <div class="layout-body"></div>
+  <div class="layout-foot"><button class="btn btn-outline" data-dismiss>Скасувати</button><button class="btn btn-primary" id="applyFormat">Застосувати</button></div>
+</dialog>
 <div class="fbar" id="imgBar" role="toolbar"></div>
 <div class="fbar" id="linkBar" role="toolbar"></div>
 <div id="figOutline"></div>
@@ -481,6 +489,7 @@
 <script src="textcraft/js/40-paste.js"></script>
 <script src="textcraft/js/45-highlight.js"></script>
 <script src="textcraft/js/50-tables.js"></script>
+<script src="textcraft/js/55-grid.js"></script>
 <script src="textcraft/js/60-ui.js"></script>
 <script src="textcraft/js/65-files.js"></script>
 <script src="textcraft/js/70-docs.js"></script>
@@ -490,6 +499,7 @@
 <script src="textcraft/js/90-keys.js"></script>
 <script src="textcraft/js/95-studio.js"></script>
 <script src="textcraft/js/96-layout.js"></script>
+<script src="textcraft/js/97-format.js"></script>
 <script src="textcraft/js/99-init.js"></script>
 </body>
 </html>

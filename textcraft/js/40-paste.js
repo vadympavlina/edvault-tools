@@ -237,7 +237,13 @@ function cleanNode(n, ctx) {
         const b = document.createElement('div');
         if (n.classList.contains('tc-toggle')) b.className = 'tc-block tc-toggle';
         else if (n.classList.contains('tc-prompt')) b.className = 'tc-block tc-prompt';
-        else { b.className = 'tc-block tc-callout'; b.dataset.type = CALLOUT_TYPES[n.dataset.type] ? n.dataset.type : 'tip'; }
+        else {
+          b.className = 'tc-block tc-callout';
+          b.dataset.type = Object.hasOwn(CALLOUT_TYPES, n.dataset.type) ? n.dataset.type : 'tip';
+          if (n.dataset.title) b.dataset.title = n.dataset.title.trim().slice(0, 90);
+          if (['line','outline'].includes(n.dataset.variant)) b.dataset.variant = n.dataset.variant;
+          for (const key of ['heading','symbol']) if (n.dataset[key] === 'off') b.dataset[key] = 'off';
+        }
         b.appendChild(kids());
         return b;
       }
@@ -305,27 +311,33 @@ function cleanTable(t, ctx) {
   if (ctx.own && !ctx.legacy ? t.classList.contains('tc-has-header') : hasHead) table.className = 'tc-has-header';
   if (ctx.own && t.classList.contains('tc-striped')) table.classList.add('tc-striped');
   if (ctx.own) {
+    if (['iris','ocean','mint','ink'].includes(t.dataset.palette)) table.dataset.palette = t.dataset.palette;
+    if (['lines','none'].includes(t.dataset.grid)) table.dataset.grid = t.dataset.grid;
+    if (['compact','airy'].includes(t.dataset.density)) table.dataset.density = t.dataset.density;
     const ws = Array.from(t.querySelectorAll(':scope > colgroup > col')).map(c => parseFloat(c.style.width) || 0);
     if (ws.length && ws.every(w => w > 0)) setColWidths(table, ws);
   }
   const tb = document.createElement('tbody');
-  rows.forEach(row => {
+  rows.forEach((row, rowIndex) => {
     const tr = document.createElement('tr');
     const rh = parseInt(row.style && row.style.height, 10);
     if (ctx.own && rh >= 20 && rh <= 2000) tr.style.height = rh + 'px';
     Array.from(row.cells).forEach(cell => {
       const td = document.createElement('td');
       if (ctx.own && CELL_BG.some(([v]) => v && v === cell.dataset.bg)) td.dataset.bg = cell.dataset.bg;
-      if (ctx.own && cell.dataset.valign === 'middle') td.dataset.valign = 'middle';
+      if (ctx.own && ['middle','bottom'].includes(cell.dataset.valign)) td.dataset.valign = cell.dataset.valign;
+      if (ctx.own && ['center','right'].includes(cell.dataset.align)) td.dataset.align = cell.dataset.align;
+      if (ctx.own && cell.dataset.strong === 'yes') td.dataset.strong = 'yes';
       const cs = parseInt(cell.getAttribute('colspan'), 10), rs = parseInt(cell.getAttribute('rowspan'), 10);
-      if (cs > 1) td.setAttribute('colspan', cs);
-      if (rs > 1) td.setAttribute('rowspan', rs);
+      if (cs > 1) td.colSpan = cell.colSpan;
+      if (rs > 1) td.rowSpan = Math.min(rows.length - rowIndex, rs);
       td.appendChild(flattenInline(cell, ctx));
       if (!td.firstChild || !td.textContent.trim() && !td.querySelector('br')) { td.textContent = ''; td.appendChild(document.createElement('br')); }
       tr.appendChild(td);
     });
-    if (tr.cells.length) tb.appendChild(tr);
+    tb.appendChild(tr); // Навіть порожній рядок може бути частиною rowspan.
   });
+  if (!tb.querySelector('td')) return null;
   table.appendChild(tb);
   return table;
 }
@@ -586,6 +598,7 @@ editor.addEventListener('paste', e => {
   const text = cd.getData('text/plain');
   const html = cd.getData('text/html');
   if (files.length && !inCode && (!html || !/<(p|div|table|li|h\d)\b/i.test(html))) { insertImages(files); return; }
+  if (GridTools.pasteCells(cd,r)) return;
   if (inCode || closestIn(r.startContainer, 'figcaption')) { mutate(() => pastePlainText(text || (html ? new DOMParser().parseFromString(html, 'text/html').body.textContent : ''))); return; }
   if (html && html.replace(/<[^>]*>/g, '').trim() || html && /<img/i.test(html)) {
     const nodes = sanitizeHTML(html);
@@ -739,13 +752,18 @@ function blockMd(el, opts) {
   if (isTcBlock(el)) {
     const body = Array.from(el.children).map(c => blockMd(c, opts)).filter(Boolean).join('\n\n');
     if (el.classList.contains('tc-prompt')) return '```\n' + plainText(el) + '\n```';
-    const label = (CALLOUT_TYPES[el.dataset.type] || CALLOUT_TYPES.tip).label;
+    if (el.dataset.heading === 'off') return body.split('\n').map(l => '> ' + l).join('\n');
+    const label = el.dataset.title ? esc(el.dataset.title) : (CALLOUT_TYPES[el.dataset.type] || CALLOUT_TYPES.tip).label;
     return ('**' + label + ':** ' + body).split('\n').map(l => '> ' + l).join('\n');
   }
   if (t === 'TABLE') {
-    const rows = Array.from(el.rows).map(r => '| ' + Array.from(r.cells).map(c => inlineMd(c, opts).replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim() || ' ').join(' | ') + ' |');
+    const { grid, pos, cols } = tableGrid(el);
+    const rows = grid.map((row, r) => '| ' + Array.from({length: cols}, (_, c) => {
+      const cell = row[c], p = pos.get(cell);
+      if (!p || p.r !== r || p.c !== c) return ' ';
+      return inlineMd(cell, opts).replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim() || ' ';
+    }).join(' | ') + ' |');
     if (!rows.length) return null;
-    const cols = el.rows[0].cells.length;
     rows.splice(1, 0, '|' + ' --- |'.repeat(cols));
     return rows.join('\n');
   }

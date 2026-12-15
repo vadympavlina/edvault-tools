@@ -374,7 +374,7 @@ function makeTable(rows, cols, header) {
   t.appendChild(tb);
   return t;
 }
-function lastCell(table) { const rows = table.rows; const row = rows[rows.length - 1]; return row ? row.cells[row.cells.length - 1] : null; }
+function lastCell(table) { return $$('td,th', table).at(-1) || null; }
 function firstTextBlock(el) { return el.querySelector('p,h1,h2,h3,li') || el; }
 function lastTextBlock(el) { const all = el.querySelectorAll('p,h1,h2,h3,li'); return all[all.length - 1] || el; }
 
@@ -596,6 +596,9 @@ function convertBlock(block, kind, sub) {
     return;
   }
   const isPrompt = block.classList.contains('tc-prompt');
+  if (kind === 'toggle' || kind === 'prompt') {
+    for (const k of ['title', 'variant', 'heading', 'symbol']) delete block.dataset[k];
+  }
   if (kind === 'toggle') {
     if (block.classList.contains('tc-toggle')) { unwrapBlock(block); return; }
     block.className = 'tc-block tc-toggle';
