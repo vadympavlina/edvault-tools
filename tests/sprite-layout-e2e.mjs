@@ -17,12 +17,12 @@ for (const [vw, vh] of [[1280, 720], [1366, 768], [1536, 864], [1920, 1080], [25
   await page.fill('#ns-w', '32'); await page.fill('#ns-h', '32'); await page.locator('[data-ok]').click(); await page.waitForTimeout(500);
   await page.keyboard.press('KeyN'); await page.waitForTimeout(100);
 
-  await step(`${vw}×${vh}: налаштування інструмента між верхніми острівцями на всіх інструментах`, async () => {
+  await step(`${vw}×${vh}: налаштування інструмента під верхньою панеллю для кожного інструмента`, async () => {
     for (const k of ['KeyB', 'KeyH', 'KeyW', 'KeyD', 'KeyQ', 'KeyM', 'KeyG']) {
       await page.keyboard.press(k); await page.waitForTimeout(120);
       const o = await R(page, '#optbar'), l = await R(page, '#view-editor .topbar-left'), r = await R(page, '#view-editor .topbar-actions');
       if (!o) continue;
-      assert.ok(!overlap(o, l) && !overlap(o, r), `${k}: optbar ${JSON.stringify(o)} накладається на острівець`);
+      assert.ok(!overlap(o, l) && !overlap(o, r), `${k}: optbar ${JSON.stringify(o)} перекриває верхню панель`);
       assert.ok(o.l >= 0 && o.r <= vw, `${k}: optbar виходить за вікно`);
     }
   });

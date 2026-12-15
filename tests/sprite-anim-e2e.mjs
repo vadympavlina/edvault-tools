@@ -78,7 +78,7 @@ await step('теги йдуть за кадрами: вставка перед �
   await page.locator('.frame-thumb').nth(0).click(); await key('KeyN'); // новий кадр після першого → тег розтягується
   let t = (await A()).tags[0]; assert.deepEqual([t.from, t.to], [0, 2]);
   await key('Control+z'); t = (await A()).tags[0]; assert.deepEqual([t.from, t.to], [0, 1]);
-  await page.locator('.frame-item').nth(0).hover(); await page.locator('.frame-item').nth(0).locator('.fa-del').click(); await page.waitForTimeout(100);
+  await page.locator('.frame-thumb').first().click(); await page.click('#frame-more'); await page.getByRole('button',{name:'Видалити цей кадр'}).click(); await page.waitForTimeout(100);
   t = (await A()).tags[0]; assert.deepEqual([t.from, t.to], [0, 0]);
   await key('Control+z'); t = (await A()).tags[0]; assert.deepEqual([t.from, t.to], [0, 1]); assert.equal((await S()).n, 3);
 });

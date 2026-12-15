@@ -311,7 +311,6 @@
     display: flex; align-items: center; gap: 10px; padding: 8px 12px; flex-shrink: 0;
     background: var(--surface); border-top: 1px solid var(--border); min-height: 86px;
   }
-  .frames-ctrl { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
   .frames-list { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 6px 4px; flex: 1; min-width: 0; }
   .frame-item { position: relative; flex-shrink: 0; }
   .frame-thumb {
@@ -325,15 +324,6 @@
     position: absolute; left: 4px; bottom: 3px; font-size: 9.5px; font-weight: 800; font-family: 'JetBrains Mono', monospace;
     color: #fff; background: rgba(0,0,0,.5); border-radius: 4px; padding: 0 4px; pointer-events: none;
   }
-  .frame-actions { position: absolute; top: -7px; right: -7px; display: flex; gap: 3px; opacity: 0; transition: opacity .12s ease; }
-  .frame-item:hover .frame-actions { opacity: 1; }
-  .frame-actions button {
-    width: 19px; height: 19px; border-radius: 50%; border: 2px solid var(--surface); color: #fff; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; padding: 0;
-  }
-  .frame-actions button svg { width: 10px; height: 10px; }
-  .frame-actions .fa-dup { background: var(--accent); }
-  .frame-actions .fa-del { background: var(--danger); }
   .frame-item.drag-over-left::before, .frame-item.drag-over-right::after {
     content: ''; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--accent);
   }
@@ -357,7 +347,6 @@
   .rp-top { display: flex; align-items: center; gap: 10px; }
   .rp-top .color-row { flex: 1; min-width: 0; }
   .rp-top .color-meta { min-width: 0; }
-  .right-panel .rp-head .preview-box { width: 64px; height: 64px; flex-shrink: 0; margin: 0; padding: 0; }
   .rp-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; padding: 0 4px; }
   .rp-tabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 700 10.5px/1.2 inherit; font-family: inherit; cursor: pointer; transition: color .12s ease; }
   .rp-tabs button:hover { color: var(--text); }
@@ -526,7 +515,7 @@
     .search-input { width: 150px; }
   }
 
-  /* ════════════ «Острівці»: полотно на весь екран, інструменти — маленькі плаваючі панелі (як у вайтборді) ════════════ */
+  /* Оформлення елементів редактора */
   .topbar { min-height: 52px; padding: 0 16px; gap: 10px; }
   .topbar-logo { width: 30px; height: 30px; border-radius: 8px; box-shadow: none; }
   .topbar-logo svg { width: 16px; height: 16px; }
@@ -568,62 +557,6 @@
   .rp-more[open] > summary::after { transform: rotate(-135deg); }
   #stage { background-color: var(--stage); background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1.2px); background-size: 22px 22px; }
 
-  @media (min-width: 901px) {
-    #view-editor { position: relative; overflow: hidden; display: block; }
-    #view-editor .ed-main, #view-editor .center { display: contents; }
-    #stage { position: absolute; inset: 0; min-height: 0; }
-    /* верх: два острівці */
-    #view-editor > .topbar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 30; min-height: 0; padding: 0;
-      background: transparent; border: 0; pointer-events: none; align-items: flex-start; flex-wrap: nowrap; }
-    #view-editor .topbar-left, #view-editor .topbar-actions { pointer-events: auto; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 5px; box-shadow: var(--isl-shadow); flex-wrap: nowrap; gap: 4px; }
-    #view-editor .back-btn { border-color: transparent; }
-    #view-editor .name-input { border-color: transparent; background: transparent; width: 170px; }
-    #view-editor .name-input:hover { border-color: var(--border); }
-    #view-editor .save-status { padding-right: 8px; }
-    /* налаштування інструмента — острівець угорі по центру */
-    #optbar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 25; min-height: 46px; max-width: calc(100% - 760px);
-      border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--isl-shadow); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    #optbar::-webkit-scrollbar { display: none; }
-    #optbar.ovf { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
-    #optbar .opt-hint { display: none; }
-    #optbar .opt-group, #optbar .mini-seg, #optbar .mini-btn, #optbar .opt-title { flex-shrink: 0; flex-wrap: nowrap; white-space: nowrap; }
-    #optbar .check-row.mini { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text2); white-space: nowrap; cursor: pointer; }
-    .mini-btn.icon-only { width: 30px; padding: 0; justify-content: center; }
-    @media (max-width: 1500px) { #optbar .opt-title { display: none; } }
-    /* інструменти — вертикальний острівець ліворуч */
-    #toolbar { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 25; max-height: calc(100% - 180px);
-      padding: 5px; gap: 2px; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--isl-shadow); scrollbar-width: none; }
-    #toolbar::-webkit-scrollbar { display: none; }
-    #toolbar .tool-btn { width: 40px; height: 38px; border-radius: 9px; }
-    /* низькі вікна: інструменти у два стовпці, щоб усі були видні */
-    @media (max-height: 860px) {
-      #toolbar { display: grid; grid-template-columns: repeat(2, 40px); max-height: calc(100% - 150px); overflow-y: auto; }
-      #toolbar .tb-sep { display: none; }
-    }
-    /* колір, палітра, анімація — острівець праворуч */
-    .right-panel { position: absolute; right: 12px; top: 72px; bottom: auto; width: clamp(268px, 15vw, 360px); z-index: 25; height: min(580px, calc(100% - 84px)); max-height: none;
-      border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--isl-shadow); padding: 14px; gap: 14px; scrollbar-width: thin; align-self: auto; }
-    /* кадри — острівець унизу по центру */
-    .frames-strip { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 25; min-height: 0;
-      max-width: calc(100% - 560px); padding: 6px 8px; gap: 8px; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--isl-shadow); }
-    .frames-ctrl { flex-direction: row; }
-    .frames-list { padding: 6px 4px; }
-    .frame-thumb, .frame-add { width: 52px; height: 52px; }
-    /* масштаб і рядок стану — унизу ліворуч, без рамок */
-    .zoom-float { left: 12px; right: auto; bottom: 12px; border-radius: 12px; box-shadow: var(--isl-shadow); }
-    .statusbar { position: absolute; left: 12px; bottom: 58px; z-index: 20; height: auto; padding: 0; background: transparent; border: 0; }
-  }
-  @media (max-width: 900px) {
-    .right-panel { max-height: 40vh; }
-    .ramp-row button { height: 18px; }
-    .rp-head { gap: 6px; }
-    .rp-head { padding: 8px 12px; }
-    .right-panel .rp-head .preview-box { width: 52px; height: 52px; }
-    .rp-tabs button { flex-direction: row; justify-content: center; gap: 6px; padding: 7px 2px; }
-    .rp-tabs button svg { width: 15px; height: 15px; }
-    .topbar-text p { display: none; }
-  }
 </style>
 <meta name="description" content="Піксельна графіка й анімація: кадри, калька, дзеркальне малювання, створення спрайта з картинки.">
 <!-- og -->
@@ -640,6 +573,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- /og -->
 <link rel="stylesheet" href="shared/tool-ui.css">
+<link rel="stylesheet" href="pixel-editor-app/studio.css">
 </head>
 <body>
 
@@ -682,14 +616,18 @@
     <div class="no-results hidden" id="no-results">Нічого не знайдено</div>
 
     <div class="empty-state" id="empty-state">
-      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
-      <h3>Створи перший спрайт</h3>
-      <p>Намалюй персонажа, монетку чи тайл для гри — і оживи його анімацією</p>
-      <button class="retry-btn" id="empty-new-btn" style="margin:0 auto">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Створити спрайт
-      </button>
+      <div class="welcome-copy">
+        <h2>Намалюйте героя.<br><span>Оживіть його!</span></h2>
+        <p>Створіть малюнок по пікселях. Додайте рух і збережіть свою першу анімацію у GIF.</p>
+        <div id="welcome-actions"></div>
+      </div>
+      <div class="meadow" aria-hidden="true"><canvas id="meadow" width="180" height="96"></canvas></div>
     </div>
+    <section class="starters">
+      <h2>Готові анімації</h2>
+      <p>Виберіть героя, щоб змінити його колір, рух або швидкість.</p>
+      <div id="starter-shelf"></div>
+    </section>
   </div>
 </div>
 
@@ -699,7 +637,7 @@
     <div class="topbar-left">
       <button class="back-btn" id="back-btn" title="До списку спрайтів">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span class="hide-sm">Спрайти</span>
+
       </button>
       <input type="text" id="sprite-name" class="name-input" placeholder="Назва спрайту" maxlength="60">
       <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
@@ -712,20 +650,29 @@
       <input type="file" id="import-input" accept="image/*" class="hidden">
       <button class="view-btn" id="help-btn" title="Гарячі клавіші та підказки"></button>
       <button class="view-btn" id="theme-btn" title="Світла / темна тема"></button>
-      <button class="retry-btn" id="export-btn">
+      <button class="view-btn" id="file-more" title="Імпорт, тема й довідка"></button>
+      <button class="retry-btn" id="export-btn" aria-label="Експорт">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Експорт
+        <span>Експорт</span>
       </button>
     </div>
   </div>
 
   <div class="ed-main">
     <div class="toolbar-left" id="toolbar"></div>
+    <nav id="phone-tabs" aria-label="Кольори й налаштування"></nav>
 
     <div class="center">
-      <div class="optbar" id="optbar"></div>
+      <div class="drawing-bar">
+        <div class="optbar" id="optbar"></div>
+        <button class="view-btn" id="quick-grid" title="Показати або сховати сітку"></button>
+        <button class="view-btn" id="tools-more" title="Інструменти для малювання"></button>
+      </div>
       <div id="stage">
         <canvas id="pixel-canvas"></canvas>
+      </div>
+      <div class="canvas-foot">
+        <div class="statusbar" id="statusbar"></div>
         <div class="zoom-float">
           <button id="zoom-out" title="Віддалити (−)">−</button>
           <span id="zoom-value">100%</span>
@@ -733,17 +680,26 @@
           <button id="zoom-fit" title="Вмістити все (0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V5a2 2 0 0 1 2-2h4M15 3h4a2 2 0 0 1 2 2v4M21 15v4a2 2 0 0 1-2 2h-4M9 21H5a2 2 0 0 1-2-2v-4"/></svg></button>
         </div>
       </div>
-      <div class="statusbar" id="statusbar"></div>
-      <div class="frames-strip">
-        <div class="frames-ctrl">
-          <button class="mini-btn" id="play-btn" title="Програти анімацію на полотні (Пробіл)"></button>
-          <button class="mini-btn" id="onion-btn" title="Калька: показувати сусідні кадри напівпрозоро"></button>
-        </div>
-        <div class="frames-list" id="frames-list"></div>
-      </div>
     </div>
+    <section class="frames-strip" aria-label="Кадри анімації">
+      <div class="timeline-head">
+        <button class="mini-btn" id="play-btn" title="Відтворити анімацію (Enter)"></button>
+        <span id="frame-counter"></span>
+        <button class="mini-btn" id="timing" title="Швидкість анімації"></button>
+        <div class="grow"></div>
+        <button class="mini-btn" id="onion-btn" title="Калька показує сусідні кадри напівпрозоро"></button>
+        <button class="mini-btn" id="copy-frame" title="Дублювати кадр (Shift+N)"></button>
+        <button class="mini-btn" id="motion" title="Створити анімацію з малюнка"></button>
+        <button class="mini-btn" id="frame-more" title="Перемістити, додати або видалити кадр"></button>
+      </div>
+      <div class="frames-list" id="frames-list"></div>
+    </section>
 
     <div class="right-panel" id="right-panel">
+      <div class="live-view">
+        <div class="live-head"><strong>Перегляд</strong><span id="live-state"></span></div>
+        <div class="preview-box" id="preview-box" title="Призупинити або запустити перегляд"><canvas id="preview-canvas"></canvas></div>
+      </div>
       <div class="rp-head">
         <div class="rp-top">
         <div class="color-row">
@@ -752,7 +708,7 @@
             <input class="hex-input" id="hex-input" maxlength="7" spellcheck="false">
           </div>
         </div>
-          <div class="preview-box" id="preview-box" title="Перегляд анімації. Клацни, щоб зупинити або запустити"><canvas id="preview-canvas"></canvas></div>
+
         </div>
         <div class="ramp-row" id="ramp-row" title="Відтінки поточного кольору: темніші холодніші, світліші теплішіші"></div>
       </div>
@@ -774,7 +730,7 @@
         </div>
           </div>
           <div>
-        <div class="panel-label">Кольори спрайту</div>
+        <div class="panel-label">Кольори спрайту <button class="mini-btn" id="repaint">Замінити</button></div>
         <div class="palette-grid" id="used-grid"></div>
           </div>
           <div id="recent-box" hidden>
@@ -852,6 +808,8 @@
 <div class="modal-overlay hidden" id="modal"><div class="modal"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+<script src="pixel-editor-app/motion.js"></script>
+<script src="pixel-editor-app/gallery.js"></script>
 <script>
 (() => {
   const STORAGE_KEY = 'edvault-sprites';
@@ -862,6 +820,7 @@
 
   // ---------- Icons ----------
   const I = {
+    magic: '<path d="m3 18 12-12 3 3L6 21zM12 9l3 3M6 3v6M3 6h6m9 7v6m-3-3h6M19 2v3m-1.5-1.5h3"/>',
     pencil: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
     eraser: '<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4L16.6 1.4a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4L11.4 19"/><path d="M18 13.4 10.6 6"/><path d="M7 21h14"/>',
     fill: '<path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2a2 2 0 0 0 2.8 0L19 11Z"/><path d="M5 2 2 5"/><path d="M19 11c1.2 1.8 2 3.2 2 4.2a2 2 0 0 1-4 0c0-1 .8-2.4 2-4.2Z"/>',
@@ -1215,7 +1174,7 @@
       const ls = s.layers.filter(L => L && typeof L === 'object').map(L => ({ id: newId(), name: String(L.name || 'Шар').slice(0, 40), visible: L.visible !== false, locked: !!L.locked, opacity: clamp(+L.opacity || 1, 0, 1), cels: dec(L.frames || []) }));
       const nf = Math.max(1, ...ls.map(L => L.cels.length));
       ls.forEach(L => { while(L.cels.length < nf) L.cels.push(new Array(w * h).fill(null)); });
-      return { w, h, layers: ls, frames: ls[0].cels.map((_, i) => composeCels(ls, i, w, h)), fps: s.fps || 8, active: clamp(+s.active || 0, 0, ls.length - 1) };
+      return { w, h, layers: ls, frames: ls[0].cels.map((_, i) => composeCels(ls, i, w, h)), fps: s.fps || 8, active: clamp(Math.floor(+s.active || 0), 0, ls.length - 1) };
     }
     if(s.v === 2 && Array.isArray(s.frames)){
       fr = dec(s.frames);
@@ -1237,9 +1196,10 @@
   // ---------- History ----------
   // A snapshot keeps references to the frame arrays; any edit first replaces
   // the touched frame with a copy (beginChange), so snapshots stay intact.
-  function snapshot(){ return { W, H, cur, curLayer, layers: layers.map(layerCelsCopy), durs: durs.slice(), tags: tags.map(t => ({ ...t })), dir: playDir }; }
+  function snapshot(){ return { W, H, cur, curLayer, fps, activeTag, layers: layers.map(layerCelsCopy), durs: durs.slice(), tags: tags.map(t => ({ ...t })), dir: playDir }; }
   function restore(s){
     W = s.W; H = s.H; layers = s.layers.map(layerCelsCopy);
+    fps = s.fps; activeTag = s.activeTag; updateFps();
     cur = Math.min(s.cur, frameCount() - 1); curLayer = Math.min(s.curLayer, layers.length - 1);
     durs = (s.durs || []).slice(); tags = (s.tags || []).map(t => ({ ...t })); playDir = s.dir || 'fwd';
     recompAll();
@@ -1288,6 +1248,7 @@
     afterStructureChange();
   }
   function afterStructureChange(){
+    if(canvasPlaying) stopCanvasPlay();
     recompAll(); markDirty(); renderFrames(); renderLayers(); refreshUsedColors(); updateUndoButtons(); updateSizeLine(); render();
   }
 
@@ -1388,7 +1349,7 @@
     const c = document.createElement('canvas'); c.width = c.height = 16;
     const g = c.getContext('2d');
     g.fillStyle = dark ? '#2a303b' : '#ffffff'; g.fillRect(0, 0, 16, 16);
-    g.fillStyle = dark ? '#222731' : '#e6e8ec'; g.fillRect(0, 0, 8, 8); g.fillRect(8, 8, 8, 8);
+    g.fillStyle = dark ? '#222731' : '#f0f2f6'; g.fillRect(0, 0, 8, 8); g.fillRect(8, 8, 8, 8);
     return ctx.createPattern(c, 'repeat');
   }
   // Колір → упаковане ціле RGBA (little-endian), з кешем: перетворення кадру на зображення не розбирає рядки щоразу
@@ -1412,7 +1373,8 @@
     targetCtx.putImageData(img, 0, 0);
   }
   function frameBitmap(arr){
-    frameCanvas.width = W; frameCanvas.height = H;
+    if(frameCanvas.width!==W) frameCanvas.width=W;
+    if(frameCanvas.height!==H) frameCanvas.height=H;
     paintFrameTo(frameCtx, arr, W, H);
     return frameCanvas;
   }
@@ -1437,12 +1399,16 @@
     const z = view.zoom, ox = Math.round(view.ox), oy = Math.round(view.oy), w = W * z, h = H * z;
 
     // drop shadow + transparent checkerboard
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.shadowColor = 'rgba(38,55,69,.12)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
     const dark = false; // полотно спрайта — світла робоча поверхня в будь-якій темі
     if(dark){ if(!checkerDark) checkerDark = makeChecker(true); ctx.fillStyle = checkerDark; }
     else if(canvasBg !== 'checker'){ ctx.fillStyle = BG_COLORS[canvasBg]; }
-    else { if(!checker) checker = makeChecker(false); ctx.fillStyle = checker; }
+    else {
+      if(!checker) checker = makeChecker(false);
+      checker.setTransform(new DOMMatrix().translate(ox,oy).scale(z>=8 ? z/8 : 1));
+      ctx.fillStyle = checker;
+    }
     ctx.fillRect(ox, oy, w, h);
     ctx.restore();
 
@@ -1490,7 +1456,7 @@
         for(let y = 1; y < H; y++){ if(majorStep && y % majorStep === 0) continue; ctx.moveTo(ox, oy + y * z + .5); ctx.lineTo(ox + w, oy + y * z + .5); }
         ctx.strokeStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.07)'; ctx.lineWidth = 1; ctx.stroke();
       }
-      if(majorStep && z >= 3 && (W > majorStep || H > majorStep)){
+      if(showGrid && majorStep && z >= 3 && (W > majorStep || H > majorStep)){
         ctx.beginPath();
         for(let x = majorStep; x < W; x += majorStep){ ctx.moveTo(ox + x * z + .5, oy); ctx.lineTo(ox + x * z + .5, oy + h); }
         for(let y = majorStep; y < H; y += majorStep){ ctx.moveTo(ox, oy + y * z + .5); ctx.lineTo(ox + w, oy + y * z + .5); }
@@ -1573,23 +1539,13 @@
   }
   new ResizeObserver(() => { if(!viewEditor.classList.contains('hidden')){ resizeCanvas(); if(autoFit) fitView(); } }).observe(stage);
 
-  // вільне місце на полотні між плаваючими панелями (на вузьких екранах панелі не накладаються)
   function freeArea(){
-    const r = stage.getBoundingClientRect();
-    const a = { l: 0, t: 0, r: r.width, b: r.height };
-    if(window.innerWidth > 900){
-      const box = id => { const e = document.querySelector(id); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
-      const tb = box('#toolbar'), rp = box('.right-panel'), top = box('#optbar'), fr = box('.frames-strip');
-      if(tb) a.l = tb.right - r.left;
-      if(rp) a.r = rp.left - r.left;
-      if(top) a.t = top.bottom - r.top;
-      if(fr) a.b = fr.top - r.top;
-    }
-    return a;
+    return { l:0, t:0, r:stage.clientWidth, b:stage.clientHeight };
   }
   function fitZoom(){
     const a = freeArea();
-    return clamp(Math.floor(Math.min((a.r - a.l - 48) / W, (a.b - a.t - 48) / H)), 1, 64);
+    const pad = Math.min(a.b,a.r) < 400 ? 20 : 36;
+    return clamp(Math.floor(Math.min((a.r-pad)/W,(a.b-pad)/H)),1,80);
   }
   function fitView(){
     const a = freeArea();
@@ -1771,6 +1727,7 @@
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', e => {
     if(canvasPlaying) stopCanvasPlay();
+    canvas.setPointerCapture(e.pointerId);
     pinch.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if(pinch.size === 2){
       // second finger: switch to pinch zoom and undo the stroke the first finger started
@@ -1779,7 +1736,6 @@
       return;
     }
     if(pinch.size > 2) return;
-    canvas.setPointerCapture(e.pointerId);
     const c = cellAt(e);
     hover = c;
 
@@ -2292,7 +2248,7 @@
   let thumbTimer = null;
   function thumbCanvas(arr){
     const c = frameToCanvas(arr);
-    const s = Math.max(1, Math.floor(52 / Math.max(W, H)));
+    const s = Math.min(52/Math.max(W,H),Math.max(1,Math.floor(52 / Math.max(W, H))));
     c.style.width = W * s + 'px'; c.style.height = H * s + 'px';
     return c;
   }
@@ -2308,14 +2264,16 @@
       t.onclick = () => switchFrame(i);
       t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-pressed', i === cur ? 'true' : 'false');
       t.setAttribute('aria-label', `Кадр ${i + 1} з ${frames.length}` + (durs[i] > 0 ? `, ${durs[i]} мс` : ''));
-      t.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); switchFrame(i); setTimeout(() => { const nt = framesList.querySelectorAll('.frame-thumb')[i]; if(nt) nt.focus(); }, 0); } };
+      t.onkeydown = e => {
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); switchFrame(i); return; }
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+        e.preventDefault(); e.stopPropagation();
+        const next=e.key==='Home'?0:e.key==='End'?frames.length-1:clamp(i+(e.key==='ArrowRight'?1:-1),0,frames.length-1);
+        if(e.shiftKey && next!==i) moveFrame(i,next); else switchFrame(next);
+        framesList.children[next].querySelector('.frame-thumb').focus({preventScroll:true});
+      };
       item.appendChild(t);
       const num = document.createElement('span'); num.className = 'frame-num'; num.textContent = i + 1; item.appendChild(num);
-      const acts = document.createElement('div'); acts.className = 'frame-actions';
-      acts.innerHTML = `<button class="fa-dup" title="Дублювати кадр">${svg(I.copy, 3)}</button>` + (frames.length > 1 ? `<button class="fa-del" title="Видалити кадр">${svg(I.x, 3.5)}</button>` : '');
-      acts.querySelector('.fa-dup').onclick = e => { e.stopPropagation(); duplicateFrame(i); };
-      const del = acts.querySelector('.fa-del'); if(del) del.onclick = e => { e.stopPropagation(); deleteFrame(i); };
-      item.appendChild(acts);
       const dms = durs[i] > 0 ? durs[i] : 0;
       if(dms){ const b = document.createElement('span'); b.className = 'frame-dur'; b.textContent = dms + 'мс'; b.title = 'Тривалість кадру'; item.appendChild(b); }
       const tg = tags.filter(t => i >= t.from && i <= t.to), bar = document.createElement('div');
@@ -2336,15 +2294,22 @@
         item.classList.remove('drag-over-left', 'drag-over-right');
         const from = parseInt(e.dataTransfer.getData('text/plain'), 10);
         let to = i + (left ? 0 : 1);
-        if(isNaN(from) || from === to || from + 1 === to) return;
+        if(!Number.isInteger(from) || from<0 || from>=frames.length || from === to || from + 1 === to) return;
         moveFrame(from, to > from ? to - 1 : to);
       });
       framesList.appendChild(item);
     });
     const add = document.createElement('button');
+    add.setAttribute('aria-label','Додати порожній кадр');
     add.className = 'frame-add'; add.title = 'Новий порожній кадр (N)'; add.innerHTML = svg(I.plus, 2.5);
     add.onclick = () => addFrame();
     framesList.appendChild(add);
+    if(frames.length===1){
+      const tip=document.createElement('span');
+      tip.className='frame-tip';
+      tip.textContent='Намалюйте героя й натисніть «Оживити» або змініть копію кадру вручну.';
+      framesList.append(tip);
+    }
     $('frames-info').textContent = frames.length > 1 ? `${frames.length} ${plural(frames.length, 'кадр', 'кадри', 'кадрів')}` : '1 кадр';
     const active = framesList.querySelector('.frame-thumb.active');
     if(active) active.scrollIntoView({ block:'nearest', inline:'nearest' });
@@ -2353,14 +2318,20 @@
   function updateFrameThumb(i){
     const t = framesList.querySelectorAll('.frame-thumb')[i];
     if(!t){ renderFrames(); return; }
-    recomp(i); t.innerHTML = ''; t.appendChild(thumbCanvas(frames[i]));
+    recomp(i); t.innerHTML = ''; t.appendChild(thumbCanvas(frames[i])); drawPreview();
   }
   function updateFrameThumbSoon(){ clearTimeout(thumbTimer); thumbTimer = setTimeout(() => updateFrameThumb(cur), 80); }
   function switchFrame(i){
     if(i < 0 || i >= frames.length) return;
     commitFloat(); sel = null;
     if(canvasPlaying) stopCanvasPlay();
-    cur = i; renderFrames(); updateOptbar(); render();
+    cur = i;
+    const prev = framesList.querySelector('.frame-thumb.active');
+    prev?.classList.remove('active'); prev?.setAttribute('aria-pressed','false');
+    const active = framesList.children[cur].querySelector('.frame-thumb');
+    active.classList.add('active'); active.setAttribute('aria-pressed','true');
+    active.scrollIntoView({block:'nearest',inline:'nearest'});
+    updateAnimUi(); renderLayerThumbs(); updateOptbar(); render();
   }
   // тривалості й теги йдуть за кадрами при вставці, видаленні, переміщенні
   function padDurs(){ const n = frameCount(); while(durs.length < n) durs.push(0); if(durs.length > n) durs.length = n; }
@@ -2430,51 +2401,126 @@
   }
   const curSeq = () => seqFor(tags.find(t => t.id === activeTag), playDir);
   const playFrame = () => { const q = curSeq(); return q[previewIndex % q.length]; };
-  function updatePlayBtn(){ playBtn.innerHTML = svg(canvasPlaying ? I.pause : I.play) + (canvasPlaying ? 'Стоп' : 'Грати'); playBtn.classList.toggle('active', canvasPlaying); }
-  function startCanvasPlay(){
-    if(frames.length < 2){ toast('Додай хоча б 2 кадри, щоб була анімація'); return; }
-    commitFloat(); sel = null;
-    const q = curSeq(); previewIndex = Math.max(0, q.indexOf(cur));
-    canvasPlaying = true; updatePlayBtn(); render();
+  function updatePlayBtn() {
+    const label = canvasPlaying ? 'Стоп' : 'Грати';
+    playBtn.innerHTML = svg(canvasPlaying ? I.pause : I.play) + '<span>' + label + '</span>';
+    playBtn.setAttribute('aria-label', label);
+    playBtn.setAttribute('aria-pressed', canvasPlaying);
+    playBtn.title = label + ' (Enter)';
+    viewEditor.classList.toggle('playing', canvasPlaying);
   }
-  function stopCanvasPlay(){ canvasPlaying = false; updatePlayBtn(); render(); }
-  playBtn.onclick = () => canvasPlaying ? stopCanvasPlay() : startCanvasPlay();
-  function updateOnionBtn(){ onionBtn.innerHTML = svg(I.onion) + 'Калька'; onionBtn.style.color = onion ? 'var(--accent)' : ''; onionBtn.style.borderColor = onion ? 'var(--accent)' : ''; }
-  onionBtn.onclick = () => { onion = !onion; updateOnionBtn(); render(); };
+  function startCanvasPlay() {
+    if (curSeq().length < 2) {
+      toast('Для руху потрібно два кадри. Спробуйте «Копія кадру» або «Оживити».');
+      return;
+    }
+    commitFloat();
+    sel = null;
+    const q = curSeq();
+    previewIndex = Math.max(0, q.indexOf(cur));
+    canvasPlaying = true;
+    updatePlayBtn();
+    syncPlayback();
+    render();
+  }
+  function stopCanvasPlay() {
+    canvasPlaying = false;
+    updatePlayBtn();
+    syncPlayback();
+    render();
+    framesList.querySelector('.frame-thumb.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  playBtn.onclick = () => (canvasPlaying ? stopCanvasPlay() : startCanvasPlay());
+  function updateOnionBtn() {
+    onionBtn.innerHTML = svg(I.onion) + '<span>Калька</span>';
+    onionBtn.setAttribute('aria-pressed', onion);
+    onionBtn.setAttribute('aria-label', 'Калька');
+  }
+  onionBtn.onclick = () => {
+    onion = !onion;
+    updateOnionBtn();
+    render();
+    if (onion) toast('Сусідні кадри видно напівпрозоро. У GIF кальки не буде.');
+  };
 
-  const previewCanvas = $('preview-canvas'), previewCtx = previewCanvas.getContext('2d');
-  function drawPreview(){
+  const previewCanvas = $('preview-canvas'),
+    previewCtx = previewCanvas.getContext('2d');
+  function drawPreview() {
     const box = $('preview-box');
-    const s = Math.max(1, Math.floor(Math.min((box.clientWidth - 16) / W, (box.clientHeight - 16) / H)));
-    if(previewCanvas.width !== W) previewCanvas.width = W;
-    if(previewCanvas.height !== H) previewCanvas.height = H;
-    previewCanvas.style.width = W * s + 'px'; previewCanvas.style.height = H * s + 'px';
-    recomp(cur);
+    if (!box.clientWidth) return;
+    const scale = Math.min((box.clientWidth - 12) / W, (box.clientHeight - 12) / H);
+    const s = scale >= 1 ? Math.floor(scale) : scale;
+    if (previewCanvas.width !== W) previewCanvas.width = W;
+    if (previewCanvas.height !== H) previewCanvas.height = H;
+    previewCanvas.style.width = W * s + 'px';
+    previewCanvas.style.height = H * s + 'px';
     const arr = frames.length > 1 && previewPlaying ? frames[playFrame()] : frames[cur];
     previewCtx.clearRect(0, 0, W, H);
     paintFrameTo(previewCtx, arr, W, H);
   }
-  function tick(){
+  // Не запускаємо таймер на сторінці проєктів, на паузі чи для нерухомого малюнка.
+  function syncPlayback() {
     clearTimeout(playTimer);
-    if(viewEditor.classList.contains('hidden') || !frames.length){ playTimer = setTimeout(tick, 250); return; }
+    if (viewEditor.classList.contains('hidden') || document.hidden || !frames.length) return;
     const q = curSeq();
-    previewIndex = (previewIndex + 1) % Math.max(1, q.length);
-    playTimer = setTimeout(tick, Math.max(10, frameMs(q[previewIndex % q.length])));
-    if(canvasPlaying) render();
+    previewIndex %= q.length;
+    const live = previewPlaying && pvBox.clientWidth > 0;
+    const index = canvasPlaying ? q[previewIndex] : cur;
+    $('frame-counter').textContent = 'Кадр ' + (index + 1) + ' / ' + frames.length;
+    framesList.querySelector('.now')?.classList.remove('now');
+    if (canvasPlaying) {
+      const item = framesList.children[index];
+      if (item) {
+        item.classList.add('now');
+        const offset = item.getBoundingClientRect().left - framesList.getBoundingClientRect().left;
+        if (offset < 0 || offset + item.offsetWidth > framesList.clientWidth) framesList.scrollLeft += offset - 4;
+      }
+      render();
+    }
     drawPreview();
+    if ((canvasPlaying || live) && q.length > 1) {
+      playTimer = setTimeout(() => {
+        previewIndex++;
+        syncPlayback();
+      }, frameMs(q[previewIndex]));
+    }
   }
-  tick();
+  document.addEventListener('visibilitychange', syncPlayback);
   const pvBox = $('preview-box');
-  pvBox.tabIndex = 0; pvBox.setAttribute('role', 'button');
-  function pvLabel(){ pvBox.setAttribute('aria-label', previewPlaying ? 'Перегляд анімації: грає. Натисни, щоб зупинити' : 'Перегляд анімації: на паузі. Натисни, щоб запустити'); pvBox.setAttribute('aria-pressed', previewPlaying ? 'true' : 'false'); }
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) previewPlaying = false;  // за запитом «зменшити рухи» перегляд стартує на паузі
+  pvBox.tabIndex = 0;
+  pvBox.setAttribute('role', 'button');
+  function pvLabel() {
+    $('live-state').innerHTML = svg(previewPlaying ? I.pause : I.play);
+    pvBox.setAttribute(
+      'aria-label',
+      previewPlaying
+        ? 'Перегляд анімації: грає. Натисни, щоб зупинити'
+        : 'Перегляд анімації: на паузі. Натисни, щоб запустити',
+    );
+    pvBox.setAttribute('aria-pressed', previewPlaying ? 'true' : 'false');
+  }
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) previewPlaying = false; // за запитом «зменшити рухи» перегляд стартує на паузі
+  new ResizeObserver(syncPlayback).observe(pvBox);
   pvLabel();
-  const togglePreview = () => { previewPlaying = !previewPlaying; pvLabel(); toast(previewPlaying ? 'Перегляд анімації увімкнено' : 'Перегляд на паузі'); };
+  const togglePreview = () => {
+    previewPlaying = !previewPlaying;
+    pvLabel();
+    syncPlayback();
+    toast(previewPlaying ? 'Перегляд анімації увімкнено' : 'Перегляд на паузі');
+  };
   pvBox.onclick = togglePreview;
-  pvBox.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); togglePreview(); } };
-  function updateFps(){ $('fps-value').textContent = fps + ' кадр/с'; }
-  $('fps-up').onclick = () => { fps = Math.min(60, fps + 1); updateFps(); updateAnimUi(); markDirty(); };
-  $('fps-down').onclick = () => { fps = Math.max(1, fps - 1); updateFps(); updateAnimUi(); markDirty(); };
+  pvBox.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePreview();
+    }
+  };
+  function updateFps() {
+    $('fps-value').textContent = fps + ' кадр/с';
+    $('timing').textContent = fps + ' кадр/с';
+  }
+  $('fps-up').onclick = () => setSpeed(fps + 1);
+  $('fps-down').onclick = () => setSpeed(fps - 1);
 
   // зміна параметрів анімації з одним кроком в історії
   function animChange(fn){
@@ -2485,6 +2531,7 @@
   const fmtSec = ms => (ms / 1000).toLocaleString('uk-UA', { maximumFractionDigits: 2 }) + ' с';
   function updateAnimUi(){
     if(activeTag && !tags.some(t => t.id === activeTag)) activeTag = null;
+    syncPlayback();
     const fd = $('fdur'); if(document.activeElement !== fd) fd.value = frameMs(cur);
     $('fdur-label').textContent = 'Кадр ' + (cur + 1);
     $('dir-seg').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.d === playDir));
@@ -2598,6 +2645,7 @@
     c = normHex(c); if(!c) return;
     color = c;
     $('color-fill').style.background = c;
+    viewEditor.style.setProperty('--picked',c);
     $('color-input').value = c;
     if(document.activeElement !== $('hex-input')) $('hex-input').value = c.toUpperCase();
     document.querySelectorAll('.swatch[data-c]').forEach(s => s.classList.toggle('active', s.dataset.c === c));
@@ -2748,6 +2796,7 @@
     layers.forEach(L => L.cels.forEach(f => f.forEach(c => { if(c) counts.set(c, (counts.get(c) || 0) + 1); })));
     const used = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
     const g = $('used-grid'); g.innerHTML = '';
+    $('repaint').hidden=!used.length;
     if(!used.length){ g.innerHTML = '<span class="panel-empty" style="grid-column:1/-1">Тут з\'являться кольори, якими ти малюєш</span>'; return; }
     used.slice(0, 48).forEach(c => { const b = swatchBtn(c, () => openMenu(b, [
       { label: 'Замінити цей колір поточним у кадрі', icon: I.bucket, action: () => replaceColor(c, color, false) },
@@ -2755,13 +2804,112 @@
     ])); g.appendChild(b); });
   }
 
+  // Пробна заміна працює з копією кадру. Оригінал змінюється лише після підтвердження.
+  $('repaint').onclick = () => {
+    if (canvasPlaying) stopCanvasPlay();
+    commitFloat();
+    const editable = layers.filter((l) => !l.locked && l.visible);
+    const unique = new Set();
+    for (const layer of editable)
+      for (const cel of layer.cels) for (const pixel of cel) if (pixel) unique.add(pixel);
+    if (!unique.size) {
+      toast('Відкрийте видимий шар із малюнком і зніміть блокування.');
+      return;
+    }
+    const box = openModal(`<h3 class="modal-title">Замініть колір</h3>
+        <p class="modal-sub">Зміняться тільки видимі шари без блокування.</p>
+        <div id="paint-preview"></div>
+        <div class="field-label">Який колір замінити?</div>
+        <div id="paint-old" class="paint-colors"></div>
+        <div class="field-label">Новий колір</div>
+        <div id="paint-new" class="paint-colors"></div>
+        <label class="check-row"><input type="checkbox" id="paint-all" checked> У всіх кадрах</label>
+        <div class="modal-actions"><button class="ghost-btn" data-x>Скасувати</button><button class="retry-btn" data-ok>Замінити</button></div>`);
+    const all = $('paint-all'),
+      ok = box.querySelector('[data-ok]');
+    if (frames.length === 1) all.parentElement.hidden = true;
+    let old = [...unique][0],
+      next = color;
+    if (old === next) next = old === '#ff892e' ? '#4f6bf4' : '#ff892e';
+    function refresh() {
+      const index = editable.some((l) => l.cels[cur].includes(old))
+        ? cur
+        : frames.findIndex((_, i) => editable.some((l) => l.cels[i].includes(old)));
+      const candidate = layers.map((l) => ({
+        ...l,
+        cels: [editable.includes(l) ? l.cels[index].map((p) => (p === old ? next : p)) : l.cels[index]],
+      }));
+      const preview = $('paint-preview');
+      preview.replaceChildren(frameToCanvas(frames[index]), '→', frameToCanvas(composeCels(candidate, 0, W, H)));
+      ok.disabled = old === next || (!all.checked && index !== cur);
+      for (const b of box.querySelectorAll('[data-paint]')) {
+        b.setAttribute('aria-pressed', b.dataset.paint === (b.parentElement.id === 'paint-old' ? old : next));
+      }
+      $('paint-custom').value = next.slice(0, 7);
+    }
+    function swatches(id, values) {
+      const list = $(id);
+      for (const c of values) {
+        const b = document.createElement('button');
+        b.dataset.paint = c;
+        b.style.backgroundColor = c;
+        b.title = c;
+        b.setAttribute('aria-label', c);
+        b.onclick = () => {
+          if (id === 'paint-old') old = c;
+          else next = c;
+          refresh();
+        };
+        list.append(b);
+      }
+    }
+    const originals = Array.from(unique);
+    let shown = 0;
+    const more = document.createElement('button');
+    more.textContent = '…';
+    more.title = 'Показати більше кольорів';
+    more.onclick = () => {
+      more.remove();
+      swatches('paint-old', originals.slice(shown, shown + 128));
+      shown += 128;
+      if (shown < originals.length) $('paint-old').append(more);
+    };
+    more.onclick();
+    const palette = PALETTES[paletteId]?.colors || customColors;
+    swatches('paint-new', new Set([next, ...palette, ...PALETTES.edvault.colors].slice(0, 32)));
+    $('paint-new').insertAdjacentHTML(
+      'afterbegin',
+      '<input type="color" id="paint-custom" aria-label="Вибрати власний колір">',
+    );
+    $('paint-custom').oninput = (e) => {
+      next = e.target.value;
+      refresh();
+    };
+    all.onchange = refresh;
+    ok.onclick = () => {
+      const every = all.checked;
+      closeModal();
+      beginChange(true);
+      editable.forEach((l) =>
+        (every ? l.cels : [l.cels[cur]]).forEach((cel) => {
+          for (let i = 0; i < cel.length; i++) if (cel[i] === old) cel[i] = next;
+        }),
+      );
+      endChange({ allThumbs: true });
+      setColor(next);
+      closeTab();
+    };
+    box.querySelector('[data-x]').onclick = closeModal;
+    refresh();
+  };
+
   // ---------- Tools UI ----------
   const toolbar = $('toolbar');
   TOOLS.forEach((t, i) => {
     if(t.id === 'line' || t.id === 'select' || t.id === 'dither') { const s = document.createElement('div'); s.className = 'tb-sep'; toolbar.appendChild(s); }
     const b = document.createElement('button');
     b.className = 'tool-btn'; b.dataset.tool = t.id; b.title = `${t.label} (${t.key})`;
-    b.innerHTML = svg(I[t.id]);
+    b.innerHTML = svg(I[t.id])+'<span>'+t.label+'</span>';
     b.onclick = () => setTool(t.id);
     toolbar.appendChild(b);
   });
@@ -2821,6 +2969,9 @@
     }
     html += `<span class="spacer"></span><span class="opt-hint hide-sm">${t.hint}</span>`;
     optbar.innerHTML = html;
+    const brushGroup=optbar.querySelector('#brush-seg')?.parentElement;
+    if(brushGroup)optbar.querySelector('.opt-title').after(brushGroup);
+    optbar.scrollLeft=0;
     optbar.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { brush = +b.dataset.b; updateOptbar(); });
     const ppT = optbar.querySelector('#pp-toggle'); if(ppT) ppT.onchange = () => { pixelPerfect = ppT.checked; if(pixelPerfect && (brush !== 1 || mirrorX || mirrorY)) toast('Піксель-перфект працює з пензлем 1×1 і без дзеркала'); };
     optbar.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { brushRound = b.dataset.sh === '1'; updateOptbar(); render(); });
@@ -2843,6 +2994,7 @@
     parts.push(`${W}×${H}`);
     parts.push(`кадр ${cur + 1}/${frames.length}`);
     if(sel) parts.push(`виділено ${sel.w}×${sel.h}`);
+    $('quick-grid').setAttribute('aria-pressed',String(showGrid));
     $('statusbar').textContent = parts.join('   ·   ');
   }
 
@@ -2983,16 +3135,16 @@
   function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function openExport(){
-    commitFloat(); sel = null; render();
+    commitFloat(); sel = null; recomp(cur); render();
     let kind = frames.length > 1 ? 'gif' : 'png', scale = Math.max(1, Math.min(16, Math.floor(256 / Math.max(W, H)))), cols = frames.length, gifBg = false;
     let rid = activeTag || 'all', pad = 0, withJson = false;
     const box = openModal(`<h3 class="modal-title">Експорт</h3>
-      <div class="field-label">Що зберегти</div>
+
       <div class="seg" id="ex-kind">
+        <button data-k="gif">GIF-анімація</button>
         <button data-k="png">PNG · цей кадр</button>
         <button data-k="sheet" ${frames.length < 2 ? 'disabled' : ''}>Аркуш кадрів</button>
-        <button data-k="seq" ${frames.length < 2 ? 'disabled' : ''}>Послідовність PNG (.zip)</button>
-        <button data-k="gif">GIF-анімація</button>
+        <button data-k="seq" ${frames.length < 2 ? 'disabled' : ''}>Кадри в ZIP</button>
         <button data-k="code">Код для гри (JS)</button>
       </div>
       <div id="ex-opts"></div>
@@ -3001,13 +3153,13 @@
       <div class="modal-actions"><button class="ghost-btn" data-x>Закрити</button><button class="retry-btn" data-ok>Завантажити</button></div>`, 'modal-lg');
     const opts = box.querySelector('#ex-opts'), prev = box.querySelector('#ex-preview'), info = box.querySelector('#ex-info'), ok = box.querySelector('[data-ok]');
     const scales = [1, 2, 4, 8, 16, 32].filter(s => Math.max(W, H) * s <= 4096);
-    if(!scales.includes(scale)) scale = scales[scales.length - 1] || 1;
+    scale = scales.filter(n=>n<=scale).pop() || 1;
     const base = () => slugify($('sprite-name').value) || 'sprite';
     function draw(){
       box.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('active', b.dataset.k === kind));
       let o = '';
       if(kind !== 'code'){
-        o += `<div class="field-label">Збільшення (кожен піксель стає квадратом)</div><div class="seg" id="ex-scale">${scales.map(s => `<button data-s="${s}" class="${s === scale ? 'active' : ''}">${s}×</button>`).join('')}</div>`;
+        o += `<div class="field-label">Масштаб</div><div class="seg" id="ex-scale">${scales.map(s => `<button data-s="${s}" class="${s === scale ? 'active' : ''}">${s}×</button>`).join('')}</div>`;
       }
       if(tags.length && (kind === 'gif' || kind === 'sheet' || kind === 'seq')){
         o += `<div class="field-label">Які кадри</div><div class="seg" id="ex-range"><button data-r="all" class="${rid === 'all' ? 'active' : ''}">Усі кадри</button>${tags.map(t => `<button data-r="${t.id}" class="${rid === t.id ? 'active' : ''}">${escapeHtml(t.name)} (${t.from + 1}–${t.to + 1})</button>`).join('')}</div>`;
@@ -3031,7 +3183,7 @@
       const bgI = opts.querySelector('#ex-bg'); if(bgI) bgI.onchange = () => { gifBg = bgI.checked; drawPreviewOnly(); };
       drawPreviewOnly();
     }
-    let gifUrl = null;
+    let gifUrl = null, gifBytes = null;
     const gifData = () => { const tag = expRange(rid).tag, q = seqFor(tag, playDir); return encodeGIF(q.map(i => frames[i]), W, H, scale, q.map(frameMs), gifBg ? '#ffffff' : null); };
     function drawPreviewOnly(){
       prev.innerHTML = '';
@@ -3039,7 +3191,7 @@
       ok.textContent = kind === 'code' ? 'Копіювати код' : 'Завантажити';
       const idx = expIdx(rid);
       if(kind === 'png'){
-        const c = scaledCanvas(px(), scale); prev.appendChild(c);
+        const c = scaledCanvas(frames[cur], scale); prev.appendChild(c);
         info.textContent = `${c.width}×${c.height} px · кадр ${cur + 1}`;
       } else if(kind === 'sheet'){
         const c = sheetCanvas(scale, Math.min(cols, idx.length), idx, pad); prev.appendChild(c);
@@ -3048,7 +3200,7 @@
         const c = scaledCanvas(frames[idx[0]], scale); prev.appendChild(c);
         info.textContent = `${idx.length} файлів ${W * scale}×${H * scale} px: ${base()}_001.png … ${base()}_${String(idx.length).padStart(3, '0')}.png${withJson ? ' + JSON' : ''}`;
       } else if(kind === 'gif'){
-        const bytes = gifData(), q = seqFor(expRange(rid).tag, playDir), total = q.reduce((s, i) => s + frameMs(i), 0);
+        const bytes = gifBytes = gifData(), q = seqFor(expRange(rid).tag, playDir), total = q.reduce((s, i) => s + frameMs(i), 0);
         gifUrl = URL.createObjectURL(new Blob([bytes], { type:'image/gif' }));
         const img = new Image(); img.src = gifUrl; prev.appendChild(img);
         info.textContent = `${W * scale}×${H * scale} px · ${q.length} ${plural(q.length, 'кадр', 'кадри', 'кадрів')} · ${fmtSec(total)} · ${DIRS[expRange(rid).tag ? expRange(rid).tag.dir : playDir]} · ${(bytes.length / 1024).toFixed(1)} КБ`;
@@ -3067,7 +3219,7 @@
     ok.onclick = async () => {
       const nm = base(), idx = expIdx(rid), suffix = rid !== 'all' && expRange(rid).tag ? '-' + slugify(expRange(rid).tag.name) : '';
       try{
-        if(kind === 'png') download(await canvasBlob(scaledCanvas(px(), scale)), `${nm}${frames.length > 1 ? '-' + (cur + 1) : ''}.png`);
+        if(kind === 'png') download(await canvasBlob(scaledCanvas(frames[cur], scale)), `${nm}${frames.length > 1 ? '-' + (cur + 1) : ''}.png`);
         else if(kind === 'sheet'){
           const blob = await canvasBlob(sheetCanvas(scale, Math.min(cols, idx.length), idx, pad));
           if(withJson){
@@ -3083,7 +3235,7 @@
           download(await makeZip(entries), `${nm}${suffix}-png.zip`);
           ok.disabled = false; ok.textContent = 'Завантажити';
         }
-        else if(kind === 'gif') download(new Blob([gifData()], { type:'image/gif' }), `${nm}${suffix}.gif`);
+        else if(kind === 'gif') download(new Blob([gifBytes], { type:'image/gif' }), `${nm}${suffix}.gif`);
         else {
           try{ await navigator.clipboard.writeText(codeSnippet()); ok.textContent = 'Скопійовано'; }
           catch(e){ toast('Не вдалося скопіювати автоматично. Виділи код і натисни Ctrl+C'); }
@@ -3214,6 +3366,7 @@
   const grid = $('grid');
   let hoverAnim = null;
   function renderCatalog(){
+    clearTimeout(hoverAnim);
     const all = loadSprites();
     const q = $('search-input').value.trim().toLowerCase();
     const list = all.slice().sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0))
@@ -3222,11 +3375,27 @@
     $('sprite-count').textContent = all.length;
     $('sprite-word').textContent = plural(all.length, 'спрайт', 'спрайти', 'спрайтів');
     $('empty-state').classList.toggle('visible', all.length === 0);
+    const welcome=$('welcome-actions');
+    const add=$('add-tile'), importer=$('catalog-import-btn');
+    if(!all.length && !welcome.contains(add)){
+      welcome.append(add,importer);
+      importer.querySelector('span').textContent='Імпортувати';
+    }else if(all.length && welcome.contains(add)){
+      $('backup-all-btn').before(importer);
+      $('backup-all-btn').after(add);
+      importer.querySelector('span').textContent='З картинки';
+    }
     $('no-results').classList.toggle('hidden', !(all.length && !list.length));
     list.forEach(s => {
       const d = decodeSprite(s);
       const card = document.createElement('div');
       card.className = 'tool-card';
+      card.tabIndex=0;
+      card.onkeydown=e=>{
+        if(e.target===card && (e.key==='Enter'||e.key===' ')){
+          e.preventDefault();card.click();
+        }
+      };
       card.innerHTML = `<div class="thumb-wrap"></div>
         <button class="tool-more" title="Дії">${svg(I.more)}</button>
         <div class="tool-name">${escapeHtml(s.name)}</div>
@@ -3327,10 +3496,9 @@
     };
     box.querySelector('[data-ok]').onclick = create;
     box.querySelector('#ns-name').addEventListener('keydown', e => { if(e.key === 'Enter') create(); });
-    setTimeout(() => box.querySelector('#ns-name').select(), 0);
+    setTimeout(() => box.querySelector('#ns-name')?.select(), 0);
   }
   $('add-tile').onclick = openNewSprite;
-  $('empty-new-btn').onclick = openNewSprite;
 
   // create from an image right from the catalog
   const catInput = document.createElement('input'); catInput.type = 'file'; catInput.accept = 'image/*,.json,application/json';
@@ -3378,11 +3546,42 @@
     box.querySelector('[data-ok]').onclick = () => { download(new Blob([JSON.stringify(rec)], { type: 'application/json' }), (slugify(rec.name || 'sprite') || 'sprite') + '.edvault-sprite.json'); closeModal(); };
   }
   // один спрайт, масив спрайтів або {sprites:[…]}
+  function validateBackup(rec) {
+    const w = rec.width ?? rec.gridSize ?? 16,
+      h = rec.height ?? rec.gridSize ?? 16;
+    const validColor = (c) => c === null || (typeof c === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(c));
+    const check = (ok) => {
+      if (!ok) throw Error('bad sprite');
+    };
+    check([w, h].every((v) => Number.isInteger(v) && v >= 1 && v <= MAX_SIZE));
+    if (rec.v === 3 || rec.v === 2) {
+      check(Array.isArray(rec.palette) && rec.palette.every(validColor));
+      const tracks = rec.v === 2 ? [rec] : rec.layers;
+      check(Array.isArray(tracks) && tracks.length > 0);
+      for (const layer of tracks) {
+        check(
+          Array.isArray(layer.frames) && layer.frames.length > 0 && layer.frames.length === tracks[0].frames.length,
+        );
+        for (const frame of layer.frames) {
+          check(typeof frame === 'string' && frame.length === w * h);
+          for (let i = 0; i < frame.length; i++)
+            check(frame.charCodeAt(i) >= 48 && frame.charCodeAt(i) <= 48 + rec.palette.length);
+        }
+      }
+    } else {
+      const frames = rec.frames ?? [rec];
+      check(Array.isArray(frames) && frames.length > 0);
+      for (const frame of frames)
+        check(Array.isArray(frame.pixels) && frame.pixels.length === w * h && frame.pixels.every(validColor));
+    }
+  }
+
   async function importBackup(file){
     try{
       const data = JSON.parse(await file.text());
-      const recs = (Array.isArray(data) ? data : Array.isArray(data && data.sprites) ? data.sprites : [data]).filter(r => r && typeof r === 'object' && (r.frames || r.layers || r.pixels));
+      const recs = Array.isArray(data) ? data : Array.isArray(data?.sprites) ? data.sprites : [data];
       if(!recs.length) throw new Error('bad');
+      recs.forEach(validateBackup);
       const list = loadSprites();
       recs.forEach(rec => { decodeSprite(rec); rec.id = newId(); rec.name = uniqueName(String(rec.name || 'Спрайт').slice(0, 60)); rec.updated = Date.now(); list.push(rec); });
       saveSprites(list); renderCatalog(); toast(recs.length > 1 ? `Відновлено спрайтів: ${recs.length}` : 'Спрайт відновлено з файлу');
@@ -3414,7 +3613,10 @@
     const enc = encodeSprite();
     layers = keepLayers;
     const data = { name, width: W, height: H, gridSize: W, fps, ...enc, anim: animData() || undefined, updated: Date.now() };
-    if(existing) Object.assign(existing, data), delete existing.pixels, (data.anim || delete existing.anim);
+    if(existing){
+      for(const key of ['pixels','frames','layers','active','anim'])delete existing[key];
+      Object.assign(existing,data);
+    }
     else { currentEditId = currentEditId || newId(); list.push({ id: currentEditId, created: Date.now(), ...data }); }
     try{ saveSprites(list); }catch(e){ setSaveStatus('error'); offerBackup(existing || list[list.length - 1]); return false; }
     isDirty = false; setSaveStatus('saved');
@@ -3424,15 +3626,15 @@
   $('sprite-name').addEventListener('keydown', e => { if(e.key === 'Enter') e.target.blur(); });
 
   function openEditor(s, opts = {}){
-    closeMenu();
+    closeMenu();clearTimeout(hoverAnim);
     loading = true;
     const d = decodeSprite(s);
-    W = d.w; H = d.h; layers = d.layers; curLayer = layers.length - 1; frames = d.frames; cur = 0; fps = d.fps || 8;
+    W = d.w; H = d.h; layers = d.layers; curLayer = d.active; frames = d.frames; cur = 0; fps = d.fps || 8;
     durs = d.anim.durs; tags = d.anim.tags; playDir = d.anim.dir; activeTag = null;
     currentEditId = s.id || null;
     $('sprite-name').value = s.name || '';
     undoStack = []; redoStack = []; sel = null; clipboard = clipboard || null; drag = null; selDraft = null;
-    canvasPlaying = false; previewIndex = 0; syncViewUi();
+    canvasPlaying = false; previewIndex = 0; onion = false; tool = 'pencil'; syncViewUi();
     viewCatalog.classList.add('hidden');
     viewEditor.classList.remove('hidden');
     loading = false;
@@ -3444,7 +3646,8 @@
   }
   function closeEditor(){
     commitFloat(); sel = null;
-    if(isDirty) save();
+    if(isDirty && !save()) return;
+    clearTimeout(playTimer); clearTimeout(thumbTimer);
     canvasPlaying = false;
     viewEditor.classList.add('hidden');
     viewCatalog.classList.remove('hidden');
@@ -3514,6 +3717,7 @@
       else if(e.code === 'KeyA'){ e.preventDefault(); selectAll(); }
       return;
     }
+    if((e.code === 'Enter' || e.code === 'Space') && e.target.closest('button,[role=button]')) return;
     if(e.code === 'Space'){ if(!spaceDown){ spaceDown = true; stage.classList.add('pan'); } e.preventDefault(); return; }
     if(e.shiftKey && e.code === 'KeyH'){ flip(true); return; }
     if(e.shiftKey && e.code === 'KeyV'){ flip(false); return; }
@@ -3543,21 +3747,6 @@
   document.addEventListener('keyup', e => { if(e.code === 'Space'){ spaceDown = false; stage.classList.remove('pan'); } });
   window.addEventListener('blur', () => { spaceDown = false; stage.classList.remove('pan'); });
 
-  // налаштування інструмента: центруємо між лівим і правим острівцями угорі, не наїжджаючи на них
-  const optbarEl = $('optbar');
-  function layoutOptbar(){
-    const l = document.querySelector('#view-editor .topbar-left'), r = document.querySelector('#view-editor .topbar-actions');
-    if(!optbarEl || !l || !r) return;
-    if(window.innerWidth <= 900 || viewEditor.classList.contains('hidden')){ optbarEl.style.left = optbarEl.style.maxWidth = optbarEl.style.transform = ''; optbarEl.classList.remove('ovf'); return; }
-    const L = l.getBoundingClientRect(), R = r.getBoundingClientRect(), min = L.right + 10, max = R.left - 10;
-    optbarEl.style.transform = 'none'; optbarEl.style.maxWidth = Math.max(120, max - min) + 'px';
-    const w = optbarEl.offsetWidth, vr = viewEditor.getBoundingClientRect();
-    const left = clamp((vr.width - w) / 2, min - vr.left, max - vr.left - w);
-    optbarEl.style.left = Math.round(left) + 'px';
-    optbarEl.classList.toggle('ovf', optbarEl.scrollWidth > optbarEl.clientWidth + 2);
-  }
-  if(window.ResizeObserver){ const ro = new ResizeObserver(layoutOptbar); ro.observe(optbarEl); const l = document.querySelector('#view-editor .topbar-left'); if(l) ro.observe(l); const r = document.querySelector('#view-editor .topbar-actions'); if(r) ro.observe(r); }
-  window.addEventListener('resize', layoutOptbar);
   // доступні назви для полів без видимого підпису
   Object.entries({ 'sprite-name': 'Назва спрайту', 'hex-input': 'Колір у форматі hex', 'color-input': 'Вибрати довільний колір', 'layer-op-range': 'Прозорість шару', 'onion-b': 'Кальки назад, кадрів', 'onion-a': 'Кальки вперед, кадрів', 'onion-op': 'Яскравість кальки', 'fdur': 'Тривалість кадру, мс', 'ref-op': 'Прозорість еталона', 'palette-select': 'Палітра', 'tile-toggle': 'Плитка 3×3', 'grid-toggle': 'Сітка', 'major-step': 'Крок виділених ліній сітки', 'all-frames-toggle': 'Для всіх кадрів' })
     .forEach(([id, t]) => { const e = $(id); if(e && !e.getAttribute('aria-label') && !(e.labels && e.labels.length && e.labels[0].textContent.trim())) e.setAttribute('aria-label', t); });
@@ -3600,6 +3789,279 @@
       if(j && !editor) importBackup(j); else if(f) (editor ? importImageFile : catalogImport)(f);
     }
   }));
+  // Дії з анімацією працюють зі звичайними кадрами та спільною історією.
+  function labelButton(id, icon, text = '') {
+    const btn = $(id);
+    btn.innerHTML = svg(I[icon]) + (text ? '<span>' + text + '</span>' : '');
+    btn.setAttribute('aria-label', btn.title || text);
+    return btn;
+  }
+  function chooseAction(title, items) {
+    const box = openModal(
+      '<h3 class="modal-title">' +
+        title +
+        '</h3><div class="action-list"></div><button class="ghost-btn dismiss" data-x>Закрити</button>',
+      'modal-sm',
+    );
+    box.querySelector('[data-x]').onclick = closeModal;
+    const list = box.querySelector('.action-list');
+    for (const [icon, label, action, disabled] of items) {
+      const btn = document.createElement('button');
+      btn.innerHTML = svg(I[icon]);
+      btn.append(label);
+      btn.disabled = !!disabled;
+      btn.onclick = () => {
+        closeModal();
+        action();
+      };
+      list.append(btn);
+    }
+  }
+  labelButton('copy-frame', 'copy', 'Копія кадру').onclick = () => duplicateFrame(cur);
+  labelButton('frame-more', 'more').onclick = () =>
+    chooseAction('Кадр ' + (cur + 1), [
+      ['plus', 'Додати порожній кадр', addFrame],
+      ['copy', 'Зробити копію', () => duplicateFrame(cur)],
+      ['arrowL', 'Перемістити ліворуч', () => moveFrame(cur, cur - 1), cur === 0],
+      ['arrowR', 'Перемістити праворуч', () => moveFrame(cur, cur + 1), cur === frames.length - 1],
+      ['tabAnim', 'Тривалість і порядок', () => openTab('anim')],
+      ['trash', 'Видалити цей кадр', () => deleteFrame(cur), frames.length < 2],
+    ]);
+  labelButton('file-more', 'more').onclick = () =>
+    chooseAction('Проєкт', [
+      ['image', 'Імпортувати картинку', () => $('import-btn').click()],
+      ['help', 'Підказки й клавіші', () => $('help-btn').click()],
+      ['moon', 'Змінити тему', () => $('theme-btn').click()],
+    ]);
+  labelButton('quick-grid', 'tabCanvas').onclick = () => $('grid-toggle').click();
+  labelButton('tools-more', 'more').onclick = () => {
+    chooseAction('Інструменти', [
+      ...TOOLS.map((t) => [t.id, t.label, () => setTool(t.id)]),
+      [
+        'pencil',
+        pixelPerfect ? 'Вимкнути точний олівець' : 'Точний олівець',
+        () => {
+          pixelPerfect = !pixelPerfect;
+          brush = 1;
+          setTool('pencil');
+        },
+      ],
+      ['mirrorX', 'Дзеркало ↔', () => $('mirror-x-btn').click()],
+      ['mirrorY', 'Дзеркало ↕', () => $('mirror-y-btn').click()],
+      ['resize', 'Вмістити все', fitView],
+    ]);
+    modalBox.classList.add('tool-picker');
+  };
+  function setSpeed(value, uniform = false) {
+    const next = clamp(Math.round(value) || fps, 1, 60);
+    if (next === fps && !uniform) return;
+    animChange(() => {
+      fps = next;
+      if (uniform) durs.fill(0);
+    });
+    updateFps();
+  }
+  $('timing').onclick = () => {
+    const custom = durs.some((v) => v > 0);
+    const box = openModal(
+      `<h3 class="modal-title">Швидкість анімації</h3>
+        <p class="modal-sub">Що більше кадрів за секунду, то швидший рух.</p>
+        <div class="speed-readout"></div><input class="speed" type="range" min="1" max="60" value="${fps}" aria-label="Кадрів за секунду">
+        <div class="speeds"><button data-fps="4">Повільно</button><button data-fps="8">Звичайно</button><button data-fps="16">Швидко</button></div>
+        ${custom ? '<label class="check-row"><input id="uniform" type="checkbox"> Замінити індивідуальну тривалість кадрів</label>' : ''}
+        <div class="modal-actions"><button data-x class="ghost-btn">Скасувати</button><button data-ok class="retry-btn">Застосувати</button></div>`,
+      'modal-sm',
+    );
+    const slider = box.querySelector('.speed');
+    function show() {
+      box.querySelector('.speed-readout').textContent = slider.value + ' кадр/с';
+      box
+        .querySelectorAll('[data-fps]')
+        .forEach((b) => b.setAttribute('aria-pressed', b.dataset.fps === slider.value));
+    }
+    slider.oninput = show;
+    show();
+    box.querySelectorAll('[data-fps]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          slider.value = b.dataset.fps;
+          show();
+        }),
+    );
+    box.querySelector('[data-x]').onclick = closeModal;
+    box.querySelector('[data-ok]').onclick = () => {
+      const uniform = !!$('uniform')?.checked;
+      closeModal();
+      setSpeed(+slider.value, uniform);
+    };
+  };
+  labelButton('motion', 'magic', 'Оживити').onclick = () => {
+    if (canvasPlaying) stopCanvasPlay();
+    commitFloat();
+    sel = null;
+    render();
+    const layer = layers[curLayer],
+      src = px();
+    if (layer.locked || !layer.visible) {
+      toast('Виберіть видимий незаблокований шар.');
+      openTab('layers');
+      return;
+    }
+    if (!src.some(Boolean)) {
+      toast('Спершу намалюйте щось на цьому шарі, а тоді натисніть «Оживити».', 3800);
+      return;
+    }
+    const box = openModal(
+      `<h3 class="modal-title">Оживіть малюнок</h3>
+        <p class="modal-sub">Додамо 7 кадрів після поточного. Рухатиметься лише шар «${escapeHtml(layer.name)}». Увесь рух можна скасувати одним кроком.</p>
+        <div id="motions"></div>
+        <div class="motion-strength"><label for="strength">Розмах руху</label><input id="strength" type="range" min="1" max="${Math.max(2, Math.ceil(Math.max(W, H) / 3))}" value="${Math.max(1, Math.round(Math.max(W, H) / 6))}"><output id="amplitude"></output></div>
+        <p class="motion-note"></p>
+        <div class="modal-actions"><button class="ghost-btn" data-x>Скасувати</button><button class="retry-btn" data-ok>Додати рух</button></div>`,
+      'motion-box',
+    );
+    const ok = box.querySelector('[data-ok]');
+    let chosen = 'jump',
+      result;
+    function refresh() {
+      $('amplitude').textContent = $('strength').value + ' пкс';
+      const list = $('motions');
+      list.replaceChildren();
+      const options = [];
+      for (const [kind, name] of Object.entries(SpriteMotion.names)) {
+        const poses = SpriteMotion.poses(src, W, H, kind, +$('strength').value);
+        const card = document.createElement('button');
+        card.dataset.motion = kind;
+        card.disabled = !poses.some((p) => p.some((c, i) => c !== src[i]));
+        const cells =
+          layers.length === 1 && layer.opacity === 1
+            ? poses
+            : poses.map((p) =>
+                composeCels(
+                  layers.map((L) => ({ ...L, cels: [L === layer ? p : L.cels[cur]] })),
+                  0,
+                  W,
+                  H,
+                ),
+              );
+        const strip = spriteStrip(cells, W, H, frameToCanvas);
+        strip.style.animationDuration = 8 / fps + 's';
+        card.append(strip, name);
+        list.append(card);
+        if (!card.disabled) options.push([kind, poses]);
+        card.onclick = () => {
+          chosen = kind;
+          select();
+        };
+      }
+      function select() {
+        const selected = options.find(([kind]) => kind === chosen) || options[0];
+        chosen = selected?.[0];
+        result = selected?.[1];
+        ok.disabled = !result;
+        for (const card of list.children) card.setAttribute('aria-pressed', card.dataset.motion === chosen);
+      }
+      select();
+      box.querySelector('.motion-note').textContent =
+        options.length < 4 ? 'Для деяких рухів потрібне вільне місце біля краю полотна.' : '';
+    }
+    $('strength').oninput = refresh;
+    refresh();
+    box.querySelector('[data-x]').onclick = closeModal;
+    ok.onclick = () => {
+      if (!result) return;
+      closeModal();
+      beginChange();
+      const at = cur + 1;
+      for (let i = 1; i < result.length; i++) {
+        framesInserted(cur + i, 0);
+        layers.forEach((L) => L.cels.splice(cur + i, 0, L === layer ? result[i] : L.cels[cur].slice()));
+      }
+      tags.forEach((t) => {
+        if (t.to === at - 1) t.to += result.length - 1;
+      });
+      activeTag = null;
+      afterStructureChange();
+      startCanvasPlay();
+      toast('Рух додано. Натисніть «Стоп», щоб змінити кадри.');
+    };
+  };
+  const narrow = matchMedia('(max-width:900px)');
+  const panel = $('right-panel');
+  panel.insertAdjacentHTML(
+    'afterbegin',
+    '<button id="close-panel" aria-label="Закрити панель">' + svg(I.x) + '</button>',
+  );
+  const shade = document.createElement('div');
+  shade.id = 'panel-shade';
+  panel.before(shade);
+  let launcher;
+  function closeTab() {
+    if (!panel.classList.contains('open')) return;
+    panel.classList.remove('open');
+    shade.hidden = true;
+    panel.removeAttribute('aria-modal');
+    panel.removeAttribute('role');
+    if (launcher?.isConnected) launcher.focus({ preventScroll: true });
+  }
+  function openTab(name) {
+    showTab(name);
+    panel.querySelector('.rp-body').scrollTop = 0;
+    if (!narrow.matches) return;
+    launcher = document.activeElement;
+    panel.classList.add('open');
+    shade.hidden = false;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Панель інструментів');
+    panel.setAttribute('aria-modal', 'true');
+    $('close-panel').focus({ preventScroll: true });
+  }
+  shade.hidden = true;
+  shade.onclick = $('close-panel').onclick = closeTab;
+  narrow.addEventListener('change', closeTab);
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (!panel.classList.contains('open') || isModalOpen() || menuEl) return;
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeTab();
+      }
+      if (e.key === 'Tab') {
+        const active = [...panel.querySelectorAll('button:enabled,input,select,[tabindex="0"]')].filter(
+          (n) => n.offsetParent && n.tabIndex >= 0,
+        );
+        if (e.shiftKey && document.activeElement === active[0]) {
+          e.preventDefault();
+          active.at(-1).focus();
+        } else if (!e.shiftKey && document.activeElement === active.at(-1)) {
+          e.preventDefault();
+          active[0].focus();
+        }
+      }
+    },
+    true,
+  );
+  for (const btn of tabBtns) {
+    const name = btn.dataset.tab;
+    const b = document.createElement('button');
+    b.dataset.panel = name;
+    b.innerHTML = (name === 'color' ? '<i></i>' : svg(TAB_ICONS[name])) + btn.textContent;
+    b.onclick = () => openTab(name);
+    $('phone-tabs').append(b);
+  }
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('.swatch')) closeTab();
+  });
+  document.querySelectorAll('button[title]').forEach((b) => {
+    if (!b.textContent.trim() && !b.hasAttribute('aria-label')) b.setAttribute('aria-label', b.title);
+  });
+
+  setupSpriteGallery(frameToCanvas, (project) => {
+    project.name = uniqueName(project.name);
+    openEditor(project, { isNew: true });
+  });
+
   // ---------- Start ----------
   updateRefUi();
   applyTheme(isDarkTheme());
