@@ -203,13 +203,16 @@ await step('горизонтально: інструменти ліворуч, �
 });
 await ctx.close();
 
-await step('комп’ютер: розкладка без змін', async () => {
+await step('комп’ютер: бічні інструменти з’являються після відкриття фото', async () => {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const d = await newPage(c, errors);
   await d.goto(server.url + '/snap-editor');
   await d.waitForSelector('#empty');
   assert.ok(!(await d.evaluate(() => document.body.classList.contains('phone'))));
-  assert.notEqual(await d.evaluate(() => getComputedStyle(document.getElementById('ribbon')).display), 'none');
+  assert.ok(await d.isHidden('#ribbon'));
+  await openImage(d);
+  assert.ok(await d.isVisible('#ribbon'));
+  assert.ok((await box(d, '#ribbon')).r <= (await box(d, '#viewport')).x + 1);
   assert.equal(await d.evaluate(() => [...document.querySelectorAll('.ph-top')].every(b => getComputedStyle(b).display === 'none')), true);
   await c.close();
 });

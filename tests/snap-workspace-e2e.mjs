@@ -90,7 +90,7 @@ try {
     assert.equal(await p.inputValue(row+' input'),'60');
   });
   await step('Більше місця для фото без випадкового малювання',async () => {
-    const size = async ()=>(await p.locator('#viewport').boundingBox()).height;
+    const size = async ()=>(await p.locator('#viewport').boundingBox()).width;
     const initial = await size();
     await p.click('#roomBtn'); await settle(p);
     assert.ok(await size()>initial+60);
@@ -132,10 +132,11 @@ try {
   });
   await step('У вузькому вікні можна відкрити й закрити список позначок',async () => {
     await p.setViewportSize({width:768,height:650});
-    await p.click('[data-rtab=view]');
+    await p.click('#menuBtn');
     assert.ok(await p.isHidden('#objs'));
     await p.click('#objToggle');
     await fits(p,'#inspector');
+    await p.click('#menuBtn');
     await p.click('#objToggle');
     assert.ok(await p.isHidden('#objs'));
   });

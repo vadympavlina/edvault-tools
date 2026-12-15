@@ -93,6 +93,47 @@ try {
         await p.keyboard.press('Escape');
         assert.ok(await p.isVisible('#searchTools:focus'));
       });
+    if (!mobile) {
+      await step('ПК · меню з клавіатури, фокус і повернення до вкладок', async () => {
+        await click('#menuBtn');
+        assert.equal(await p.getAttribute('#menuBtn', 'aria-expanded'), 'true');
+        await p.keyboard.press('End');
+        assert.ok(await p.isVisible('#pcMenu [data-act=help]:focus'));
+        await p.keyboard.press('Escape');
+        assert.ok(await p.isVisible('#menuBtn:focus'));
+        await click('#focusBtn');
+        assert.ok(await p.isHidden('#ribbon'));
+        await click('[data-rtab=filters]');
+        assert.ok(await p.isVisible('#photoDock .ad-filters'));
+        await p.keyboard.press('ArrowRight');
+        assert.ok(await p.isVisible('[data-rtab=adjust][aria-selected=true]'));
+        await click('[data-rtab=marks]');
+      });
+      await step('ПК · один рядок навігації, доступні параметри й масштаб після зміни ширини', async () => {
+        for (const width of [701, 768, 1024, 1366]) {
+          await p.setViewportSize({ width, height: 680 });
+          for (const tool of ['arrow', 'rect', 'text', 'spot', 'blur', 'crop', 'select']) {
+            await click('#ribbon [data-tool=' + tool + ']');
+            const issues = await p.evaluate(() => {
+              const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
+              const header = bounds('.topbar'),
+                canvas = bounds('#viewport');
+              const errors = [];
+              if (header.height > 64 || Math.abs(canvas.top - header.bottom) > 1) errors.push('header');
+              for (const sel of ['.topbar', '.rb-tabs', '#propbar', '.workspaceFoot']) {
+                const el = document.querySelector(sel);
+                if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) errors.push(sel);
+              }
+              if (bounds('#propbar').y < canvas.bottom - 1 || bounds('#viewControls').right > innerWidth + 1)
+                errors.push('footer');
+              return errors;
+            });
+            assert.deepEqual(issues, [], width + ' ' + tool + ': ' + issues.join(', '));
+          }
+        }
+        await p.setViewportSize(viewport);
+      });
+    }
     await step(device + ' · експорт та закриття вікна', async () => {
       await click('#exportBtn');
       await click('[data-format=jpg]');

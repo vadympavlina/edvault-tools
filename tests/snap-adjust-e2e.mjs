@@ -149,10 +149,11 @@ await step('позначки малюються поверх фото й не з
 });
 await step('поворот і віддзеркалення: розмір, позначки й корекція переносяться; скасування працює', async () => {
   await p.evaluate(() => { const E = window.SnapEdit; E.S.objects.push({ id: 'r2', type: 'rect', x: 40, y: 40, w: 120, h: 60, color: '#00f', width: 4, fill: 'none' }); E.setAdj({ contrast: 0.2 }, { commit: true }); });
-  await p.click('.rb-tab[data-rtab="image"]');
+  await p.click('#menuBtn');
   await p.click('[data-act="rotR"]');
   const r = await p.evaluate(() => { const E = window.SnapEdit, o = E.S.objects[0]; return { w: E.S.doc.w, h: E.S.doc.h, rect: [o.x, o.y, o.w, o.h], contrast: E.S.adj.contrast }; });
   assert.deepEqual([r.w, r.h], [600, 900]); assert.deepEqual(r.rect, [560, 40, -60, 120]); assert.equal(r.contrast, 0.2);
+  await p.click('#menuBtn');
   await p.click('[data-act="flipH"]');
   assert.deepEqual(await p.evaluate(() => window.SnapEdit.S.objects[0].x), 40, 'віддзеркалення по горизонталі');
   await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z');

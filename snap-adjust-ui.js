@@ -1,5 +1,5 @@
 // Редактор фото · інтерфейс корекції.
-// Комп'ютер: три вкладки верхнього меню (стрічки) «Фільтри», «Корекція», «Ефекти».
+// Комп'ютер: три вкладки фото «Фільтри», «Корекція», «Ефекти».
 // Телефон: режим «Корекція» знизу: категорії внизу, над ними рядок параметрів, над ним один великий повзунок.
 (function () {
   'use strict';
@@ -51,10 +51,10 @@
 
   /* ── комп'ютер: вкладки стрічки ── */
   function buildDesktop() {
-    const tabs = $('.rb-tabs'), after = $('.rb-tab[data-rtab="marks"]');
+    const tabs = $('.rb-tabs');
     const mk = (id, label, html) => {
       const t = document.createElement('button'); t.className = 'rb-tab'; t.setAttribute('role', 'tab'); t.dataset.rtab = id; t.textContent = label;
-      after.parentNode.insertBefore(t, ($('.rb-tab[data-rtab="image"]'))); // нові вкладки йдуть одразу після «Позначки»
+      tabs.append(t);
       const p = document.createElement('div'); p.className = 'rb-panel ad-panel'; p.dataset.panel = id; p.setAttribute('role', 'tabpanel'); p.hidden = true; p.innerHTML = html;
       const scroll = document.createElement('div'); scroll.className = 'dockBody';
       while (p.children.length > 1) scroll.append(p.firstElementChild);
@@ -90,18 +90,10 @@
       if (id === 'filters') p.prepend(scroll);
       else p.lastElementChild.before(scroll);
       $('#photoDock').appendChild(p);
-      t.addEventListener('click', () => { selectTab(id); try { localStorage.setItem('snapedit_tab', id); } catch (e) { /* ignore */ } onTab(id); });
     };
     mk('filters', 'Фільтри', filtersHtml + actionsHtml);
     mk('adjust', 'Корекція', groupHtml('light') + groupHtml('tone') + groupHtml('color') + actionsHtml);
     mk('effects', 'Ефекти', groupHtml('grain') + groupHtml('fx') + groupHtml('split') + groupHtml('detail') + actionsHtml);
-    // переходимо до збереженої вкладки, якщо це одна з нових
-    try { const s = localStorage.getItem('snapedit_tab'); if (['filters', 'adjust', 'effects'].includes(s)) { $$('.rb-tab').forEach(t => { const on = t.dataset.rtab === s; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); }); $$('.rb-panel').forEach(p => { p.hidden = p.dataset.panel !== s; }); } } catch (e) { /* ignore */ }
-  }
-  // те саме, що робить стрічка для своїх вкладок (її функція всередині головного скрипта недоступна)
-  function selectTab(id) {
-    $$('.rb-tab').forEach(t => { const on = t.dataset.rtab === id; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
-    $$('.rb-panel').forEach(p => { p.hidden = p.dataset.panel !== id; });
   }
   function onTab(id) {
     $('#photoDock strong').textContent = $('.rb-tab[data-rtab="'+id+'"]').textContent;
@@ -412,5 +404,5 @@
       slider.focus({preventScroll:true});
     }
   }
-  window.SnapAdjustUI = { setMode, sync, thumbs, revealSetting };
+  window.SnapAdjustUI = { setMode, sync, thumbs, revealSetting, onTab };
 })();

@@ -91,7 +91,15 @@
     var ph = mq.matches || /[?&]phone=1/.test(location.search);
     document.body.classList.toggle('phone', ph);
     document.body.classList.toggle('land', ph && land.matches);
-    if (ph) build(); else closeMenu();
+    var view = $('#viewControls');
+    if (ph) {
+      build();
+      if (!$('#pcMenu').hidden) $('#menuBtn').click();
+      $('.topbar').insertBefore(view, $('#btnCopy'));
+    } else {
+      closeMenu();
+      $('.workspaceFoot').append(view);
+    }
     dispatchEvent(new Event('resize')); // полотно перераховує розмір і підгонку
   }
   var mq = matchMedia(Q), ls = matchMedia('(orientation:landscape)');
