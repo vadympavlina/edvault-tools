@@ -1,6 +1,6 @@
 /* TextCraft · робочий простір. Стилі документа та експорту відокремлені. */
 ::highlight(tc-match) { background:#ffeb93; color:#422a0b }
-::highlight(tc-current) { background:#7533bf; color:white }
+::highlight(tc-current) { background:var(--ink-light); color:white }
 @media screen {
   .topbar { height:60px; padding:0 18px; gap:6px }
   .tc-brand { font-size:18px; letter-spacing:-.5px; padding:2px 17px 2px 3px; border-right:1px solid var(--border); margin-right:4px }
@@ -58,7 +58,7 @@
   /* Картки є частиною інтерфейсу й завжди поза редагованим текстом. */
   #starter { margin-top:46px; border-top:1px solid var(--border); padding-top:20px; font:14px/1.45 'Commissioner',system-ui,sans-serif; color:var(--text2) }
   .starter-head,.template-head { display:flex; align-items:center; justify-content:space-between; font-weight:650; gap:8px }
-  .starter-head button { color:#7c36b4; padding:6px 0 6px 6px; font-weight:600 }
+  .starter-head button { color:var(--ink-light); padding:6px 0 6px 6px; font-weight:600 }
   .starter-head button:hover { text-decoration:underline }
   .tc-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:12px }
   .tc-card { display:flex; flex-direction:column; align-items:stretch; text-align:left; overflow:hidden; background:var(--surface); border:1px solid var(--border); border-radius:14px; transition:border-color .15s, box-shadow .15s }
