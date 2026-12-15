@@ -4,6 +4,8 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const I = {
+  motion: '<path d="m4 20 12-12 2 2L6 22zM6 2v6M3 5h6M19 15v6M16 18h6M17 2v3M15.5 3.5h3"/>',
+  grip: '<path d="M6 8h12M6 12h12M6 16h12"/>',
   logo: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9h2M2 15h2M20 9h2M20 15h2M7 5v14M17 5v14"/><path d="m10 10 4 2-4 2z" fill="currentColor"/>',
   brush: '<path d="M9.06 11.9 17 4a2.12 2.12 0 0 1 3 3l-7.9 7.94"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
   eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
@@ -82,11 +84,13 @@ export function modal({ title, html, cls = '', onOpen, onClose, wide = false }) 
   const api = {
     el: wrap.querySelector('.md'),
     close() {
+      if (!wrap.isConnected) return;
       wrap.remove(); document.removeEventListener('keydown', key, true); onClose && onClose();
       if (opener && document.contains(opener)) try { opener.focus({ preventScroll: true }); } catch (e) { /* елемент зник */ }
     },
   };
   const key = e => {
+    if (wrap !== $$('.md-wrap').at(-1)) return;
     if (e.key === 'Escape') { e.stopPropagation(); api.close(); return; }
     if (e.key !== 'Tab') return;
     // Tab не виходить за межі вікна
@@ -100,7 +104,7 @@ export function modal({ title, html, cls = '', onOpen, onClose, wide = false }) 
   wrap.addEventListener('mousedown', e => { if (e.target === wrap) api.close(); });
   wrap.addEventListener('click', e => { if (e.target.closest('[data-close]')) api.close(); });
   onOpen && onOpen(api);
-  setTimeout(() => { const f = wrap.querySelector('[autofocus], input, .primary') || wrap.querySelector('.md button:not([data-close])') || wrap.querySelector('button'); f && f.focus(); }, 30);
+  setTimeout(() => { const f = wrap.querySelector('[autofocus], input, .primary') || wrap.querySelector('.md button:not([data-close])') || wrap.querySelector('button'); if (f && !(f.matches('input') && matchMedia('(pointer: coarse)').matches)) f.focus({ preventScroll: true }); }, 30);
   return api;
 }
 export function confirmBox(title, sub, ok = 'Так', danger = false) {

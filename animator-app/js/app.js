@@ -1,5 +1,7 @@
 // Аніматор · Edvault — покадрова анімація в браузері.
 // Плівка кадрів, шари, калька, пензлі з натиском, звук, уроки, експорт у GIF, відео, PNG і спрайт-лист.
+import { studio, storyCards, makeStory } from './studio.js';
+import { stories } from './art.js';
 import { Project, History, SIZES } from './model.js';
 import { store, setSize, trim, forgetAll, isBlank, Cell } from './cells.js';
 import { Stage, stabRadius } from './stage.js';
@@ -26,11 +28,11 @@ const UI_KEY = 'edvault-animator-ui';
 const S = Object.assign({
   tool: 'brush', brush: 'pen', size: 6, opacity: 1, color: '#1d2236', recent: [], stabilizer: 0.3, symmetry: false,
   shapeFill: 'stroke', fillAll: true, fillTol: 40, fillGap: 0, eraserSoft: false, alphaLock: false, selMode: 'rect',
-  onion: true, onionN: 1, onionAlpha: 0.5, loop: true,
+  onion: true, onionN: 1, onionScope: 'active', onionAlpha: 0.3, loop: true,
 }, loadUi(), { fi: 0, li: 1, playing: false, guides: true, refShow: true, refOpacity: 0.4 });
 if (!BRUSHES[S.brush]) S.brush = 'pen';
 function loadUi() { try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch { return {}; } }
-const UI_KEYS = ['tool', 'brush', 'size', 'sizes', 'opacity', 'color', 'recent', 'stabilizer', 'stabCatch', 'symmetry', 'shapeFill', 'fillAll', 'fillTol', 'fillGap', 'eraserSoft', 'selMode', 'onion', 'onionN', 'onionAlpha', 'loop'];
+const UI_KEYS = ['tool', 'brush', 'size', 'sizes', 'opacity', 'color', 'recent', 'stabilizer', 'stabCatch', 'symmetry', 'shapeFill', 'fillAll', 'fillTol', 'fillGap', 'eraserSoft', 'selMode', 'onion', 'onionN', 'onionScope', 'onionAlpha', 'loop'];
 function saveUi() { try { localStorage.setItem(UI_KEY, JSON.stringify(Object.fromEntries(UI_KEYS.map(k => [k, S[k]])))); } catch { /* приватний режим */ } }
 
 let P = null;
@@ -48,14 +50,16 @@ window.Animator = { get P() { return P; }, S, stage, hist, app, audio };
 /* ═════════ проєкт ═════════ */
 function begin(project, extras = {}) {
   stop();
+  playList?.forEach(b => b.close?.()); playList = null;
   P = project; forgetAll();
   setSize(P.w, P.h);
-  hist.clear(); thumbs.clear();
+  hist.clear(); thumbs.clear(); stale.clear();
   S.fi = Math.min(extras.ui?.fi ?? 0, P.frames.length - 1);
   S.li = Math.min(extras.ui?.li ?? Math.min(1, P.layers.length - 1), P.layers.length - 1);
   app.guides = P.lesson && LESSONS[P.lesson] ? LESSONS[P.lesson].guides(P.w, P.h) : null;
   setRef(extras.ref || null);
   if (extras.refMeta) { S.refShow = extras.refMeta.show !== false; S.refOpacity = extras.refMeta.opacity ?? 0.4; }
+  audio.replace(null, null);
   audio.set(extras.audio || null).then(() => { renderSide(); renderFilm(); });
   stage.resetBuffers();
   stage.resize(); stage.fit();
@@ -91,6 +95,7 @@ function pushPixels(step) {
   touched();
 }
 function struct(fn) {
+  stop();
   stage.commitFloat();
   const before = P.structSnapshot(), fi0 = S.fi, li0 = S.li;
   const r = fn();
@@ -103,7 +108,7 @@ function afterStruct() {
   S.fi = Math.max(0, Math.min(S.fi, P.frames.length - 1));
   S.li = Math.max(0, Math.min(S.li, P.layers.length - 1));
   P.frames.forEach(f => { if (!thumbs.has(f.id)) stale.add(f.id); });
-  stage.rebuild(); stage.prepare();
+  stage.rebuild(); stage.prepare().then(renderLayerThumbs);
   renderAll(); touched();
 }
 let busy = Promise.resolve();
@@ -117,20 +122,21 @@ function applyStep(step, dir) {
       c.empty = isBlank(c.canvas);
       stale.add(step.frameId);
       const fi = P.frameIndex(step.frameId), li = P.layers.findIndex(l => l.id === step.layerId);
-      if (fi >= 0 && fi !== S.fi) { S.fi = fi; await goFrame(fi); }
+      if (fi >= 0 && fi !== S.fi) await goFrame(fi);
       if (li >= 0 && li !== S.li) { S.li = li; renderSide(); }
       stage.rebuild();
     } else {
       P.restoreStruct(dir === 'undo' ? step.before : step.after);
       S.fi = dir === 'undo' ? step.fi0 : step.fi1; S.li = dir === 'undo' ? step.li0 : step.li1;
+      P.frames.forEach(f => stale.add(f.id));
       afterStruct();
     }
     touched(); renderTop();
   });
   return busy;
 }
-function undo() { if (S.playing) stop(); if (stage.float) { stage.commitFloat(); } hist.undo(applyStep); renderTop(); }
-function redo() { if (S.playing) stop(); hist.redo(applyStep); renderTop(); }
+function undo() { if (S.playing || preparing) stop(); if (stage.float) { stage.commitFloat(); } hist.undo(applyStep); renderTop(); }
+function redo() { if (S.playing || preparing) stop(); hist.redo(applyStep); renderTop(); }
 
 /* ═════════ зміни й автозбереження ═════════ */
 let saveT = 0;
@@ -138,7 +144,7 @@ function touched() { $('#saveDot').classList.add('dirty'); saveSoon(); scheduleT
 function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveNow, 1200); }
 let saving = null, saveAgain = false, saveWarned = false;
 async function saveNow() {
-  if (!P) return;
+  if (!P || $('.an-start') && !hasWork()) return;
   // одне збереження за раз; зміни під час запису — ще одне коло
   if (saving) { saveAgain = true; return saving; }
   saving = (async () => {
@@ -166,6 +172,7 @@ let thumbT = 0;
 function scheduleThumbs() { clearTimeout(thumbT); thumbT = setTimeout(updateThumbs, 160); }
 async function updateThumbs() {
   if (!P) return;
+  const project = P;
   let n = 0;
   for (const id of [...stale]) {
     if (++n % 12 === 0) await trim(stage.keepCells()); // довгий мультфільм не повинен розгорнутися в пам'ять цілком
@@ -173,6 +180,8 @@ async function updateThumbs() {
     if (fi < 0) { thumbs.delete(id); continue; }
     const f = P.frames[fi];
     await Promise.all(P.layers.map(l => { const c = l.cells.get(f.id); return c && c.blob && !c.canvas ? c.load() : null; }));
+    if (P !== project) return;
+    if (P.frames[fi] !== f) { stale.add(id); scheduleThumbs(); continue; }
     let t = thumbs.get(id);
     if (!t) { t = document.createElement('canvas'); thumbs.set(id, t); }
     const tw = 264, th = Math.round(264 * P.h / P.w);
@@ -185,6 +194,7 @@ async function updateThumbs() {
 
 /* ═════════ кадри й шари ═════════ */
 async function goFrame(i, force) {
+  if (S.playing || preparing) stop();
   if (!P) return;
   i = Math.max(0, Math.min(P.frames.length - 1, i));
   if (i === S.fi && !force) return;
@@ -192,42 +202,63 @@ async function goFrame(i, force) {
   S.fi = i;
   stage.rebuild();
   renderTransport(); markFilm(); renderLayerThumbs(); renderLesson();
-  await stage.prepare(); stage.rebuild();
+  await stage.prepare(); stage.rebuild(); renderLayerThumbs();
   trim(stage.keepCells());
 }
-function selectLayer(i) { stage.commitFloat(); S.li = i; stage.rebuild(); renderSide(); }
-const addFrame = (empty = true) => struct(() => { const f = empty ? P.addFrame(S.fi + 1) : P.duplicateFrame(S.fi); if (!f) { toast('Досягнуто ліміту кадрів', 'bad'); return false; } S.fi += 1; stale.add(f.id); });
+function selectLayer(i) { stage.commitFloat(); S.li = i; stage.rebuild(); renderSide(); markLayers(); }
+const addFrame = (empty = true) => struct(() => {
+  const bg = P.layers[0], prior = bg.cells.get(P.frames[S.fi].id);
+  const f = empty ? P.addFrame(S.fi + 1) : P.duplicateFrame(S.fi);
+  if (f && empty && bg.locked && bg.backdrop && prior) bg.cells.set(f.id, store.clone(prior));
+  if (!f) { toast('Досягнуто ліміту кадрів', 'bad'); return false; } S.fi += 1; stale.add(f.id); });
 const delFrame = i => struct(() => { if (!P.deleteFrame(i)) { toast('Останній кадр видалити не можна', 'bad'); return false; } if (S.fi >= i && S.fi > 0) S.fi--; });
 
 /* ═════════ програвання ═════════ */
+let playToken = 0, preparing = false;
 let playT = 0, playList = null, playSig = '';
 const cellIds = new WeakMap(); let cellSeq = 0;
 const cid = c => { if (!cellIds.has(c)) cellIds.set(c, ++cellSeq); return cellIds.get(c); };
 function signature() { return P.bg + '|' + P.w + 'x' + P.h + '|' + P.frames.map(f => f.id + ':' + P.layers.map(l => { const c = l.cells.get(f.id); return (l.visible ? 1 : 0) + ',' + l.opacity + ',' + (c ? cid(c) + '.' + c.rev : '-'); }).join(';')).join('/'); }
 async function play() {
-  if (S.playing || !P) return;
+  if (S.playing || preparing || !P) return;
   stage.commitFloat();
+  const token = ++playToken;
+  preparing = true;
+  try { await runPreview(token); }
+  catch { if (token === playToken) { stop(); toast('Не вдалося відтворити мультфільм', 'bad'); } }
+  finally { if (token === playToken) preparing = false; }
+}
+async function runPreview(token) {
   const sig = signature();
   if (sig !== playSig || !playList) {
     const busyToast = P.frames.length > 24; if (busyToast) toast('Готуємо перегляд…', '');
     const scale = Math.min(1, Math.sqrt(160e6 / (P.frames.length * P.w * P.h * 4)));
+    playList?.forEach(b => b.close?.()); playList = null;
     const out = [];
-    for (let i = 0; i < P.frames.length; i++) {
-      const f = P.frames[i];
-      await Promise.all(P.layers.map(l => { const c = l.cells.get(f.id); return c && c.blob && !c.canvas ? c.load() : null; }));
-      const cv = document.createElement('canvas'); cv.width = Math.round(P.w * scale); cv.height = Math.round(P.h * scale);
-      stage.composeFrame(i, cv);
-      out.push(await createImageBitmap(cv));
-      if (i % 10 === 9) await trim(stage.keepCells());
-      if (busyToast && i % 15 === 14) toast(`Готуємо перегляд… ${Math.round((i + 1) / P.frames.length * 100)}%`, '');
+    try {
+      for (let i = 0; i < P.frames.length; i++) {
+        if (token !== playToken) return;
+        const f = P.frames[i];
+        await Promise.all(P.layers.map(l => { const c = l.cells.get(f.id); return c && c.blob && !c.canvas ? c.load() : null; }));
+        if (token !== playToken) return;
+        const cv = document.createElement('canvas'); cv.width = Math.round(P.w * scale); cv.height = Math.round(P.h * scale);
+        stage.composeFrame(i, cv);
+        out.push(await createImageBitmap(cv));
+        if (i % 10 === 9) await trim(stage.keepCells());
+        if (busyToast && i % 15 === 14) toast(`Готуємо перегляд… ${Math.round((i + 1) / P.frames.length * 100)}%`, '');
+      }
+      if (token !== playToken || sig !== signature()) return;
+      playList = out; playSig = sig;
+    } finally {
+      if (playList !== out) out.forEach(b => b.close?.());
     }
-    if (playList) playList.forEach(b => b.close && b.close());
-    playList = out; playSig = sig;
   }
+  if (audio.buf) await audio.ac.resume();
+  if (token !== playToken) return;
   S.playing = true; renderTransport(); stage.rebuild();
   const start = S.fi >= P.frames.length - 1 ? 0 : S.fi;
   let unit0 = P.startUnit(start), t0 = performance.now();
-  if (audio.buf) { await audio.ac.resume(); audio.play(unit0 / P.fps); }
+  if (audio.buf) audio.play(unit0 / P.fps);
   const total = P.totalUnits;
   const tick = () => {
     if (!S.playing) return;
@@ -244,13 +275,14 @@ async function play() {
   app.playIndex = -1; tick();
 }
 function stop() {
+  playToken++; preparing = false;
   if (!S.playing) return;
   S.playing = false; cancelAnimationFrame(playT); audio.stop();
   const at = app.playIndex >= 0 ? app.playIndex : S.fi;
   app.playFrame = null;
   goFrame(at, true); renderTransport();
 }
-const togglePlay = () => S.playing ? stop() : play();
+const togglePlay = () => S.playing || preparing ? stop() : play();
 
 /* ═════════ малювання верхньої панелі ═════════ */
 function renderTop() {
@@ -322,7 +354,10 @@ function renderProp() {
     }
   } else if (t === 'picker') h += colors() + `<span class="hint">Клацніть на малюнку — колір стане поточним. З пензлем: Alt+клік</span>`;
   else if (t === 'hand') h += `<span class="hint">Тягніть аркуш. Коліщатко — масштаб, F — вписати в екран</span>`;
-  el.innerHTML = h;
+  const lastTool = el.dataset.toolName;
+  el.dataset.toolName = t;
+  el.innerHTML = (t === 'brush' ? '<button class="an-color" aria-label="Палітра" data-act="quickPalette" style="--paint:' + esc(S.color) + '"></button>' : '') + h;
+  if (lastTool !== t) el.scrollLeft = 0;
   // кнопки-перемикачі: підпис винесено в окремий елемент (на вужчих вікнах лишається значок), доступна назва й стан задані явно
   el.querySelectorAll('.tg').forEach(b => {
     [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tgl'; sp.textContent = n.textContent.trim() + ' '; b.replaceChild(sp, n); } });
@@ -359,6 +394,8 @@ function renderSide() {
     </div>
     ${L ? `<label class="field"><span>Прозорість шару «${esc(L.name)}»</span>${range('layerOpacity', 0.1, 1, 0.05, L.opacity, v => Math.round(v * 100) + '%')}</label>` : ''}`)}
   ${sec('onion', 'Калька', 'onion', `<button class="tg ${S.onion ? 'on' : ''}" data-toggle="onion" data-kbd="K">${S.onion ? 'Увімкнено' : 'Вимкнено'}</button>`, `
+    <div class="field"><span>Які шари показувати</span>${seg('onionScope', [['active','Вибраний'],['all','Усі']], S.onionScope)}</div>
+
     <div class="field"><span>Скільки кадрів показувати</span>${seg('onionN', [[1, '1'], [2, '2'], [3, '3']], S.onionN)}</div>
     <label class="field"><span>Яскравість</span>${range('onionAlpha', 0.15, 0.8, 0.05, S.onionAlpha, v => Math.round(v * 100) + '%')}</label>
     <p class="sm">Попередній кадр — червонуватий, наступний — зеленуватий. Так видно, куди рухається малюнок.</p>`)}
@@ -413,8 +450,8 @@ function renderTransport() {
     <span class="count" id="count">${countText(S.fi)}</span>
     <span class="grow"></span>
     <label class="row" style="gap:6px;font-size:12.5px" data-tip="Скільки кадрів показується за секунду"><span class="hide-sm">Швидкість</span><select data-fps aria-label="Кадрів на секунду">${[2, 4, 6, 8, 10, 12, 15, 24].map(v => `<option value="${v}" ${P.fps === v ? 'selected' : ''}>${v} кадр/с</option>`).join('')}</select></label>
-    <button class="tg ${S.loop ? 'on' : ''}" data-toggle="loop" data-tip="Грати по колу">${icon('loop', 15)}<span class="hide-sm">По колу</span></button>
-    <button class="tg ${S.onion ? 'on' : ''}" data-toggle="onion" data-tip="Калька: бачити сусідні кадри" data-kbd="K">${icon('onion', 15)}<span class="hide-sm">Калька</span></button>
+    <button aria-label="По колу" class="tg ${S.loop ? 'on' : ''}" data-toggle="loop" data-tip="Грати по колу">${icon('loop', 15)}<span class="hide-sm">По колу</span></button>
+    <button aria-label="Калька" class="tg ${S.onion ? 'on' : ''}" data-toggle="onion" data-tip="Калька: бачити сусідні кадри" data-kbd="K">${icon('onion', 15)}<span class="hide-sm">Калька</span></button>
     ${app.guides ? `<button class="tg ${S.guides ? 'on' : ''}" data-toggle="guides" data-tip="Напрямні уроку">${icon('lesson', 15)}<span class="hide-sm">Напрямні</span></button>` : ''}`;
 }
 // часова шкала: угорі мініатюри кадрів, під ними — рядок на кожен шар (верхній шар зверху),
@@ -422,21 +459,22 @@ function renderTransport() {
 const CELL_W = 84, CELL_GAP = 4;
 function renderFilm() {
   if (!P) return;
+  if (fdrag) { scheduleThumbs(); return; }
   const film = $('#film');
   const left = film.scrollLeft, top = film.scrollTop;
   const lay = P.layers.map((l, i) => ({ l, i })).reverse();
   film.innerHTML = `<div class="tl">
     <div class="tl-names">
-      <div class="tl-hd">Кадри</div>
+      <div class="tl-hd"><button class="btn" data-act="addFrame" aria-label="Новий кадр" data-kbd="N" data-tip="Новий кадр">${icon('plus',17)}<span>Кадр</span></button>
+        <button class="btn" data-act="dupFrame" aria-label="Копія кадру" data-kbd="D" data-tip="Копія кадру">${icon('dup',17)}<span>Копія</span></button></div>
       ${lay.map(({ l, i }) => `<div class="tl-name ${i === S.li ? 'on' : ''} ${l.visible ? '' : 'hidden-l'}" data-layer="${i}">
         <button class="ib" data-lvis="${i}" aria-label="${l.visible ? 'Сховати' : 'Показати'} шар" data-tip="${l.visible ? 'Сховати шар' : 'Показати шар'}">${icon(l.visible ? 'eye' : 'eyeOff', 15)}</button>
         <span data-lname="${i}" title="Двічі клацніть, щоб перейменувати">${esc(l.name)}</span>${l.locked ? icon('lock', 13) : ''}</div>`).join('')}
       <button class="tl-add" data-act="layerAdd" data-tip="Новий шар над вибраним">${icon('plus', 14)}Шар</button>
     </div>
     <div class="tl-body">
-      <div class="frames">${P.frames.map((f, i) => `<div class="fr ${i === S.fi ? 'on' : ''}" data-frame="${i}" role="button" tabindex="0" aria-label="Кадр ${i + 1}${f.hold > 1 ? ', триває ×' + f.hold : ''}"><span class="no">${i + 1}</span>${f.hold > 1 ? `<span class="hold">×${f.hold}</span>` : ''}</div>`).join('')}
-        <button class="fadd" data-act="addFrame" data-tip="Новий порожній кадр після поточного" data-kbd="N">${icon('plus', 16)}Новий</button>
-        <button class="fadd" data-act="dupFrame" data-tip="Копія поточного кадру — далі змініть трохи" data-kbd="D">${icon('dup', 16)}Копія</button></div>
+      <div class="frames">${P.frames.map((f, i) => `<div class="fr ${i === S.fi ? 'on' : ''}" data-frame="${i}" role="button" tabindex="0" aria-label="Кадр ${i + 1}${f.hold > 1 ? ', триває ×' + f.hold : ''}"><span class="no">${i + 1}</span><span class="grip" data-tip="Перетягніть кадр або натисніть для меню">${icon('grip',17)}</span>${f.hold > 1 ? `<span class="hold">×${f.hold}</span>` : ''}</div>`).join('')}
+        </div>
       ${lay.map(({ l, i }) => `<div class="tl-row ${i === S.li ? 'on' : ''}" data-row="${i}">${P.frames.map((f, fi) => {
         const full = !store.isEmpty(l.cells.get(f.id));
         return `<button class="tl-c ${full ? 'full' : ''} ${fi === S.fi ? 'cur' : ''}" data-cell="${i}:${fi}" aria-label="${esc(l.name)}, кадр ${fi + 1}${full ? '' : ' — порожньо'}"></button>`;
@@ -466,7 +504,8 @@ function drawWave() {
   const frames = $('.frames'), w = frames.scrollWidth, unitW = CELL_W + CELL_GAP, pxPerSec = unitW * P.fps;
   const width = Math.min(w, Math.round(audio.duration * pxPerSec)); cv.width = Math.max(1, width); cv.height = 12; cv.style.width = width + 'px';
   const g = cv.getContext('2d'), pk = audio.peaks(Math.max(1, Math.floor(width / 3)));
-  g.fillStyle = '#ffe34d';
+  cv.style.left = ($('.tl-names').offsetWidth + 8) + 'px';
+  g.fillStyle = getComputedStyle(cv).getPropertyValue('--accent').trim();
   pk.forEach((v, i) => { const hh = Math.max(1, v * 12); g.fillRect(i * 3, 12 - hh, 2, hh); });
 }
 function markFilm(playing) {
@@ -553,11 +592,15 @@ pop.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if 
 document.addEventListener('mousedown', e => { if (pop.classList.contains('on') && !pop.contains(e.target) && !(popAnchor && popAnchor.contains && popAnchor.contains(e.target))) closePop(); });
 const mi = (v, ic, t, sub, k, cls = '') => `<button class="mi ${cls}" data-v="${v}" role="menuitem">${icon(ic, 16)}<span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${k ? `<span class="k">${k}</span>` : ''}</button>`;
 function fileMenu(el) {
-  openPop(el, mi('new', 'plus', 'Новий мультфільм…', 'Розмір аркуша й назва') + mi('open', 'open', 'Відкрити файл…', 'Файл ' + FILE_EXT + ' з комп’ютера', 'Ctrl+O') + mi('save', 'save', 'Зберегти у файл', 'Усе: кадри, шари, звук — щоб продовжити пізніше чи здати вчителю', 'Ctrl+S'), v => {
+  openPop(el, mi('new', 'plus', 'Новий мультфільм…', 'Розмір аркуша й назва') + mi('open', 'open', 'Відкрити файл…', 'Файл ' + FILE_EXT + ' з комп’ютера', 'Ctrl+O') + mi('save', 'save', 'Зберегти у файл', 'Кадри, шари та звук', 'Ctrl+S') +
+    (innerWidth <= 640 ? mi('help', 'help', 'Як зробити мультфільм') + mi('theme', 'moon', 'Змінити тему') : ''), v => {
+    if (v === 'help') helpDialog();
+    if (v === 'theme') ACTS.theme();
     if (v === 'new') startDialog(); if (v === 'open') openFile(); if (v === 'save') saveFile();
   });
 }
 function frameMenu(i, at) {
+  stop();
   goFrame(i);
   const f = P.frames[i];
   openPop({ getBoundingClientRect: () => at, contains: () => false }, mi('dup', 'dup', 'Дублювати кадр', '', 'D') + mi('empty', 'plus', 'Новий порожній після', '', 'N') +
@@ -620,6 +663,7 @@ const hex2hsv = hex => { const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 25
 const hsv2hex = (h, s, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
 function colorMenu(el) {
   let [h, sat, val] = hex2hsv(S.color);
+  if (el.closest('.an-palette')) el = $('.an-color');
   openPop(el, `<div class="hsv"><div class="sv-wrap"><canvas class="sv" width="232" height="150" aria-label="Насиченість і яскравість"></canvas><i class="sv-dot"></i></div>
     <input type="range" class="hue" min="0" max="359" step="1" aria-label="Відтінок">
     <div class="row"><span class="hsv-prev"></span><input class="inp hex" maxlength="7" aria-label="Колір HEX" spellcheck="false"><button class="btn primary" data-v="ok">Готово</button></div></div>`, () => {});
@@ -666,7 +710,7 @@ async function loadFile(f) {
     <div class="row end"><button class="btn" data-close>Скасувати</button><button class="btn primary" data-go>Відкрити</button></div>`,
     onOpen: api => api.el.addEventListener('click', e => { if (e.target.closest('[data-go]')) { api.close(); go(); } }) });
 }
-const hasWork = () => P && (P.frames.length > 1 || P.layers.some(l => [...l.cells.values()].some(c => !c.empty)));
+const hasWork = () => P && (P.audio || app.refBlob || P.frames.length > 1 || P.layers.some(l => [...l.cells.values()].some(c => !c.empty)));
 
 /* ═════════ експорт ═════════ */
 function exportDialog() {
@@ -705,24 +749,38 @@ function exportDialog() {
 /* ═════════ новий мультфільм і уроки ═════════ */
 function startDialog(first = false) {
   const st = { size: 'wide', fps: 8, title: '' };
-  const api = modal({ title: first ? 'Аніматор: новий мультфільм' : 'Новий мультфільм', wide: true, html: `
-    ${first ? '<p class="muted" style="margin-top:0">Малюйте кадр за кадром — і малюнок оживе. Почніть з уроку, якщо робите мультфільм уперше.</p>' : ''}
-    <div class="field"><span>Розмір аркуша</span><div class="cards">${Object.entries(SIZES).map(([k, [w, h, t]]) => `<button class="card ${st.size === k ? 'on' : ''}" data-size="${k}"><span class="shape"><i style="width:${Math.round(w / 20)}px;height:${Math.round(h / 20)}px"></i></span><b>${t}</b><small>${w} × ${h}</small></button>`).join('')}</div></div>
+  const api = modal({ title: 'Новий мультфільм', cls: 'an-start', wide: true, html: `
+    <p class="an-hint">Відкрийте готову сцену й натисніть «Грати» або намалюйте власну історію.</p>
+    <div class="an-stories">${stories.map(([, , title], i) => `<button data-story="${i}"><span>${title}${icon('play', 15)}</span></button>`).join('')}</div>
+    <div class="an-divider">Чистий аркуш</div>
+    <div class="field"><div class="cards" aria-label="Розмір аркуша">${Object.entries(SIZES).map(([k, [w, h, t]]) => `<button class="card ${st.size === k ? 'on' : ''}" data-size="${k}"><span class="shape"><i style="width:${Math.round(w / 20)}px;height:${Math.round(h / 20)}px"></i></span><b>${t}</b><small>${w} × ${h}</small></button>`).join('')}</div></div>
     <div class="row" style="gap:12px;flex-wrap:wrap">
-      <label class="field" style="flex:2;min-width:200px"><span>Назва</span><input class="inp" data-st="title" maxlength="60" placeholder="Мій мультфільм"></label>
+      <label class="field" style="flex:2;min-width:200px"><span>Назва</span><input class="inp" aria-label="Назва мультфільму" data-st="title" maxlength="60" placeholder="Мій мультфільм"></label>
     </div>
-    <div class="row end" style="flex-wrap:wrap">${first ? `<button class="btn outline" data-open>${icon('open', 16)}Відкрити файл</button>` : ''}<button class="btn outline" data-lessons>${icon('lesson', 16)}Уроки для початківців</button><span class="grow"></span>${first ? '' : '<button class="btn" data-close>Скасувати</button>'}<button class="btn primary" data-go>Почати малювати</button></div>` });
+    <div class="row end" style="flex-wrap:wrap">${first ? `<button class="btn outline" data-open>${icon('open', 16)}Відкрити файл</button>` : ''}<button class="btn outline" data-lessons>${icon('lesson', 16)}Уроки</button><span class="grow"></span>${first ? '' : '<button class="btn" data-close>Скасувати</button>'}<button class="btn primary" data-go>Почати малювати</button></div>` });
+  storyCards(api.el);
   api.el.addEventListener('input', e => { const k = e.target.dataset.st; if (k) st[k] = e.target.value; });
   api.el.addEventListener('click', async e => {
     const s = e.target.closest('[data-size]'); if (s) { st.size = s.dataset.size; api.el.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('on', b === s)); return; }
     if (e.target.closest('[data-open]')) { api.close(); openFile(); if (!P) startDialog(true); return; }
     if (e.target.closest('[data-lessons]')) { api.close(); lessonsDialog(first); return; }
-    if (e.target.closest('[data-go]')) {
+    const story = e.target.closest('[data-story]');
+    if (story || e.target.closest('[data-go]')) {
       if (!first && hasWork() && !(await confirmBox('Почати новий мультфільм?', 'Поточний буде замінено. Якщо він потрібен — спершу збережіть його у файл.', 'Почати новий', true))) return;
+      if (story) {
+        story.querySelector('span').textContent = 'Готуємо…';
+        api.el.querySelector('.md-body').inert = true;
+        try {
+          const project = await makeStory(+story.dataset.story, newProject({}));
+          if (!api.el.isConnected) return;
+          api.close(); S.onion = false; begin(project); setTool('brush');
+        } catch { api.el.querySelector('.md-body').inert = false; toast('Не вдалося відкрити сцену', 'bad'); }
+        return;
+      }
       api.close();
       const [w, h] = SIZES[st.size];
       begin(newProject({ w, h, fps: st.fps, title: st.title.trim() || 'Мій мультфільм' }));
-      toast('Малюйте на першому кадрі. Потім «Копія» на шкалі внизу — і змінюйте малюнок трохи', '', { ms: 5000 });
+      setTool('brush');
     }
   });
 }
@@ -742,11 +800,12 @@ function lessonsDialog(first = false) {
 function helpDialog() {
   const k = s => s.split(' ').map(x => `<span class="kbd">${esc(x)}</span>`).join('');
   modal({ title: 'Як зробити мультфільм', wide: true, html: `<ol class="steps">
-    <li>Намалюйте першу картинку. Фон краще малювати на шарі «Фон», героя — на окремому шарі.</li>
-    <li>На шкалі кадрів унизу натисніть «Копія» — з’явиться такий самий кадр. Трохи змініть героя: посуньте руку, крок ногою.</li>
-    <li>Калька показує попередній кадр червонуватим — так легко зробити рух плавним.</li>
-    <li>Натисніть «Грати» (пробіл). Хочете, щоб кадр показувався довше, — клацніть на ньому правою кнопкою й виберіть тривалість.</li>
-    <li>Готово? «Експорт» — GIF чи відео. «Файл → Зберегти у файл» — щоб продовжити пізніше або здати вчителю.</li></ol>
+    <li>У «Бібліотеці» виберіть фон, потім героя. На вкладці «Мої спрайти» є ваші роботи зі Спрайт-редактора.</li>
+    <li>Поставте на сцені точки 1 і 2. Виберіть рух і натисніть «Перегляд». Подобається? Натисніть «Оживити».</li>
+    <li>Власного героя намалюйте на окремому шарі. Кнопка «Оживити» пересуває весь малюнок цього шару.</li>
+    <li>Для руху по кадрах натисніть «Копія» й трохи змініть малюнок. Калька покаже сусідні кадри.</li>
+    <li>Потягніть за смужки в куті кадру, щоб змінити порядок. Натисніть на них, щоб змінити тривалість або видалити кадр.</li>
+    <li>Кнопка «Голос» відкриває запис. Збережіть відео зі звуком через «Експорт». Щоб продовжити роботу пізніше, виберіть «Файл → Зберегти у файл».</li></ol>
     <div class="kgrid">
       <div class="grp">Інструменти</div>
       <span>Пензель, гумка, заливка</span><span>${k('B E G')}</span>
@@ -782,17 +841,79 @@ async function addAudio() {
   P.audio = { name: f.name, type: f.type }; renderSide(); renderFilm(); touched();
   toast(`Звук «${f.name}» додано`, 'good');
 }
-async function recAudio() {
-  let ctl;
-  try { ctl = await recordMic(60, s => { const el = $('#recT'); if (el) el.textContent = fmtTime(s); }); }
-  catch { toast('Немає доступу до мікрофона. Дозвольте його в налаштуваннях браузера', 'bad', { ms: 5000 }); return; }
-  const api = modal({ title: 'Запис голосу', html: `<p>Говоріть — запис іде. Найдовше 60 секунд.</p><p style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0" id="recT">0,0 с</p><div class="row end"><button class="btn primary" data-stop>${icon('check', 16)}Зупинити й додати</button></div>`,
-    onClose: () => ctl.stop(), onOpen: a => a.el.addEventListener('click', e => { if (e.target.closest('[data-stop]')) a.close(); }) });
-  const blob = await ctl.result; api.close();
-  if (!blob.size || !(await audio.set(blob))) { toast('Запис порожній', 'bad'); return; }
-  P.audio = { name: 'Мій голос', type: blob.type }; renderSide(); renderFilm(); touched();
-  toast('Голос додано. Натисніть «Грати», щоб послухати', 'good');
+function recAudio() {
+  stop();
+  $('#side').classList.remove('open');
+  const project = P;
+  let ctl, url, blob, buf, raf;
+  const api = modal({ title: 'Озвучення мультфільму', cls: 'an-voice', html: `
+    <canvas aria-label="Перегляд мультфільму" width="480" height="${Math.round(480*P.h/P.w)}"></canvas>
+    <div class="row"><b id="recT">0,0 с</b><progress max="60" value="0"></progress></div>
+    <p class="an-hint" role="status">Після натискання «Записати» почніть говорити. Мультфільм триває ${fmtTime(P.duration)}. Можна записати до 60 с.</p>
+    <audio controls hidden></audio>
+    ${audio.blob ? '<p class="muted">Попередню доріжку буде замінено лише після додавання запису.</p>' : ''}
+    <div class="an-footer"><button class="btn outline" data-start>${icon('mic', 16)}Записати</button>
+    <button class="btn primary" data-stop hidden>Зупинити</button>
+    <button class="btn primary" data-add hidden>Додати голос</button>
+    <button class="btn" data-music>${icon('music', 16)}З файлу</button></div>`,
+    onClose() {
+      ctl?.stop(); cancelAnimationFrame(raf);
+      player.pause(); if (url) URL.revokeObjectURL(url);
+    },
+  });
+  const q = s => $(s, api.el), player = q('audio'), start = q('[data-start]'), end = q('[data-stop]'), add = q('[data-add]');
+  const cv = q('canvas'), g = cv.getContext('2d'), hint = q('.an-hint');
+  const alive = () => api.el.isConnected && P === project;
+  function tick(sec) {
+    q('#recT').textContent = fmtTime(sec);
+    q('progress').value = sec;
+    const frame = P.frames[P.frameAt(sec * P.fps)];
+    const image = thumbs.get(frame.id);
+    if (image) g.drawImage(image, 0, 0, cv.width, cv.height);
+  }
+  stage.composeFrame(0, cv, { withBg: true }); tick(0);
+  player.onplay = () => {
+    const next = () => { if (alive() && !player.paused) { tick(player.currentTime); raf = requestAnimationFrame(next); } };
+    next();
+  };
+  player.onpause = () => cancelAnimationFrame(raf);
+  q('[data-music]').onclick = () => { api.close(); addAudio(); };
+  end.onclick = () => ctl?.stop();
+  start.onclick = async () => {
+    player.pause(); start.disabled = true;
+    hint.textContent = 'Дозвольте доступ до мікрофона у браузері.';
+    try {
+      ctl = await recordMic(60, tick);
+      if (!alive()) { ctl.stop(); await ctl.result; return; }
+      player.hidden = add.hidden = start.hidden = q('[data-music]').hidden = true;
+      end.hidden = false; end.focus();
+      hint.textContent = 'Триває запис. Натисніть «Зупинити», коли закінчите.';
+      const take = await ctl.result;
+      if (!alive()) return;
+      hint.textContent = 'Готуємо запис…';
+      const decoded = await audio.ac.decodeAudioData(await take.arrayBuffer());
+      if (!alive()) return;
+      blob = take; buf = decoded;
+      if (url) URL.revokeObjectURL(url);
+      player.src = url = URL.createObjectURL(blob);
+      hint.textContent = buf.duration > P.duration + 0.1 ? 'Запис довший за мультфільм. У відео буде чути перші ' + fmtTime(P.duration) + '.' : 'Послухайте запис. Його можна записати ще раз або додати до відео.';
+    } catch {
+      hint.textContent = 'Не вдалося записати голос. Перевірте дозвіл на мікрофон або відкрийте аудіофайл.';
+    } finally {
+      end.hidden = true; start.disabled = false; start.hidden = false;
+      player.hidden = add.hidden = !blob; q('[data-music]').hidden = !!blob;
+      if (blob) start.textContent = 'Ще раз';
+    }
+  };
+  add.onclick = () => {
+    if (!alive() || !buf) return;
+    audio.replace(blob, buf);
+    P.audio = { name: 'Мій голос', type: blob.type };
+    api.close(); renderSide(); renderFilm(); touched();
+    toast('Голос додано до мультфільму', 'good');
+  };
 }
+
 
 /* ═════════ інструменти й налаштування ═════════ */
 function setTool(t) {
@@ -807,7 +928,10 @@ function setTool(t) {
   S.tool = t;
   saveUi(); renderRail(); renderProp(); stage.cursor(); stage.render();
 }
+const creative = studio({ getProject: () => P, S, stage, stop, struct, stale, thumbs });
 const ACTS = {
+  ...creative, voice: recAudio,
+  quickPalette: el => openPop(el, '<div class="an-palette">' + colors() + '</div>', () => {}),
   undo, redo, fileMenu: el => fileMenu(el), brushPick: el => brushMenu(el), stabPick: el => stabMenu(el), colorPick: el => colorMenu(el), lessons: () => lessonsDialog(), help: helpDialog, export: exportDialog,
   theme: () => { const d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = d; try { localStorage.setItem('edvault-theme', d); } catch { /* */ } renderTop(); },
   side: () => $('#side').classList.toggle('open'),
@@ -843,12 +967,12 @@ document.addEventListener('click', e => {
   if (side.classList.contains('open') && !side.contains(e.target) && !e.target.closest('[data-act="side"], .md-wrap, .pop')) side.classList.remove('open');
   const a = e.target.closest('[data-act]'); if (a && !a.disabled) { ACTS[a.dataset.act]?.(a); return; }
   const t = e.target.closest('[data-tool]'); if (t) { setTool(t.dataset.tool); return; }
-  const sw = e.target.closest('[data-color]'); if (sw) { S.color = sw.dataset.color; saveUi(); renderProp(); return; }
+  const sw = e.target.closest('[data-color]'); if (sw) { if (sw.closest('.an-palette')) closePop(); S.color = sw.dataset.color; saveUi(); renderProp(); return; }
   const st = e.target.closest('[data-set]');
   if (st && !st.closest('.md')) {
     const k = st.dataset.set, raw = st.dataset.v, v = raw === 'true' ? true : raw === 'false' ? false : isNaN(+raw) ? raw : +raw;
     S[k] = v; saveUi();
-    if (k === 'onionN') { stage.rebuild(); stage.prepare(); renderSide(); } else renderProp();
+    if (k === 'onionN' || k === 'onionScope') { stage.rebuild(); stage.prepare(); renderSide(); } else renderProp();
     return;
   }
   const tg = e.target.closest('[data-toggle]');
@@ -872,7 +996,7 @@ document.addEventListener('click', e => {
   }
   const bg = e.target.closest('[data-bg]'); if (bg) { struct(() => { P.bg = bg.dataset.bg; P.frames.forEach(f => stale.add(f.id)); }); return; }
   const lv = e.target.closest('[data-lvis]'); if (lv) { const i = +lv.dataset.lvis; struct(() => { P.layers[i].visible = !P.layers[i].visible; P.frames.forEach(f => stale.add(f.id)); }); return; }
-  const lk = e.target.closest('[data-llock]'); if (lk) { const i = +lk.dataset.llock; P.layers[i].locked = !P.layers[i].locked; renderSide(); touched(); return; }
+  const lk = e.target.closest('[data-llock]'); if (lk) { const i = +lk.dataset.llock; struct(() => { P.layers[i].locked = !P.layers[i].locked; if (!P.layers[i].locked) delete P.layers[i].backdrop; }); return; }
   const lr = e.target.closest('[data-layer]'); if (lr) { selectLayer(+lr.dataset.layer); return; }
 });
 document.addEventListener('dblclick', e => { const n = e.target.closest('[data-lname]'); if (n) renameLayer(+n.dataset.lname); });
@@ -880,20 +1004,20 @@ document.addEventListener('input', e => {
   const r = e.target.dataset.range;
   if (r) {
     const v = +e.target.value, out = e.target.parentElement.querySelector(`[data-out="${r}"]`);
-    if (r === 'layerOpacity') { P.layers[S.li].opacity = v; stage.rebuild(); if (out) out.textContent = Math.round(v * 100) + '%'; return; }
+    if (r === 'layerOpacity') { e.target.dataset.prev ??= P.layers[S.li].opacity; P.layers[S.li].opacity = v; stage.rebuild(); if (out) out.textContent = Math.round(v * 100) + '%'; return; }
     S[r] = v; if (out) out.textContent = ['opacity', 'onionAlpha', 'refOpacity'].includes(r) ? Math.round(v * 100) + '%' : v;
     if (r === 'size') stage.flashSize();
     if (r === 'onionAlpha') { stage.buildOnion(); stage.render(); }
     if (r === 'refOpacity') stage.render();
     return;
   }
-  if (e.target.matches('[data-bgcustom]')) { P.bg = e.target.value; stage.render(); return; }
+  if (e.target.matches('[data-bgcustom]')) { e.target.dataset.prev ??= P.bg; P.bg = e.target.value; stage.render(); return; }
   const m = e.target.dataset.meta; if (m) { P[m] = e.target.value; touched(); }
 });
 document.addEventListener('change', e => {
-  if (e.target.dataset.range === 'layerOpacity') { const v = +e.target.value; const L = P.layers[S.li]; L.opacity = 1; struct(() => { L.opacity = v; P.frames.forEach(f => stale.add(f.id)); }); return; }
+  if (e.target.dataset.range === 'layerOpacity') { const v = +e.target.value; const L = P.layers[S.li]; L.opacity = +(e.target.dataset.prev ?? L.opacity); struct(() => { L.opacity = v; P.frames.forEach(f => stale.add(f.id)); }); return; }
   if (e.target.dataset.range) { saveUi(); return; }
-  if (e.target.matches('[data-bgcustom]')) { const v = e.target.value; struct(() => { P.bg = v; P.frames.forEach(f => stale.add(f.id)); }); }
+  if (e.target.matches('[data-bgcustom]')) { const v = e.target.value; P.bg = e.target.dataset.prev || P.bg; struct(() => { P.bg = v; P.frames.forEach(f => stale.add(f.id)); }); }
   if (e.target.matches('[data-fps]')) { const v = +e.target.value; struct(() => { P.fps = v; }); }
 });
 $('#title').addEventListener('input', e => { if (P) { P.title = e.target.value; touched(); } });
@@ -901,29 +1025,83 @@ $('#title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.b
 
 /* плівка: клік, перетягування, меню кадру */
 let fdrag = null;
+function endDrag() {
+  if (!fdrag) return;
+  const d = fdrag;
+  fdrag = null;
+  clearTimeout(d.timer);
+  cancelAnimationFrame(d.raf);
+  d.el.classList.remove('drag');
+  d.over?.classList.remove('over-l', 'over-r');
+  if (d.el.hasPointerCapture(d.id)) d.el.releasePointerCapture(d.id);
+  return d;
+}
+function placeDrag() {
+  const d = fdrag;
+  if (!d?.moved) return;
+  const film = $('#film'), r = film.getBoundingClientRect();
+  const left = r.left + $('.tl-names', film).offsetWidth;
+  const x = Math.max(left + 10, Math.min(d.x, r.right - 10));
+  const y = d.el.getBoundingClientRect().top + 28;
+  d.over?.classList.remove('over-l', 'over-r');
+  d.to = null;
+  d.over = document.elementFromPoint(x, y)?.closest('.fr');
+  if (d.over && d.over !== d.el && d.y >= r.top - 30 && d.y <= r.bottom + 30) {
+    const box = d.over.getBoundingClientRect();
+    const after = x > box.left + box.width / 2;
+    d.over.classList.add(after ? 'over-r' : 'over-l');
+    d.to = +d.over.dataset.frame + Number(after);
+  }
+  const step = x < left + 30 ? -9 : x > r.right - 30 ? 9 : 0;
+  if (step && d.y >= r.top && d.y <= r.bottom) {
+    const old = film.scrollLeft;
+    film.scrollLeft += step;
+    if (film.scrollLeft !== old) d.raf = requestAnimationFrame(placeDrag);
+  }
+}
 $('#film').addEventListener('pointerdown', e => {
-  const fr = e.target.closest('.fr'); if (!fr || e.button === 2) return;
-  fdrag = { i: +fr.dataset.frame, x: e.clientX, el: fr, moved: false, timer: setTimeout(() => { if (fdrag && !fdrag.moved) { const r = fr.getBoundingClientRect(); frameMenu(fdrag.i, { left: r.left, top: r.top, bottom: r.bottom, x: r.left, y: r.top }); fdrag = null; } }, 550) };
+  const fr = e.target.closest('.fr');
+  if (!fr || e.button !== 0 || fdrag) return;
+  stop();
+  fr.setPointerCapture(e.pointerId);
+  const i = +fr.dataset.frame;
+  fdrag = { i, start: e.clientX, el: fr, grip: !!e.target.closest('.grip'), id: e.pointerId, canMove: e.pointerType !== 'touch' || !!e.target.closest('.grip') };
+  fdrag.timer = setTimeout(() => {
+    if (fdrag && !fdrag.moved) { endDrag(); frameMenu(i, fr.getBoundingClientRect()); }
+  }, 600);
 });
 $('#film').addEventListener('pointermove', e => {
-  if (!fdrag) return;
-  if (!fdrag.moved && Math.abs(e.clientX - fdrag.x) > 8 && e.pointerType === 'mouse') { fdrag.moved = true; clearTimeout(fdrag.timer); fdrag.el.classList.add('drag'); }
-  if (!fdrag.moved) return;
-  $$('.fr').forEach(x => x.classList.remove('over-l', 'over-r'));
-  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.fr');
-  if (over && over !== fdrag.el) { const r = over.getBoundingClientRect(); over.classList.add(e.clientX < r.left + r.width / 2 ? 'over-l' : 'over-r'); fdrag.to = +over.dataset.frame + (e.clientX < r.left + r.width / 2 ? 0 : 1); }
+  const d = fdrag; if (!d || d.id !== e.pointerId) return;
+  if (!d.moved && Math.abs(e.clientX - d.start) > 6) {
+    clearTimeout(d.timer);
+    if (!d.canMove) { endDrag(); return; }
+    d.moved = true; d.el.classList.add('drag');
+  }
+  if (!d.moved) return;
+  d.x = e.clientX; d.y = e.clientY;
+  cancelAnimationFrame(d.raf); placeDrag();
 });
-$('#film').addEventListener('pointerup', () => {
-  if (!fdrag) return;
-  clearTimeout(fdrag.timer);
-  const d = fdrag; fdrag = null;
-  $$('.fr').forEach(x => x.classList.remove('over-l', 'over-r', 'drag'));
-  if (!d.moved) { if (S.playing) stop(); goFrame(d.i); return; }
+$('#film').addEventListener('pointerup', e => {
+  if (e.pointerId !== fdrag?.id) return;
+  const d = endDrag();
+  if (!d.moved) {
+    if (d.grip) frameMenu(d.i, d.el.getBoundingClientRect());
+    else goFrame(d.i);
+    return;
+  }
   if (d.to == null) return;
-  let to = d.to > d.i ? d.to - 1 : d.to;
+  const to = d.to > d.i ? d.to - 1 : d.to;
   if (to !== d.i) struct(() => { P.moveFrame(d.i, to); S.fi = to; });
 });
-$('#film').addEventListener('contextmenu', e => { const fr = e.target.closest('.fr'); if (!fr) return; e.preventDefault(); if (fdrag) { clearTimeout(fdrag.timer); fdrag = null; } frameMenu(+fr.dataset.frame, { left: e.clientX, top: e.clientY, bottom: e.clientY, x: e.clientX, y: e.clientY }); });
+for (const event of ['pointercancel','lostpointercapture']) {
+  $('#film').addEventListener(event, e => { if (e.pointerId === fdrag?.id) endDrag(); });
+}
+$('#film').addEventListener('contextmenu', e => {
+  const fr = e.target.closest('.fr'); if (!fr) return;
+  e.preventDefault(); endDrag();
+  frameMenu(+fr.dataset.frame, { left: e.clientX, top: e.clientY, bottom: e.clientY });
+});
+
 // розгорнуті розділи бокової панелі лишаються розгорнутими після перемальовування
 $('#side').addEventListener('toggle', e => { const d = e.target.closest('[data-sec]'); if (d) { if (d.open) openSecs.add(d.dataset.sec); else openSecs.delete(d.dataset.sec); } }, true);
 $('#film').addEventListener('click', e => {
@@ -942,7 +1120,7 @@ document.addEventListener('keydown', e => {
   if (!P || document.querySelector('.md-wrap')) return;
   if (e.target.closest('input, textarea, select')) return;
   const mod = e.ctrlKey || e.metaKey, c = e.code;
-  if (e.key === 'Escape') { if (pop.classList.contains('on')) { closePop(); return; } if (stage.float) { stage.commitFloat(); renderProp(); return; } if (stage.op) stage.cancel(); return; }
+  if (e.key === 'Escape') { if (S.playing || preparing) { stop(); return; } if (pop.classList.contains('on')) { closePop(); return; } if (stage.float) { stage.commitFloat(); renderProp(); return; } if (stage.op) stage.cancel(); return; }
   if (mod) {
     if (c === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (c === 'KeyY') { e.preventDefault(); redo(); return; }

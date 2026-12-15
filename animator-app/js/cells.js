@@ -43,6 +43,7 @@ export class Cell {
 export const store = {
   create: () => new Cell(),
   clone(c) {
+    if (c.cache?.rev === c.rev) return Cell.fromBlob(c.cache.blob);
     if (c.canvas) return Cell.fromCanvas(c.canvas);
     if (c.blob) return Cell.fromBlob(c.blob);
     return new Cell();
@@ -55,6 +56,7 @@ export async function trim(keep = new Set()) {
   if (live.size <= LIMIT) return;
   const list = [...live].filter(c => c.canvas && !keep.has(c)).sort((a, b) => a.used - b.used);
   for (const c of list.slice(0, live.size - LIMIT)) {
+    if (!c.canvas) continue;
     // клітинку не міняли після завантаження — PNG уже є, стискати вдруге не треба
     if (c.cache && c.cache.rev === c.rev) { c.blob = c.cache.blob; c.canvas = null; live.delete(c); continue; }
     const rev = c.rev, blob = await new Promise(r => c.canvas.toBlob(r, 'image/png'));
@@ -65,9 +67,9 @@ export async function trim(keep = new Set()) {
 export function forgetAll() { live.clear(); }
 export const liveCount = () => live.size;
 
-// Чи клітинка насправді порожня (після гумки): перевіряємо прозорість у сітці точок
+// Чи клітинка насправді порожня (після гумки): перевіряємо прозорість кожного пікселя
 export function isBlank(canvas) {
   const g = canvas.getContext('2d', { willReadFrequently: true }), d = g.getImageData(0, 0, canvas.width, canvas.height).data;
-  for (let i = 3; i < d.length; i += 16) if (d[i]) return false;
+  for (let i = 3; i < d.length; i += 4) if (d[i]) return false;
   return true;
 }

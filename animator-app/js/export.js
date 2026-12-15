@@ -65,27 +65,32 @@ export async function exportVideo(stage, audio, { onProgress, loops = 1 } = {}) 
   const stream = cv.captureStream(0), vtrack = stream.getVideoTracks()[0];
   let dest = null;
   if (audio && audio.buf) { dest = audio.ac.createMediaStreamDestination(); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t)); await audio.ac.resume(); }
-  const rec = new MediaRecorder(stream, { mimeType: vt.type, videoBitsPerSecond: 6e6 }), chunks = [];
-  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-  const stopped = new Promise(r => rec.onstop = r);
-  const total = ready.reduce((s, f) => s + f.ms, 0) * loops;
-  rec.start(250);
-  if (dest) audio.play(0, dest);
-  const t0 = performance.now();
-  let k = 0, acc = 0;
-  for (let loop = 0; loop < loops; loop++) for (const f of ready) {
-    g.fillStyle = P.bg; g.fillRect(0, 0, w, h); g.drawImage(f.bmp, 0, 0, w, h);
-    vtrack.requestFrame && vtrack.requestFrame();
-    acc += f.ms; k++;
-    const wait = t0 + acc - performance.now();
-    if (onProgress) onProgress(0.2 + 0.8 * acc / total);
-    await new Promise(r => setTimeout(r, Math.max(0, wait)));
+  try {
+    const rec = new MediaRecorder(stream, { mimeType: vt.type, videoBitsPerSecond: 6e6 }), chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopped = new Promise(r => rec.onstop = r);
+    const total = ready.reduce((s, f) => s + f.ms, 0) * loops;
+    rec.start(250);
+    if (dest) audio.play(0, dest);
+    const t0 = performance.now();
+    let k = 0, acc = 0;
+    for (let loop = 0; loop < loops; loop++) for (const f of ready) {
+      g.fillStyle = P.bg; g.fillRect(0, 0, w, h); g.drawImage(f.bmp, 0, 0, w, h);
+      vtrack.requestFrame && vtrack.requestFrame();
+      acc += f.ms; k++;
+      const wait = t0 + acc - performance.now();
+      if (onProgress) onProgress(0.2 + 0.8 * acc / total);
+      await new Promise(r => setTimeout(r, Math.max(0, wait)));
+    }
+    // хвіст звуку, якщо він довший за мультфільм, обрізаємо — відео дорівнює мультфільму
+    rec.stop(); if (dest) audio.stop();
+    await stopped;
+    return { blob: new Blob(chunks, { type: vt.type.split(';')[0] }), ext: vt.ext };
+  } finally {
+    if (dest) audio.stop();
+    stream.getTracks().forEach(t => t.stop());
+    ready.forEach(f => f.bmp.close?.());
   }
-  // хвіст звуку, якщо він довший за мультфільм, обрізаємо — відео дорівнює мультфільму
-  rec.stop(); if (dest) audio.stop();
-  await stopped;
-  ready.forEach(f => f.bmp.close && f.bmp.close());
-  return { blob: new Blob(chunks, { type: vt.type.split(';')[0] }), ext: vt.ext };
 }
 
 export async function exportPng(stage, fi, transparent) {

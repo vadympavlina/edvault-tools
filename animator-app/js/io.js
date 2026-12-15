@@ -66,27 +66,45 @@ function open() {
   });
 }
 const tx = (st, mode, fn) => new Promise((res, rej) => { const t = db.transaction(st, mode), r = fn(t.objectStore(st)); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); });
-const saved = new WeakMap(); // клітинка → номер версії, вже записаної в базу
-
+// Номер версії сам по собі недостатній: скасування руху повертає іншу
+// клітинку з тим самим ключем і, можливо, тим самим номером версії.
+const saved = new Map();
+const ids = new WeakMap();
+let serial = 0;
+function version(cell) {
+  if (!ids.has(cell)) ids.set(cell, ++serial);
+  return ids.get(cell) + ':' + cell.rev;
+}
 export async function autosave(P, extras = {}) {
   if (!(await open())) return false;
-  const keys = new Set();
+  const meta = P.meta(), next = new Map(), pending = [];
   for (const l of P.layers) for (const f of P.frames) {
     const c = l.cells.get(f.id); if (!c || c.empty) continue;
-    const key = l.id + '|' + f.id; keys.add(key);
-    if (saved.get(c) === c.rev + ':' + key) continue;
-    const png = await c.png(); if (!png) continue;
-    await tx('cells', 'readwrite', s => s.put(png, key));
-    saved.set(c, c.rev + ':' + key);
+    const key = l.id + '|' + f.id, rev = version(c);
+    next.set(key, rev);
+    if (saved.get(key) !== rev) pending.push({ key, c, rev });
+  }
+  for (const item of pending) {
+    item.png = await item.c.png();
+    if (!item.png) return false;
   }
   const old = await tx('cells', 'readonly', s => s.getAllKeys());
-  const stale = (old || []).filter(k => !keys.has(k));
-  if (stale.length) await tx('cells', 'readwrite', s => { stale.forEach(k => s.delete(k)); });
-  await tx('kv', 'readwrite', s => s.put({ meta: P.meta(), ui: extras.ui || {}, t: Date.now() }, 'project'));
-  await tx('kv', 'readwrite', s => extras.audio ? s.put(extras.audio, 'audio') : s.delete('audio'));
-  await tx('kv', 'readwrite', s => extras.ref ? s.put(extras.ref, 'ref') : s.delete('ref'));
+  // У разі нестачі місця лишається попередній цілий мультфільм.
+  await new Promise((resolve, reject) => {
+    const t = db.transaction(['cells', 'kv'], 'readwrite');
+    t.oncomplete = resolve;
+    t.onabort = () => reject(t.error);
+    const cells = t.objectStore('cells'), kv = t.objectStore('kv');
+    for (const { key, png } of pending) cells.put(png, key);
+    for (const key of old) if (!next.has(key)) cells.delete(key);
+    kv.put({ meta, ui: extras.ui || {}, t: Date.now() }, 'project');
+    for (const k of ['audio', 'ref']) extras[k] ? kv.put(extras[k], k) : kv.delete(k);
+  });
+  saved.clear();
+  next.forEach((v, k) => saved.set(k, v));
   return true;
 }
+
 export async function restore() {
   if (!(await open())) return null;
   try {
@@ -94,23 +112,30 @@ export async function restore() {
     if (!rec || !okMeta(rec.meta)) return null;
     const blobs = new Map(), lids = rec.meta.layers.map(l => l.id);
     for (const [li, lm] of rec.meta.layers.entries()) for (const fid of lm.cells) { const b = await tx('cells', 'readonly', s => s.get(lids[li] + '|' + fid)); if (b) blobs.set(li + '|' + fid, b); }
-    const P = projectFromMeta(store, rec.meta, (lm, fid, li) => { const b = blobs.get(li + '|' + fid); if (!b) return null; const c = Cell.fromBlob(b); saved.set(c, c.rev + ':' + lm.id + '|' + fid); return c; });
+    const P = projectFromMeta(store, rec.meta, (lm, fid, li) => { const b = blobs.get(li + '|' + fid); if (!b) return null; const c = Cell.fromBlob(b); saved.set(lm.id + '|' + fid, version(c)); return c; });
     const audio = await tx('kv', 'readonly', s => s.get('audio'));
     const ref = await tx('kv', 'readonly', s => s.get('ref'));
     if (!audio) P.audio = null;
     return { P, ui: rec.ui || {}, audio: audio || null, ref: ref || null };
   } catch { return null; }
 }
-export async function clearAutosave() { if (!(await open())) return; await tx('kv', 'readwrite', s => s.clear()); await tx('cells', 'readwrite', s => s.clear()); }
+export async function clearAutosave() { saved.clear(); if (!(await open())) return; await tx('kv', 'readwrite', s => s.clear()); await tx('cells', 'readwrite', s => s.clear()); }
 
 /* ═════════ Звук: одна доріжка під мультфільм ═════════ */
 export class Audio {
   constructor() { this.blob = null; this.buf = null; this.ctx = null; this.src = null; }
   get ac() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); return this.ctx; }
+  replace(blob, buf) {
+    this.token = null; this.stop(); this.blob = blob; this.buf = buf;
+  }
   async set(blob) {
-    this.stop(); this.blob = blob; this.buf = null;
-    if (!blob) return true;
-    try { this.buf = await this.ac.decodeAudioData(await blob.arrayBuffer()); return true; } catch { this.blob = null; return false; }
+    const token = this.token = {};
+    try {
+      const buf = blob ? await this.ac.decodeAudioData(await blob.arrayBuffer()) : null;
+      if (token !== this.token) return false;
+      this.replace(blob, buf);
+      return true;
+    } catch { return false; }
   }
   get duration() { return this.buf ? this.buf.duration : 0; }
   play(at = 0, dest) {
@@ -130,14 +155,23 @@ export class Audio {
 /* запис із мікрофона */
 export async function recordMic(seconds, onTick) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
-  const rec = new MediaRecorder(stream, type ? { mimeType: type } : {}), chunks = [];
+  const release = () => stream.getTracks().forEach(t => t.stop());
+  let rec;
+  try {
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+    rec = new MediaRecorder(stream, type ? { mimeType: type } : {});
+    rec.start();
+  } catch (err) { release(); throw err; }
+  const chunks = [], t0 = performance.now();
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-  const done = new Promise(r => rec.onstop = r);
-  rec.start();
-  const t0 = performance.now();
   const ctl = { stop: () => rec.state !== 'inactive' && rec.stop() };
-  const timer = setInterval(() => { const s = (performance.now() - t0) / 1000; onTick && onTick(s); if (s >= seconds) ctl.stop(); }, 100);
-  ctl.result = done.then(() => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); return new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); });
+  const timer = setInterval(() => {
+    const s = (performance.now() - t0) / 1000;
+    onTick?.(s); if (s >= seconds) ctl.stop();
+  }, 80);
+  ctl.result = new Promise((resolve, reject) => {
+    rec.onstop = () => resolve(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+    rec.onerror = reject;
+  }).finally(() => { clearInterval(timer); release(); });
   return ctl;
 }

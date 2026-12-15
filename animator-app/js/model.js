@@ -92,7 +92,7 @@ export class Project {
       app: FILE_APP, format: FILE_FORMAT, title: this.title, author: this.author, group: this.group,
       w: this.w, h: this.h, fps: this.fps, bg: this.bg, created: this.created, lesson: this.lesson,
       frames: this.frames.map(f => ({ id: f.id, hold: f.hold })),
-      layers: this.layers.map(l => ({ id: l.id, name: l.name, visible: l.visible, locked: l.locked, opacity: l.opacity,
+      layers: this.layers.map(l => ({ id: l.id, name: l.name, visible: l.visible, locked: l.locked, opacity: l.opacity, ...(l.backdrop && { backdrop: true }),
         cells: this.frames.filter(f => l.cells.has(f.id) && !this.store.isEmpty(l.cells.get(f.id))).map(f => f.id) })),
       audio: this.audio ? { name: this.audio.name, offset: this.audio.offset || 0, type: this.audio.type || '' } : null,
     };
@@ -115,7 +115,7 @@ export function projectFromMeta(store, m, loadCell) {
   const p = new Project(store, { empty: true, title: m.title, author: m.author, group: m.group, w: m.w, h: m.h, fps: m.fps, bg: m.bg, created: m.created, lesson: m.lesson });
   p.fps = Math.max(1, Math.min(30, m.fps || 8));
   p.frames = m.frames.map(f => ({ id: f.id, hold: Math.max(1, Math.min(12, f.hold || 1)) }));
-  p.layers = m.layers.map(l => ({ id: l.id || uid('l'), name: l.name, visible: l.visible !== false, locked: !!l.locked, opacity: Math.max(0, Math.min(1, l.opacity ?? 1)), cells: new Map() }));
+  p.layers = m.layers.map(l => ({ id: l.id || uid('l'), name: l.name, visible: l.visible !== false, locked: !!l.locked, ...(l.backdrop && { backdrop: true }), opacity: Math.max(0, Math.min(1, l.opacity ?? 1)), cells: new Map() }));
   m.layers.forEach((lm, i) => { for (const fid of lm.cells) { const c = loadCell(lm, fid, i); if (c) p.layers[i].cells.set(fid, c); } });
   p.audio = m.audio || null;
   return p;

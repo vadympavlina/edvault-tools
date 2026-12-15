@@ -65,7 +65,7 @@ export class Stage {
     const add = fi => { if (fi >= 0 && fi < this.P.frames.length) for (const c of this.frameCells(fi)) if (c && !c.canvas && c.blob) need.push(c); };
     add(this.S.fi);
     if (this.S.onion) for (let k = 1; k <= this.S.onionN; k++) { add(this.S.fi - k); add(this.S.fi + k); }
-    if (need.length) { await Promise.all(need.map(c => c.load())); this.render(); }
+    if (need.length) { await Promise.all(need.map(c => c.load())); this.rebuild(); }
   }
   // склеїти видимі шари кадру fi в canvas (без тла) — для кальки, мініатюр, експорту
   composeFrame(fi, dst, { from = 0, to = Infinity, skip = -1, withBg = false, ref = false } = {}) {
@@ -95,8 +95,8 @@ export class Stage {
     if (!this.S.onion || this.S.playing) return;
     for (let k = this.S.onionN; k >= 1; k--) {
       for (const [fi, col] of [[this.S.fi - k, '#e5484d'], [this.S.fi + k, '#2f9e6f']]) {
-        if (fi < 0 || fi >= this.P.frames.length) { if (this.S.onionLoop && this.P.frames.length > 2) { /* кільце */ } continue; }
-        this.composeFrame(fi, this.comp);
+        if (fi < 0 || fi >= this.P.frames.length) continue;
+        this.composeFrame(fi, this.comp, this.S.onionScope === 'active' ? { from: this.S.li, to: this.S.li } : { skip: this.P.layers[0].backdrop ? 0 : -1 });
         tint(this.tintCv, this.comp, col);
         g.globalAlpha = this.S.onionAlpha / k; g.drawImage(this.tintCv, 0, 0); g.globalAlpha = 1;
       }
@@ -124,8 +124,8 @@ export class Stage {
     if (this.S.playing) {
       if (this.app.playFrame) g.drawImage(this.app.playFrame, 0, 0, P.w, P.h);
     } else {
-      g.drawImage(this.onion, 0, 0);
       g.drawImage(this.below, 0, 0);
+      g.drawImage(this.onion, 0, 0);
       const L = this.layer, c = L && L.cells.get(this.frame.id), v = c && c.view();
       if (L && L.visible) {
         const op = this.op;

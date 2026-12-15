@@ -3,6 +3,8 @@
 // kind: round — круглий слід змінної товщини; nib — плоске перо; air — розпилення
 // size — частка від «Розміру»; press — наскільки натиск змінює товщину; taper — тоншає на кінцях; grain — фактура паперу
 export const BRUSHES = {
+  smooth: { t: 'Контур', desc: 'Рівна лінія без звуження для контурів героя', kind: 'round', size: 1, press: 0, taper: 0 },
+  shade: { t: 'Тінь', desc: 'М’який напівпрозорий слід для тіней та об’єму', kind: 'air', size: 2, press: 0.35, alpha: 0.32 },
   pencil: { t: 'Олівець', desc: 'Тонка лінія з легкою фактурою паперу', kind: 'round', size: 0.45, press: 0.35, taper: 0.4, grain: 'pencil' },
   pen: { t: 'Туш', desc: 'Гладка лінія: тоншає на кінцях і від швидкості чи натиску', kind: 'round', size: 1, press: 0.85, taper: 1 },
   marker: { t: 'Маркер', desc: 'Рівний і напівпрозорий, не темнішає на перетинах', kind: 'round', size: 1, press: 0, taper: 0, alpha: 0.5 },
