@@ -209,55 +209,79 @@
 .tc-content .tc-toggle>:last-child{margin-bottom:0}
 .tc-content .tc-toggle[data-collapsed]>:not(:first-child){display:none}
 
-/* ── Шапка документа (банер): рівний прямокутник, без хвиль ── */
-.doc-header{--hc:#2337a8;position:relative;overflow:hidden;color:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;
-  -webkit-print-color-adjust:exact;print-color-adjust:exact}
-.doc-header::before{content:'';position:absolute;inset:0;pointer-events:none}
-.doc-header.pattern-dots::before{background-image:radial-gradient(rgba(255,255,255,.28) 1.4px,transparent 1.6px);background-size:18px 18px}
-.doc-header.pattern-diagonal::before{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.11) 0 2px,transparent 2px 16px)}
-.doc-header.pattern-grid::before{background-image:linear-gradient(rgba(255,255,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.11) 1px,transparent 1px);background-size:24px 24px}
-/* візерунки з минулої версії: показуємо стримано */
-.doc-header.pattern-bubbles::before,.doc-header.pattern-waves::before{background-image:radial-gradient(rgba(255,255,255,.22) 1.4px,transparent 1.6px);background-size:18px 18px}
-.doc-header-bg{position:relative;z-index:1;padding:36px 56px 34px}
-.doc-header-tag{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.2);
-  font-family:'Commissioner',sans-serif;font-size:12px;font-weight:600;letter-spacing:.2px;margin-bottom:14px;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doc-header-title{font-family:'Literata',Georgia,serif;font-size:32px;font-weight:700;line-height:1.2;margin:0;letter-spacing:-.01em;max-width:82%;color:#fff}
-[data-font="sans"] .doc-header-title{font-family:'Commissioner',sans-serif;font-weight:800}
-.doc-header-subtitle{font-family:'Commissioner',sans-serif;font-size:15px;font-weight:500;line-height:1.5;margin:8px 0 0;max-width:74%;color:rgba(255,255,255,.88)}
-.doc-header-logo{position:absolute;z-index:1;top:50%;right:32px;transform:translateY(-50%);height:40px;max-width:140px;object-fit:contain}
-.doc-header.size-compact .doc-header-bg{padding:22px 56px 22px}
-.doc-header.size-compact .doc-header-title{font-size:24px}
-.doc-header.size-compact .doc-header-tag{margin-bottom:10px}
-.doc-header.size-tall .doc-header-bg{padding:60px 56px 56px}
-.doc-header.size-tall .doc-header-title{font-size:38px}
-.doc-header.align-center .doc-header-bg{text-align:center}
-.doc-header.align-center .doc-header-title,.doc-header.align-center .doc-header-subtitle{margin-left:auto;margin-right:auto}
-.doc-header.align-center .doc-header-tag{max-width:100%}
-.doc-header.align-center .doc-header-logo{position:relative;top:auto;right:auto;transform:none;display:block;margin:0 auto -12px;padding-top:26px}
-/* «Світлий»: легкий відтінок кольору, темний текст і кольорова смуга зліва */
-.doc-header.style-soft{color:var(--text);background:color-mix(in srgb,var(--hc) 9%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--hc) 22%,transparent)}
-.doc-header.style-soft::after{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--hc)}
-.doc-header.style-soft.align-center::after{left:0;right:0;top:0;bottom:auto;width:auto;height:5px}
-.doc-header.style-soft .doc-header-title{color:var(--text)}
-.doc-header.style-soft .doc-header-subtitle{color:var(--text2)}
-.doc-header.style-soft .doc-header-tag{background:color-mix(in srgb,var(--hc) 16%,transparent);color:color-mix(in srgb,var(--hc) 80%,var(--text))}
-.doc-header.style-soft::before{opacity:.0}
-.doc-header.style-soft.pattern-dots::before,.doc-header.style-soft.pattern-diagonal::before,.doc-header.style-soft.pattern-grid::before{opacity:1;filter:invert(1);mix-blend-mode:multiply;opacity:.35}
-@media(max-width:680px){
-  .doc-header-bg{padding:24px 22px 24px}
-  .doc-header-title{font-size:23px;max-width:100%}
-  .doc-header-subtitle{max-width:100%}
-  .doc-header-logo{position:relative;top:auto;right:auto;transform:none;display:block;height:28px;margin:22px 22px -10px}
-  .doc-header.size-compact .doc-header-bg{padding:18px 22px}
-  .doc-header.size-tall .doc-header-bg{padding:40px 22px 38px}
-  .doc-header.size-tall .doc-header-title{font-size:28px}
+/* Шапка, спільна для аркуша, зразка та експорту. */
+.doc-header {
+  --hc:#405d78; --paper-ink:color-mix(in srgb,var(--hc) 70%,#111b28);
+  --motif:color-mix(in srgb,currentColor 15%,transparent);
+  --heading:clamp(23px,3.8cqi,36px); --inset:clamp(24px,4.3cqi,48px);
+  position:relative; isolation:isolate; overflow:hidden; box-sizing:border-box; container-type:inline-size;
+  display:flex; flex-direction:row-reverse; align-items:center; gap:4%; padding:0 6%;
+  font-family:Commissioner,system-ui,sans-serif; border-radius:12px 12px 0 0;
+  color:#fff; background:var(--hc); break-inside:avoid; break-after:avoid;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
-
-/* ── Рядок для учня під шапкою: ім’я, клас, дата з лініями для письма ── */
-.doc-student{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;padding:16px 0 4px;font-family:'Commissioner',sans-serif;font-size:13.5px;font-weight:600;color:var(--text2);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.doc-student .ds-f{display:flex;align-items:flex-end;gap:8px;flex:1 1 120px;min-width:0}
-.doc-student .ds-name{flex:3 1 260px}
-.doc-student i{flex:1;min-width:60px;height:1.25em;border-bottom:1.5px solid var(--border2)}
+.doc-header.light-ink-bg { --paper-ink:color-mix(in srgb,var(--hc) 28%,#101820); color:#080d15 }
+.doc-header.style-solid { background:linear-gradient(110deg,color-mix(in srgb,var(--hc) 80%,#0d1725),var(--hc)) }
+.doc-header.style-solid.light-ink-bg { background:linear-gradient(110deg,color-mix(in srgb,var(--hc) 76%,white),color-mix(in srgb,var(--hc) 88%,white)) }
+.doc-header.style-soft,.doc-header.style-paper { color:#1c2939; --motif:color-mix(in srgb,var(--paper-ink) 13%,transparent) }
+.doc-header.style-soft { background:linear-gradient(115deg,color-mix(in srgb,var(--hc) 7%,white),color-mix(in srgb,var(--hc) 15%,white)); box-shadow:inset 5px 0 var(--hc) }
+.doc-header.style-soft.align-center { box-shadow:inset 0 5px var(--hc) }
+.doc-header.style-paper { background:white; border-bottom:2px solid var(--hc) }
+.doc-header::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; mask-image:linear-gradient(105deg,transparent 20%,#0002 46%,black) }
+.doc-header.align-center::before { mask-image:linear-gradient(90deg,black,transparent 40% 60%,black) }
+.doc-header.pattern-grid::before { background-image:linear-gradient(var(--motif) 1px,transparent 1px),linear-gradient(90deg,var(--motif) 1px,transparent 1px); background-size:24px 24px }
+.doc-header.pattern-dots::before { background-image:radial-gradient(var(--motif) 1.45px,transparent 1.6px); background-size:15px 15px }
+.doc-header.pattern-diagonal::before { background-image:repeating-linear-gradient(130deg,var(--motif) 0 1px,transparent 1px 11px) }
+.doc-header-bg { flex:1; min-width:0; max-width:100%; padding-block:var(--inset); overflow-wrap:anywhere }
+.doc-header-tag {
+  display:block; width:fit-content; box-sizing:border-box; max-width:100%; padding:5px 11px; margin:0 0 12px; border-radius:7px;
+  font:650 clamp(12px,1.55cqi,14px)/1.3 Commissioner,sans-serif; letter-spacing:.015em;
+  background:#09162b30; color:inherit; overflow-wrap:anywhere;
+}
+.light-ink-bg .doc-header-tag { background:#ffffff73 }
+.doc-header:is(.style-paper,.style-soft) .doc-header-tag { color:var(--paper-ink); background:#ffffffbf; border:1px solid color-mix(in srgb,var(--hc) 22%,white) }
+.doc-header.style-paper .doc-header-tag { padding:0; background:none; border:0; font-weight:700 }
+.doc-header-title { font:720 var(--heading)/1.24 Literata,Georgia,serif; color:inherit; margin:0; letter-spacing:-.025em; text-wrap:balance }
+[data-font=sans] .doc-header-title { font-family:Commissioner,sans-serif; font-weight:760 }
+.doc-header-subtitle { margin:10px 0 0; color:inherit; font:450 clamp(14px,1.95cqi,17px)/1.48 Commissioner,sans-serif; text-wrap:pretty }
+.doc-header.size-compact { --heading:clamp(20px,3.1cqi,27px); --inset:clamp(16px,2.8cqi,26px) }
+.doc-header.size-compact .doc-header-tag { margin-bottom:7px }
+.doc-header.size-tall { --heading:clamp(26px,4.6cqi,42px); --inset:clamp(32px,6cqi,66px) }
+.doc-emblem,.doc-header-logo { flex:none; box-sizing:border-box; display:block }
+.doc-emblem {
+  width:clamp(50px,11cqi,100px); aspect-ratio:1; padding:2.2cqi; color:inherit;
+  border-radius:26%; background:#ffffff17; border:1px solid #ffffff4a; transform:rotate(7deg);
+  box-shadow:0 0 0 7px #ffffff09; pointer-events:none;
+}
+.doc-emblem svg { width:100%; height:100%; display:block }
+.doc-header:is(.style-soft,.style-paper) .doc-emblem { color:var(--paper-ink); background:color-mix(in srgb,var(--hc) 8%,white); border-color:color-mix(in srgb,var(--hc) 22%,white); box-shadow:0 0 0 6px #ffffff66 }
+.doc-header.size-compact .doc-emblem { width:clamp(44px,8cqi,70px); padding:1.5cqi }
+.doc-header-logo { --logo-height:clamp(54px,11cqi,95px); width:auto; height:auto; min-width:min(12cqi,var(--logo-height)); max-width:28cqi; max-height:var(--logo-height); object-fit:contain; padding:7px; border-radius:12px; background:white }
+.doc-header[data-logo-size=small] .doc-header-logo { max-width:19cqi; --logo-height:clamp(42px,7cqi,62px); min-width:min(8cqi,var(--logo-height)) }
+.doc-header[data-logo-size=large] .doc-header-logo { max-width:34cqi; --logo-height:clamp(70px,15cqi,130px); min-width:min(16cqi,var(--logo-height)) }
+.doc-header.align-center { flex-direction:column; text-align:center }
+.doc-header.align-center .doc-header-bg { width:100%; flex:none }
+.doc-header.align-center .doc-header-tag { margin-inline:auto }
+.doc-header.align-center :is(.doc-header-logo,.doc-emblem) { margin-top:calc(var(--inset) * .75) }
+.doc-header.align-center .doc-emblem { width:clamp(42px,6.2cqi,60px); padding:1.3cqi; transform:none }
+.doc-header.align-center :is(.doc-header-logo,.doc-emblem) + .doc-header-bg { padding-top:15px }
+@container (max-width:520px) {
+  .doc-header:not(.align-center) .doc-emblem { display:none }
+  .doc-header:not(.align-center) .doc-header-logo { align-self:flex-end; margin-bottom:18px; max-width:24cqi; padding:4px }
+  .doc-header[data-logo-size=small]:not(.align-center) .doc-header-logo { max-width:17cqi }
+  .doc-header[data-logo-size=large]:not(.align-center) .doc-header-logo { max-width:30cqi }
+  .doc-header-tag { margin-bottom:9px }
+}
+.doc-student { display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 24px; font:550 13.5px/1.4 Commissioner,sans-serif; color:var(--text2); break-inside:avoid }
+.doc-student .ds-f { display:flex; align-items:flex-end; gap:8px; flex:1 1 112px; min-width:0; white-space:nowrap }
+.doc-student .ds-name { flex:3 1 250px }
+@media (max-width:580px) { .doc-student .ds-name { flex-basis:100% } }
+.doc-student i { flex:1; min-width:48px; height:1.25em; border-bottom:1px solid color-mix(in srgb,var(--text2) 62%,transparent) }
+@media print {
+  .doc-header { border-radius:0; print-color-adjust:exact }
+  .doc-student { color:#273242 }
+  .doc-student i { border-color:#657184 }
+}
 
 /* ── Підсвітка коду (у редакторі — через ::highlight, в експорті — через span.tk-*) ── */
 .tc-content pre.tc-code .tk-kw{color:#c792ea}

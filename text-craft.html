@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="textcraft/layout.css">
 <link rel="stylesheet" href="textcraft/format.css">
 <link rel="stylesheet" href="textcraft/ribbon.css">
+<link rel="stylesheet" href="textcraft/header.css">
 </head>
 <body>
 
@@ -456,50 +457,56 @@
   </div>
 </div>
 
-<div class="overlay" id="headerModal">
-  <div class="modal hdr-modal" role="dialog" aria-labelledby="hdrModalTitle">
-    <div class="hdr-top">
-      <h3 id="hdrModalTitle">Шапка документа</h3>
-      <button class="tb" data-close data-tip="Закрити"><span data-icon="close"></span></button>
-    </div>
-    <div class="hdr-body">
-      <div class="hdr-preview" id="hdrPreview"></div>
-      <div class="hdr-fields">
-        <div class="field-label">Готові шаблони <span class="opt">усе можна змінити</span></div>
-        <div class="hdr-presets" id="hdrPresets"></div>
-        <label class="field-label" for="hdrTitle">Заголовок</label>
-        <input type="text" class="inp" id="hdrTitle" maxlength="140">
-        <label class="hdr-check" id="hdrDupWrap" hidden><input type="checkbox" id="hdrDup" checked><span>Прибрати такий самий заголовок з тексту — щоб він не повторювався двічі</span></label>
-        <div class="hdr-row">
-          <div><label class="field-label" for="hdrTag">Мітка <span class="opt">над заголовком</span></label><input type="text" class="inp" id="hdrTag" maxlength="60" placeholder="Напр. «Урок 3» або «8-Б клас»"></div>
-          <div><label class="field-label" for="hdrSubtitle">Підзаголовок <span class="opt">під заголовком</span></label><input type="text" class="inp" id="hdrSubtitle" maxlength="200" placeholder="Напр. «Здати до п’ятниці»"></div>
-        </div>
-        <label class="hdr-switch"><input type="checkbox" id="hdrStudent"><span class="sw"></span><span class="hs-txt"><b>Рядок для учня</b>Під шапкою з’являться поля «Прізвище та ім’я», «Клас» і «Дата» — зручно для роздруківок</span></label>
-        <div class="field-label">Колір</div>
-        <div class="color-row" id="hdrColors"></div>
-        <div class="hdr-row">
-          <div><div class="field-label">Вигляд</div><div class="seg" id="hdrStyle"></div></div>
-          <div><div class="field-label">Візерунок</div><div class="seg" id="hdrPatterns"></div></div>
-        </div>
-        <details class="hdr-more">
-          <summary>Висота, вирівнювання, логотип</summary>
-          <div class="hdr-row">
-            <div><div class="field-label">Висота</div><div class="seg" id="hdrSize"></div></div>
-            <div><div class="field-label">Вирівнювання</div><div class="seg" id="hdrAlign"></div></div>
-          </div>
-          <div class="field-label">Логотип</div>
-          <div class="logo-zone" id="hdrLogoZone" tabindex="0" role="button"></div>
-        </details>
+<dialog class="layout-dialog hdr-modal" id="headerModal" aria-labelledby="hdrModalTitle">
+  <div class="layout-head">
+    <h2 id="hdrModalTitle"><span data-icon="banner"></span>Шапка документа</h2>
+    <button type="button" id="hdrJump">До полів</button>
+    <button class="tb" data-dismiss aria-label="Закрити"><span data-icon="close"></span></button>
+  </div>
+  <div class="hdr-body">
+    <div class="hdr-side">
+      <div class="hdr-stage">
+        <div class="hdr-label">Попередній перегляд</div>
+        <div class="hdr-preview" id="hdrPreview" tabindex="0" aria-label="Зразок шапки"></div>
+      </div>
+      <div class="hdr-gallery">
+        <h3>Готові шаблони</h3>
+        <div id="hdrPresets" role="group" aria-label="Готові шаблони"></div>
       </div>
     </div>
-    <div class="modal-actions hdr-actions">
-      <button class="btn btn-danger" id="hdrRemove" hidden><span data-icon="trash"></span>Прибрати шапку</button>
-      <span class="grow"></span>
-      <button class="btn btn-outline" data-close>Скасувати</button>
-      <button class="btn btn-primary" id="hdrApply">Додати шапку</button>
+    <div class="hdr-fields">
+      <label for="hdrTitle">Заголовок</label>
+      <textarea rows="1" class="layout-input" id="hdrTitle" maxlength="140"></textarea>
+      <label class="hdr-check" id="hdrDupWrap" hidden><input type="checkbox" id="hdrDup" checked><span>Прибрати повтор заголовка з тексту</span></label>
+      <label for="hdrTag">Мітка</label>
+      <input type="text" class="layout-input" id="hdrTag" maxlength="60" placeholder="Урок 3 · 8-Б клас">
+      <label for="hdrSubtitle">Підзаголовок</label>
+      <textarea rows="1" class="layout-input" id="hdrSubtitle" maxlength="200" placeholder="Коротке пояснення або термін виконання"></textarea>
+      <div class="hdr-label">Колір</div>
+      <div id="hdrColors" role="group" aria-label="Колір шапки"></div>
+      <div class="hdr-label">Стиль</div>
+      <div class="hdr-choices" id="hdrStyle" role="group" aria-label="Стиль"></div>
+      <div class="hdr-label">Візерунок</div>
+      <div class="hdr-choices" id="hdrPatterns" role="group" aria-label="Візерунок"></div>
+      <div class="hdr-row">
+        <div><div class="hdr-label">Висота</div><div class="hdr-choices" id="hdrSize" role="group" aria-label="Висота"></div></div>
+        <div><div class="hdr-label">Вирівнювання</div><div class="hdr-choices" id="hdrAlign" role="group" aria-label="Вирівнювання"></div></div>
+      </div>
+      <label class="hdr-switch"><input type="checkbox" id="hdrStudent" role="switch"><span class="sw"></span><span><b>Поля для учня</b>Прізвище та ім’я, клас і дата</span></label>
+      <div class="hdr-logo">
+        <button type="button" id="hdrLogoZone"></button>
+        <button type="button" id="hdrLogoRemove" aria-label="Видалити логотип" hidden><span data-icon="trash"></span></button>
+      </div>
+      <div class="hdr-choices" id="hdrLogoSize" role="group" aria-label="Розмір логотипа" hidden></div>
+      <p role="status" id="hdrNotice"></p>
     </div>
   </div>
-</div>
+  <div class="layout-foot">
+    <button class="btn btn-danger" id="hdrRemove" hidden aria-label="Прибрати шапку"><span data-icon="trash"></span><span>Прибрати шапку</span></button>
+    <button class="btn btn-outline" data-dismiss>Скасувати</button>
+    <button class="btn btn-primary" id="hdrApply">Додати шапку</button>
+  </div>
+</dialog>
 
 <div class="overlay" id="helpModal">
   <div class="modal modal-wide" role="dialog">

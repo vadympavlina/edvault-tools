@@ -1,0 +1,142 @@
+/* Вікно оформлення шапки. У завантажений файл входить лише content.css. */
+@media screen {
+  #headerModal { width:min(1080px,96vw); max-height:min(94dvh,calc(var(--visible-height,100dvh) - 16px)); border-radius:20px }
+  #hdrJump { display:none }
+  #hdrModalTitle { display:flex; align-items:center; gap:11px }
+  #hdrModalTitle .ico { width:21px; height:21px; color:var(--accent) }
+  #headerModal .layout-head { padding-block:10px }
+  #headerModal [hidden] { display:none!important }
+  .hdr-body { min-height:0; display:grid; grid-template-columns:minmax(0,1.16fr) minmax(420px,1fr); overflow:hidden }
+  .hdr-fields,.hdr-side { padding:18px 22px; min-width:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+  .hdr-side { background:var(--surface2); border-right:1px solid var(--border) }
+  .hdr-gallery h3,.hdr-stage .hdr-label { margin:0 0 12px; font-size:14px; font-weight:650 }
+  .hdr-stage { margin-bottom:20px }
+  #hdrPreview { overflow:auto; scrollbar-width:thin; max-height:min(36dvh,320px); border:1px solid var(--border); border-radius:13px; box-shadow:var(--shadow-sm); background:white }
+  #hdrPreview .doc-header { border-radius:0; pointer-events:none }
+  #hdrPreview .doc-student { font-size:11px; gap:12px; padding:16px 6%; color:#454c63 }
+  #hdrPreview .ds-f { flex-basis:74px; gap:5px }
+  #hdrPreview .ds-name { flex-basis:175px }
+  #hdrPreview .doc-emblem { display:block; width:54px; padding:10px }
+  #hdrPreview .doc-header:not(.align-center) .doc-header-logo { align-self:center; margin-bottom:0 }
+  #hdrPresets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px }
+  .hdr-preset { position:relative; background:var(--surface); display:flex; flex-direction:column; align-items:stretch; border:1px solid var(--border); border-radius:12px; overflow:hidden; text-align:left; font-size:12.5px; font-weight:590; line-height:1.2 }
+  .hdr-art { display:flex; align-items:center; flex-direction:row-reverse; justify-content:space-between; padding:0 10px; height:51px; color:white; background-color:var(--hc); --line:#ffffff21 }
+  .hdr-art i { display:block; width:44%; height:5px; background:currentColor; border-radius:2px; position:relative }
+  .hdr-art i::after { content:''; position:absolute; top:10px; left:0; height:3px; width:70%; border-radius:2px; background:currentColor; opacity:.5 }
+  .hdr-art svg { width:23px; height:23px }
+  .hdr-art.style-soft,.hdr-art.style-paper { background-color:color-mix(in srgb,var(--hc) 13%,white); color:var(--hc); --line:color-mix(in srgb,var(--hc) 10%,transparent) }
+  .hdr-art.style-paper { background-color:white; border-bottom:2px solid var(--hc) }
+  .hdr-art.pattern-grid { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:12px 12px }
+  .hdr-art.pattern-dots { background-image:radial-gradient(var(--line) 1.2px,transparent 1.4px); background-size:8px 8px }
+  .hdr-art.pattern-diagonal { background-image:repeating-linear-gradient(130deg,var(--line) 0 1px,transparent 1px 7px) }
+  .hdr-preset>span:last-child { display:flex; align-items:center; flex:1; padding:8px 9px; min-height:46px; overflow-wrap:anywhere }
+  .hdr-preset:hover,.hdr-choices button:hover,#hdrLogoZone:hover,#hdrLogoZone.drag { border-color:var(--accent-border); background:var(--accent-light) }
+  .hdr-preset.on,.hdr-choices .on { border-color:var(--accent); color:var(--accent); background:var(--accent-light); box-shadow:0 0 0 1px var(--accent) }
+  .hdr-preset.on::after { content:''; position:absolute; top:5px; left:5px; border:3px solid var(--surface); width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 3px #0002 }
+  .hdr-fields :is(label[for],.hdr-label) { display:block; font-size:13px; color:var(--text2); font-weight:620; margin:12px 0 6px }
+  .hdr-fields label:first-child { margin-top:0 }
+  .hdr-fields .layout-input { height:36px; font-size:14px }
+  .hdr-fields textarea.layout-input { display:block; field-sizing:content; height:auto; min-height:36px; max-height:108px; line-height:1.35; padding-block:7px; resize:none; overflow-wrap:anywhere; scrollbar-width:thin }
+  .hdr-check,.hdr-switch { display:flex; gap:10px; font-size:13px; align-items:center; cursor:pointer; color:var(--text2) }
+  .hdr-check { margin-top:8px; gap:7px }
+  .hdr-check input { width:16px; height:16px; margin:0 }
+  #hdrColors { display:flex; align-items:center; gap:clamp(6px,.84vw,12px); padding:3px }
+  #hdrColors>* { position:relative; display:grid; place-items:center; background:var(--chip); color:white; width:31px; aspect-ratio:1; border-radius:50%; box-shadow:inset 0 0 0 1px #67788a30; cursor:pointer }
+  #hdrColors .on,#hdrColors .hdr-custom:focus-within { box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent) }
+  #hdrColors button:not(.on) svg { visibility:hidden }
+  #hdrColors .hdr-custom { background:var(--surface2); color:var(--text2); border:1px dashed var(--border2) }
+  #hdrColors .hdr-custom.on { background:var(--sample); border:0 }
+  .hdr-custom.on .ico { visibility:hidden }
+  #hdrCustom { opacity:0; position:absolute; inset:0; width:100%; height:100%; padding:0; cursor:pointer }
+  .hdr-choices { display:flex; gap:6px }
+  .hdr-choices button { display:flex; align-items:center; justify-content:center; flex:1; gap:6px; min-width:0; font-weight:530; font-size:12.5px; color:var(--text2); border-radius:9px; border:1px solid var(--border); min-height:35px; padding:3px }
+  .hdr-choices i { width:18px; height:15px; border-radius:3px; box-shadow:inset 0 0 0 1px #8491a742; background-color:white; flex:none }
+  #hdrStyle [data-style=solid] i { background:var(--sample) }
+  #hdrStyle [data-style=soft] i { background:color-mix(in srgb,var(--sample) 16%,white); border-left:3px solid var(--sample) }
+  #hdrStyle [data-style=paper] i { border-bottom:2px solid var(--sample) }
+  #hdrPatterns i { background-size:5px 5px }
+  [data-pattern=dots] i { background-image:radial-gradient(#738498 1px,transparent 1px) }
+  [data-pattern=grid] i { background-image:linear-gradient(#a9b3bf 1px,transparent 1px),linear-gradient(90deg,#a9b3bf 1px,transparent 1px) }
+  [data-pattern=diagonal] i { background-image:repeating-linear-gradient(135deg,#8492a7 0 1px,transparent 1px 4px) }
+  .hdr-row { display:grid; grid-template-columns:minmax(0,1fr) 96px; gap:14px }
+  #hdrAlign span { display:none }
+  #hdrAlign .ico { width:18px; height:18px }
+  .hdr-switch { margin:16px 0 12px; line-height:1.5; position:relative }
+  .hdr-switch b,.hdr-logo b { display:block; font-size:13.5px; font-weight:610; color:var(--text) }
+  .hdr-switch input { opacity:0; position:absolute; width:39px; height:24px; cursor:pointer }
+  .hdr-switch .sw { flex:none; width:38px; height:22px; background:var(--border2); border-radius:12px; padding:3px; pointer-events:none }
+  .hdr-switch .sw::after { content:''; display:block; background:white; width:16px; height:16px; border-radius:50%; box-shadow:0 1px 3px #1113 }
+  .hdr-switch input:checked+.sw { background:var(--accent) }
+  .hdr-switch input:checked+.sw::after { transform:translateX(16px) }
+  .hdr-switch input:focus-visible+.sw { outline:2px solid var(--accent); outline-offset:2px }
+  .hdr-logo { display:flex; gap:6px; align-items:center }
+  #hdrLogoZone { flex:1; min-width:0; display:flex; align-items:center; gap:12px; border:1px dashed var(--border2); border-radius:12px; padding:10px 14px; text-align:left; font-size:12.5px; line-height:1.4; color:var(--muted) }
+  #hdrLogoZone img { width:48px; height:38px; object-fit:contain; border-radius:6px; background:white; padding:3px }
+  #hdrLogoZone .ico { width:21px; height:21px; color:var(--accent) }
+  #hdrLogoRemove { width:40px; height:42px; color:var(--danger); border-radius:10px }
+  #hdrLogoRemove:hover { background:var(--danger-light) }
+  #hdrLogoSize { margin-top:10px }
+  #hdrNotice { font-size:13px; color:var(--danger); margin:8px 0 0 }
+  #hdrNotice:empty { display:none }
+  #hdrRemove { margin-right:auto }
+  .hdr-modal .layout-foot { gap:8px }
+  #headerModal .layout-foot .btn { padding-inline:14px }
+  .hdr-modal button:focus-visible { outline-offset:2px }
+}
+@media screen and (min-width:861px) and (max-width:980px) {
+  #hdrPresets { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .hdr-fields,.hdr-side { padding-inline:16px }
+}
+@media screen and (max-width:860px) {
+  #headerModal { width:min(610px,100%); margin:auto; max-height:94dvh }
+  .hdr-body { display:flex; flex-direction:column; overflow:auto; overscroll-behavior:contain }
+  .hdr-side,.hdr-fields { overflow:visible; flex:none; padding:14px 16px }
+  .hdr-side { border:none; border-bottom:1px solid var(--border) }
+  .hdr-stage { margin-bottom:13px }
+  #hdrJump { display:block; margin-left:auto; color:var(--accent); font-size:13px; font-weight:600; padding:0 10px; height:38px; border-radius:9px; background:var(--accent-light); white-space:nowrap }
+  #hdrPreview { max-height:68dvh }
+  #hdrPreview .ds-name { flex-basis:245px }
+  .hdr-art { padding:0 }
+  #hdrPresets { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  .hdr-preset { flex-direction:row; align-items:center; overflow:visible; padding:5px; border-radius:10px }
+  .hdr-art { width:36px; height:36px; justify-content:center; flex:none; border-radius:7px }
+  .hdr-art i { display:none }
+  .hdr-preset>span:last-child { min-height:0; padding:0 0 0 7px; font-size:12px }
+  .hdr-preset.on::after { display:none }
+  .hdr-fields .layout-input { font-size:16px; height:43px }
+  .hdr-fields textarea.layout-input { min-height:43px; padding-block:9px }
+  .hdr-choices button { min-height:43px }
+  #hdrColors { justify-content:space-between; gap:8px }
+  .hdr-row { grid-template-columns:minmax(0,1fr) 94px; gap:9px }
+  #hdrPatterns button { flex-direction:column; gap:4px; padding-block:6px }
+  .hdr-stage .hdr-label,.hdr-gallery h3 { margin-bottom:9px }
+  #hdrRemove span:last-child { display:none }
+  #headerModal .layout-foot .btn { padding-inline:11px }
+}
+@media screen and (max-width:540px) {
+  #headerModal { border-radius:18px 18px 0 0; margin:auto 0 0; max-height:calc(var(--visible-height,100dvh) - 8px) }
+  .hdr-row { grid-template-columns:1fr }
+  .hdr-row #hdrAlign span { display:inline }
+  #hdrPreview .doc-header:not(.align-center) .doc-emblem { display:none }
+  #hdrPreview .doc-header-title { font-size:20px }
+  #hdrPreview .size-compact .doc-header-title { font-size:17px }
+  #hdrPreview .size-tall .doc-header-title { font-size:23px }
+  #hdrPreview .doc-header-bg { padding-block:18px }
+  #hdrPreview .size-compact .doc-header-bg { padding-block:14px }
+  #hdrPreview .size-tall .doc-header-bg { padding-block:26px }
+  #hdrColors>* { width:calc((100% - 64px)/9) }
+  #hdrColors .ico { width:14px }
+  #headerModal .layout-head { padding-block:7px }
+}
+@media screen and (max-width:370px) {
+  #hdrModalTitle { font-size:17px }
+  #hdrModalTitle .ico { display:none }
+  #headerModal .layout-head { gap:5px; padding-inline:12px }
+  #hdrPresets { gap:5px }
+  .hdr-preset>span:last-child { font-size:11px }
+  .hdr-art { width:28px; height:34px }
+  .hdr-art svg { width:19px }
+  .hdr-fields,.hdr-side { padding-inline:12px }
+  #headerModal .layout-foot { padding-inline:10px; gap:5px }
+  #headerModal .layout-foot .btn { padding-inline:8px; font-size:13px }
+}

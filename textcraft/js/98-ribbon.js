@@ -44,8 +44,7 @@ const Ribbon = (() => {
     const button = document.createElement('button');
     button.innerHTML = '<i style="--swatch:' + props.color + '"></i>' + esc(label);
     button.onclick = () => {
-      openHeaderModal();
-      applyPreset(id);
+      openHeaderModal(id);
     };
     $('#quickHeaders').append(button);
   }

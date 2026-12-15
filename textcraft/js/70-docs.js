@@ -207,7 +207,7 @@ const Store = {
 
 /* ═══════════════════════════ ДОКУМЕНТИ / ЗБЕРЕЖЕННЯ ═══════════════════════════ */
 const state = { docId: null, createdAt: 0, header: null, version: 0, savedVersion: 0, saving: null, saveTimer: null, error: false };
-function defaultHeader() { return { enabled: false, tag: '', title: '', subtitle: '', color: '#2337a8', pattern: 'none', style: 'solid', logo: '', size: 'normal', align: 'left', student: false }; }
+function defaultHeader() { return { enabled: false, tag: '', title: '', subtitle: '', color: '#405d78', pattern: 'none', style: 'solid', logoSize: 'normal', logo: '', size: 'normal', align: 'left', student: false }; }
 function setSaveState(s) {
   const el = $('#saveState');
   if (Tabs.readOnly && s !== 'readonly') s = 'readonly';
@@ -244,8 +244,8 @@ function scheduleSave() {
   state.saveTimer = setTimeout(() => saveNow(), 700);
 }
 // Назва з тексту: перший заголовок, інакше перший рядок
-function autoLabel() {
-  if (state.header && state.header.enabled && state.header.title) return state.header.title.slice(0, 80);
+function autoLabel(includeHeader = true) {
+  if (includeHeader && state.header && state.header.enabled && state.header.title) return state.header.title.slice(0, 80);
   const clean = el => (el.textContent || '').replace(ZW, '').replace(/\s+/g, ' ').trim();
   const h = $$('h1,h2', editor).find(x => !x.closest('.tc-block,td,th,li,blockquote') && clean(x));
   if (h) return clean(h).slice(0, 80);
@@ -325,6 +325,7 @@ async function createDoc(opts) {
   return rec;
 }
 function loadDoc(rec) {
+  closeHeaderModal();
   lastRange = null;
   Layout.reset();
   Studio.reset();
@@ -496,6 +497,10 @@ function rgbToHex(c) {
 function parseHeaderEl(el) {
   const h = defaultHeader();
   h.enabled = true;
+  if (el.classList.contains('style-soft')) h.style = 'soft';
+  if (el.classList.contains('style-paper')) h.style = 'paper';
+  if (HEADER_PRESETS.some(([id]) => id === el.dataset.preset)) h.preset = el.dataset.preset;
+  if (['small','large'].includes(el.dataset.logoSize)) h.logoSize = el.dataset.logoSize;
   h.tag = ((el.querySelector('.doc-header-tag') || {}).textContent || '').trim();
   h.title = ((el.querySelector('.doc-header-title') || {}).textContent || '').trim();
   h.subtitle = ((el.querySelector('.doc-header-subtitle') || {}).textContent || '').trim();

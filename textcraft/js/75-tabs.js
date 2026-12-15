@@ -87,6 +87,8 @@ const Tabs = {
   },
   setReadOnly(on, why) {
     this.readOnly = !!on;
+    if (this.readOnly) closeHeaderModal();
+    for (const field of $$('#docHeaderSlot [data-hf]')) field.contentEditable = on ? 'false' : 'plaintext-only';
     document.body.classList.toggle('tc-readonly', this.readOnly);
     editor.contentEditable = this.readOnly ? 'false' : 'true';
     $('#docTitle').readOnly = this.readOnly;
