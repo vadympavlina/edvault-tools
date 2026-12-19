@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CodeSnap · Зображення коду · Edvault</title>
+<meta name="description" content="Перетворіть код на зображення. Кольорові теми, нумерація, пояснення й покроковий показ. Копіюйте або завантажуйте PNG та SVG.">
+<meta name="theme-color" content="#f5f6fb">
+<link rel="canonical" href="https://tools.edvault.online/code-snap">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Edvault">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="CodeSnap · Зображення коду · Edvault">
+<meta property="og:description" content="Оформлюйте фрагменти коду для уроків і презентацій. PNG, SVG та покроковий показ.">
+<meta property="og:url" content="https://tools.edvault.online/code-snap">
+<meta property="og:image" content="https://tools.edvault.online/assets/og/tool-code-snap.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CodeSnap в Edvault. Приклад JavaScript із кольоровим синтаксисом на градієнтному тлі.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tools.edvault.online/assets/og/tool-code-snap.png">
+<link rel="apple-touch-icon" href="icons/code-snap-180.png">
+<link rel="icon" href="icons/code-snap.ico" sizes="32x32">
+<link rel="icon" href="icons/code-snap.svg" type="image/svg+xml">
+<script>
+(() => {
+  let theme = 'auto';
+  try { theme = localStorage.getItem('edvault-theme') || theme; } catch {}
+  document.documentElement.dataset.theme = theme==='dark' || (theme==='auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark':'light';
+})();
+</script>
+<link rel="stylesheet" href="textcraft/fonts.css">
+<link rel="stylesheet" href="code-snap-app/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="catalog" title="До каталогу Edvault"><img src="icons/code-snap.svg" alt=""><strong>CodeSnap</strong></a>
+  <i class="divider"></i>
+  <button id="rename" title="Змінити назву файлу"><span></span><b data-icon="pen"></b></button>
+  <button id="saved" title="Зберегти в цьому браузері"><b data-icon="cloud"></b><span>Збережено</span></button>
+  <div class="grow"></div>
+  <div class="history">
+    <button id="undo" title="Скасувати (Ctrl + Z)" data-icon="undo"></button>
+    <button id="redo" title="Повторити (Ctrl + Shift + Z)" data-icon="redo"></button>
+    <i class="divider"></i>
+  </div>
+  <button id="play" title="Покроковий показ" data-icon="play"><span>Показ</span></button>
+  <button id="copy" class="outline" title="Копіювати зображення PNG" data-icon="copy"><span>Копіювати</span></button>
+  <button id="export" class="primary" title="Експорт зображення" data-icon="download"><span>Експорт</span></button>
+  <button id="more" title="Меню" data-icon="more"></button>
+</header>
+<main>
+  <section class="workspace" aria-label="Полотно">
+    <nav class="toolbar panel" aria-label="Робота з кодом">
+      <button id="edit" data-icon="code" title="Редагувати код (Enter)">Редагувати код</button>
+      <i class="divider"></i>
+      <label class="language"><span id="badge"></span><span id="langName"></span><b data-icon="down"></b>
+        <select data-key="language" aria-label="Мова програмування"></select>
+      </label>
+      <i class="divider"></i>
+      <button id="paste" data-icon="paste" title="Вставити код або фото з буфера (Ctrl + V)"></button>
+      <button data-action="open" data-icon="folder" title="Відкрити файл коду або проєкт"></button>
+    </nav>
+    <div id="board" tabindex="0" aria-label="Перегляд зображення. Enter відкриває редактор коду.">
+      <div id="art"></div>
+    </div>
+    <footer>
+      <span id="hint"><b data-icon="pointer"></b>Натисніть номер, щоб виділити рядок</span>
+      <nav class="zoom panel" aria-label="Масштаб перегляду">
+        <button id="out" title="Зменшити" data-icon="minus"></button>
+        <button id="actual" title="Масштаб 100%">100%</button>
+        <button id="in" title="Збільшити" data-icon="plus"></button>
+        <i class="divider"></i>
+        <button id="fit" title="Умістити зображення" data-icon="fit"></button>
+      </nav>
+      <button id="size" title="Розмір PNG та експорт"></button>
+    </footer>
+  </section>
+  <aside class="panel">
+    <nav id="tabs" class="segments" aria-label="Налаштування">
+      <button data-tab="style" data-icon="palette" aria-pressed="true">Стиль</button>
+      <button data-tab="text" data-icon="text" aria-pressed="false">Текст</button>
+      <button data-tab="lesson" data-icon="cap" aria-pressed="false">Урок</button>
+    </nav>
+    <div class="settings" id="style">
+      <section>
+        <h2>Тема коду</h2>
+        <div id="themes"></div>
+      </section>
+      <section>
+        <h2>Тло</h2>
+        <div id="background" class="segments">
+          <button data-bg="gradient">Градієнт</button>
+          <button data-bg="solid">Колір</button>
+          <button data-bg="photo">Фото</button>
+          <button data-bg="none" title="Прозоре тло"><span class="checker"></span></button>
+        </div>
+        <div id="gradientOptions">
+          <div id="presets"></div>
+          <button id="custom" data-icon="sliders">Власний градієнт</button>
+          <div id="customOptions" hidden>
+            <div class="row"><label>Початок <input type="color" data-key="color"></label>
+              <label>Кінець <input type="color" data-key="endColor"></label></div>
+            <label class="range">Кут<input type="range" data-key="angle"><output></output></label>
+          </div>
+        </div>
+        <label class="row" id="solidOptions" hidden>Колір тла <input type="color" data-key="color"></label>
+        <div id="photoOptions" hidden>
+          <button class="soft full" data-action="photo" data-icon="photo">Завантажити фото</button>
+          <button class="full" id="removePhoto">Вилучити фото з проєкту</button>
+        </div>
+      </section>
+      <section>
+        <label class="row"><strong>Вікно</strong>
+          <select data-key="frame"><option value="mac">macOS</option><option value="win">Windows</option>
+            <option value="vscode">VS Code</option><option value="none">Без панелі</option></select>
+        </label>
+        <label class="range">Відступ<input type="range" data-key="padding"><output></output></label>
+        <label class="range">Радіус<input type="range" data-key="radius"><output></output></label>
+        <label class="row">Тінь<input type="checkbox" data-key="shadow"></label>
+        <label class="row">Назва файлу<input type="checkbox" data-key="title"></label>
+        <label class="row">Номери рядків<input type="checkbox" data-key="numbers"></label>
+      </section>
+    </div>
+    <div class="settings" id="text" hidden>
+      <section>
+        <h2>Код</h2>
+        <label class="row">Мова<select data-key="language"></select></label>
+        <label class="row">Підсвічування синтаксису<input type="checkbox" data-key="syntax"></label>
+        <label class="row">Номери рядків<input type="checkbox" data-key="numbers"></label>
+        <label class="row">Почати з номера<input type="number" data-key="start"></label>
+      </section>
+      <section>
+        <h2>JetBrains Mono</h2>
+        <label class="range">Розмір<input type="range" data-key="fontSize"><output></output></label>
+        <label class="range">Товщина<input type="range" step="100" data-key="weight"><output></output></label>
+        <label class="range">Інтервал<input type="range" step=".1" data-key="spacing"><output></output></label>
+      </section>
+      <section>
+        <h2>Розміщення</h2>
+        <label class="range">Стовпці<input type="range" data-key="columns"><output></output></label>
+        <label class="row">Переносити довгі рядки<input type="checkbox" data-key="wrap"></label>
+        <label class="row">Пробілів у табуляції<input type="number" data-key="tab"></label>
+        <p>Продовження довгого рядка зберігає його номер. Без перенесення вікно розшириться за кодом.</p>
+      </section>
+    </div>
+    <div class="settings" id="lesson" hidden>
+      <section>
+        <h2>Рядки</h2>
+        <p>Натискайте рядки на зображенні або введіть номери через кому. Shift виділяє діапазон.</p>
+        <div class="row"><input id="lines" type="text" placeholder="Наприклад, 2, 4–6" aria-label="Рядки для виділення"><button class="soft" id="mark">Виділити</button></div>
+        <label class="row">Колір виділення<input type="color" data-key="accent"></label>
+        <label class="row">Затемнити решту<input type="checkbox" data-key="dim"></label>
+        <button class="outline full" id="unmark" data-icon="clear">Зняти виділення</button>
+      </section>
+      <section>
+        <h2>Завдання</h2>
+        <button id="hide" data-icon="hide" class="full soft">Приховати виділені рядки</button>
+        <button id="reveal" class="full" data-icon="eye">Показати все</button>
+        <p>Щоб приховати частину рядка, виділіть текст у редакторі коду. Відповіді зберігаються у проєкті. Учням надішліть PNG або SVG.</p>
+      </section>
+      <section>
+        <h2>Пояснення та кроки</h2>
+        <p>Виділіть рядки й додайте крок. Щоб спрямувати стрілку, натисніть на потрібний символ останнього рядка.</p>
+        <label class="row">Стрілка до стовпця<input type="number" id="arrow" min="0" max="50000" value="0" title="0 — без стрілки"></label>
+        <input id="note" type="text" maxlength="160" placeholder="Пояснення (необов’язково)" aria-label="Пояснення до кроку">
+        <button class="full soft" id="addStep" data-icon="plus">Додати крок</button>
+        <div id="steps"></div>
+        <button data-action="play" class="full primary" data-icon="play">Почати показ</button>
+        <p>Введіть 0 для кроку без стрілки. Без кроків показ послідовно виділяє позначені або всі непорожні рядки.</p>
+      </section>
+    </div>
+  </aside>
+</main>
+<dialog id="menu" aria-label="Меню CodeSnap">
+  <div class="heading"><h2>CodeSnap</h2><button data-close data-icon="x" title="Закрити"></button></div>
+  <div class="mobileHistory"><button data-action="undo" data-icon="undo">Скасувати</button><button data-action="redo" data-icon="redo">Повторити</button></div>
+  <button data-action="rename" data-icon="pen">Змінити назву файлу</button>
+  <button data-action="open" data-icon="folder">Відкрити код або проєкт</button>
+  <button id="saveProject" data-icon="save">Зберегти проєкт .codesnap</button>
+  <button id="new" data-icon="plus">Новий фрагмент</button>
+  <button id="example" data-icon="code">Відновити приклад</button>
+  <label class="row">Тема сайту<select id="site"><option value="auto">Системна</option><option value="light">Світла</option><option value="dark">Темна</option></select></label>
+  <p id="storage">Зміни автоматично зберігаються в цьому браузері. Файл проєкту містить увесь код, включно з прихованим.</p>
+</dialog>
+<dialog id="exporter" aria-labelledby="exportTitle">
+  <div class="heading"><h2 id="exportTitle">Експорт зображення</h2><button data-close data-icon="x" title="Закрити"></button></div>
+  <div id="mini" class="checker"></div>
+  <div class="segments"><button data-format="png" aria-pressed="true">PNG</button><button data-format="svg" aria-pressed="false">SVG</button></div>
+  <div id="pixels">
+    <div class="row">Масштаб <strong id="dimensions"></strong></div>
+    <div class="segments"><button data-scale="1">1×</button><button data-scale="2">2×</button><button data-scale="3">3×</button><button data-scale="4">4×</button></div>
+  </div>
+  <p id="quality"></p>
+  <button id="download" class="primary full" data-icon="download"><span>Завантажити PNG</span></button>
+  <button data-action="copy" class="full" data-icon="copy">Копіювати PNG</button>
+</dialog>
+<dialog id="naming" aria-labelledby="nameTitle"><form>
+  <div class="heading"><h2 id="nameTitle">Назва файлу</h2><button type="button" data-close data-icon="x" title="Закрити"></button></div>
+  <input id="filename" type="text" maxlength="80" required placeholder="example.js" aria-label="Назва файлу">
+  <button class="primary full">Застосувати</button>
+</form></dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <div class="heading"><h2 id="editorTitle">Редагувати код</h2>
+    <select id="draftLang" aria-label="Мова коду"></select>
+    <button id="clear" data-icon="trash" title="Очистити код"></button>
+    <button data-close data-icon="x" title="Скасувати редагування"></button>
+  </div>
+  <div id="editorBody">
+    <div id="inputBox">
+      <pre id="numbering" aria-hidden="true"></pre>
+      <div id="mirror" aria-hidden="true"><pre></pre></div>
+      <textarea id="source" aria-label="Код" wrap="off" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="Вставте або напишіть код"></textarea>
+    </div>
+    <div id="live" class="checker"></div>
+  </div>
+  <div class="actions">
+    <button id="markText" data-icon="pen" class="soft">Виділити рядки</button>
+    <button id="mask" data-icon="hide" class="soft">Приховати фрагмент</button>
+    <button id="copyText" data-icon="copy" title="Копіювати вихідний код"></button>
+    <div class="grow"></div><button id="apply" class="primary" title="Застосувати (Ctrl + Enter)">Готово</button>
+  </div>
+</dialog>
+<dialog id="show" aria-label="Покроковий показ">
+  <div id="screen" tabindex="-1"></div>
+  <nav>
+    <button id="prev" title="Попередній крок" data-icon="left"></button>
+    <strong id="counter" aria-live="polite"></strong>
+    <button id="next" title="Наступний крок" data-icon="right"></button>
+    <i class="divider"></i>
+    <button id="full" title="На весь екран" data-icon="fit"></button>
+    <button data-close title="Завершити показ" data-icon="x"></button>
+  </nav>
+</dialog>
+<input type="file" hidden id="file">
+<input type="file" hidden id="photo" accept="image/jpeg,image/png,image/webp">
+<div id="toast" role="status" hidden></div>
+<script type="module" src="code-snap-app/app.js"></script>
+</body>
+</html>
