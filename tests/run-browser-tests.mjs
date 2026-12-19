@@ -1,10 +1,11 @@
+import { fileURLToPath } from 'node:url';
 // Усі браузерні тести по черзі з коротким підсумком.
 //   npm run test:e2e              — усі
 //   npm run test:e2e -- animator  — лише ті, у назві яких є «animator»
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const DIR = new URL('.', import.meta.url).pathname;
+const DIR = fileURLToPath(new URL('.', import.meta.url));
 const filter = process.argv[2] || '';
 const list = readdirSync(DIR).filter(f => f.endsWith('-e2e.mjs') && f.includes(filter)).sort();
 const rows = [];

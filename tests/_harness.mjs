@@ -1,9 +1,10 @@
+import { fileURLToPath } from 'node:url';
 // Спільне для браузерних тестів: статичний сервер репозиторію, запуск Chromium, кроки з підсумком.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { join, extname, resolve } from 'node:path';
+import { join, extname } from 'node:path';
 
-export const ROOT = resolve(new URL('..', import.meta.url).pathname);
+export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 
 export async function startServer(port = 0) {
