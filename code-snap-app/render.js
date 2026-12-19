@@ -44,7 +44,7 @@ export function codeRows(doc,tokens) {
   let index=0, line=0, row, longest=0;
   const rows = [];
   const next = first => {
-    row={line,first,runs:[],width:0};
+    row={line,first,runs:[],width:0,from:index,to:index,stops:[index]};
     rows.push(row);
   };
   next(true);
@@ -54,9 +54,12 @@ export function codeRows(doc,tokens) {
         index++; line++; next(true);
         continue;
       }
-      const hide = doc.hidden.includes(line) || masked.subarray(index,index+c.length).includes(1);
-      const n = c==='\t' ? doc.tab - row.width % doc.tab : cells(c);
-      if (doc.wrap && row.width+n>doc.columns) next(false);
+      const hide = doc.hidden.includes(line) || (c.length===1 ? masked[index] : masked.subarray(index,index+c.length).includes(1));
+      let n = c==='\t' ? doc.tab - row.width % doc.tab : cells(c);
+      if (doc.wrap && row.width+n>doc.columns) {
+        next(false);
+        if (c==='\t') n=doc.tab;
+      }
       const role = hide ? 'mask' : token.role;
       let run = row.runs.at(-1);
       if (!run || run.role!==role) {
@@ -67,10 +70,36 @@ export function codeRows(doc,tokens) {
       run.width += n;
       row.width += n;
       longest = Math.max(longest,row.width);
+      // Координати курсора і виділень у клітинках шрифту, позиції textarea у UTF-16.
+      for (let k=1;k<n;k++) row.stops.push(index);
       index += c.length;
+      row.stops.push(index);
+      row.to=index;
     }
   }
   return {rows,cols:Math.max(doc.columns,longest),count:line+1};
+}
+
+export function columnAt(row,offset) {
+  if (offset<=row.from) return 0;
+  if (offset>=row.to) return row.width;
+  let lo=0, hi=row.width;
+  while (lo<hi) {
+    const mid=(lo+hi)>>1;
+    if (row.stops[mid]<offset) lo=mid+1;
+    else hi=mid;
+  }
+  return lo;
+}
+
+export function offsetAt(row,column) {
+  const col=Math.max(0,Math.min(Math.floor(column),row.width));
+  const value=row.stops[col];
+  if (col===row.width) return value;
+  let a=col,b=col+1;
+  while (a && row.stops[a-1]===value) a--;
+  while (row.stops[b]===value) b++;
+  return column<(a+b)/2?value:row.stops[b];
 }
 
 export function backgroundColors(doc) {
@@ -150,13 +179,21 @@ export function layout(doc,tokens,lang,step=null) {
   let y=bar ? bar+Math.ceil(f*.37) : side;
   let activeY=0;
   const accent=doc.accent;
+  let marker=0;
   for (let j=0;j<rows.length;j++) {
     const row=rows[j], i=row.line, on=active.includes(i);
+    row.y=y+pad;
     if (on && !activeY) activeY=y+pad;
     const base=y+lh/2+f*.365, opacity=!on&&dim&&active.length ? .31 : 1;
     body.push(`<g data-line="${i}"${!on&&dim&&active.length?' opacity=".31"':''}>`);
     if (on) body.push(`<rect x="0" y="${y}" width="${width}" height="${lh}" fill="${accent}" opacity=".18"/>
       <rect y="${y}" width="4" height="${lh}" fill="${accent}"/>`);
+    while (marker<doc.highlights.length && doc.highlights[marker][1]<=row.from) marker++;
+    for (let m=marker;m<doc.highlights.length && doc.highlights[m][0]<row.to;m++) {
+      const [from,to,color]=doc.highlights[m];
+      const col=columnAt(row,from), len=columnAt(row,to)-col;
+      if (len>0) body.push(`<rect data-marker="" x="${x+col*cw}" y="${y+lh*.05}" width="${len*cw}" height="${lh*.9}" rx="${f*.19}" fill="${color}" fill-opacity=".36" stroke="${color}" stroke-opacity=".68" stroke-width=".8"/>`);
+    }
     if (doc.numbers && row.first) write(side+digits*cw,base,String(i+doc.start),on?p.fg:p.muted,f*.88,'end',opacity);
     for (const run of row.runs) {
       const rx=x+run.x*cw;
@@ -192,14 +229,18 @@ export function layout(doc,tokens,lang,step=null) {
     <g transform="translate(${pad} ${pad})">
     <rect width="${width}" height="${height}" rx="${doc.radius}" fill="${p.bg}" ${shadow?'filter="url(#shadow)"':''}/>
     ${body.join('')}</g>`;
-  return {w,h,content,words,activeY,gutter:x+pad,pad,lang};
+  return {w,h,content,words,activeY,gutter:x+pad,pad,lang,rows,cw,lh,cols};
+}
+
+export function wordMarkup(words) {
+  return words.map(t=>
+    `<text x="${t.x}" y="${t.y}" fill="${t.color}" opacity="${t.alpha}" text-anchor="${t.align}" font-size="${t.size}" font-weight="${t.weight}" style="white-space:pre">${xml(t.text)}</text>`
+  ).join('');
 }
 
 export function svg(scene,scale=1,style='',withText=true) {
   const {w,h,content,words}=scene;
-  const text=withText ? words.map(t=>
-    `<text x="${t.x}" y="${t.y}" fill="${t.color}" opacity="${t.alpha}" text-anchor="${t.align}" font-size="${t.size}" font-weight="${t.weight}" style="white-space:pre">${xml(t.text)}</text>`
-  ).join('') : '';
+  const text=withText ? wordMarkup(words) : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Зображення коду">${style}${content}
     <g font-family="'JetBrains Mono',monospace" style="font-variant-ligatures:none;pointer-events:none">${text}</g></svg>`;
 }

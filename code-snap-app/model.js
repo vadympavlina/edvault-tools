@@ -49,7 +49,7 @@ export const defaults = {
   theme:0, background:'gradient', preset:0, color:'#695cf2', endColor:'#ffbad9',
   angle:125, photo:'', frame:'mac', title:true, shadow:true, padding:60, radius:16,
   fontSize:20, weight:500, spacing:1.6, tab:2, numbers:true, start:1, columns:48,
-  wrap:true, marks:[], hidden:[], masks:[], steps:[], dim:false, accent:'#7496ff', scale:3
+  wrap:true, marks:[], hidden:[], masks:[], highlights:[], steps:[], dim:false, accent:'#7496ff', scale:3
 };
 
 export const ranges = {
@@ -71,7 +71,8 @@ export function validate(obj) {
   if (obj?.version !== 1) invalid();
   const doc = {};
   for (const [k,value] of Object.entries(defaults)) {
-    const v = obj[k];
+    // Перші проєкти версії 1 містили лише виділення цілих рядків.
+    const v = k==='highlights' && obj[k]===undefined ? [] : obj[k];
     if (typeof v !== typeof value) invalid();
     if (k in ranges) {
       const [min,max] = ranges[k];
@@ -103,6 +104,15 @@ export function validate(obj) {
     if (!Array.isArray(pair) || pair.length!==2 || !pair.every(Number.isInteger) || pair[0]<0 || pair[1]<=pair[0] || pair[1]>doc.code.length) invalid();
     return pair;
   });
+  if (!Array.isArray(doc.highlights) || doc.highlights.length>500) invalid();
+  let end=0;
+  for (const span of doc.highlights) {
+    if (!Array.isArray(span) || span.length!==3) invalid();
+    const [a,b,color]=span;
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a<end || b<=a || b>doc.code.length
+      || typeof color!=='string' || !/^#[0-9a-f]{6}$/i.test(color)) invalid();
+    end=b;
+  }
   return doc;
 }
 
@@ -129,26 +139,67 @@ export function formatLines(lines,start) {
   return parts.join(', ');
 }
 
-export function updateCode(doc,code) {
+// Виділення не перекриваються. Новий маркер замінює лише вибрану частину попереднього.
+export function highlightRange(spans,from,to,color) {
+  const parts=[];
+  for (const [a,b,c] of spans) {
+    if (a<from) parts.push([a,Math.min(b,from),c]);
+    if (b>to) parts.push([Math.max(a,to),b,c]);
+  }
+  if (color && from<to) parts.push([from,to,color]);
+  const result=[];
+  for (const part of parts.sort((a,b)=>a[0]-b[0])) {
+    const last=result.at(-1);
+    if (last && last[1]===part[0] && last[2]===part[2]) last[1]=part[1];
+    else result.push(part);
+  }
+  if (result.length>500) throw Error('Досягнуто межі у 500 виділень.');
+  return result;
+}
+
+// Підказка від beforeinput розрізняє однакові символи обабіч курсора.
+export function changedPart(prev,code,selection) {
+  let left = 0, right = 0;
+  const stop=selection?.start ?? prev.length;
+  while (left < stop && prev[left] === code[left]) left++;
+  const limit=Math.min(prev.length-(selection?.end??left),code.length-left);
+  while (right < limit && prev[prev.length-1-right]===code[code.length-1-right]) right++;
+  return {left,right};
+}
+
+export function updateCode(doc,code,selection) {
   checkCode(code);
   const prev = doc.code;
   if (code===prev) return doc;
-  let left = 0, right = 0;
-  while (left < prev.length && prev[left] === code[left]) left++;
-  while (right < Math.min(prev.length,code.length)-left && prev[prev.length-1-right]===code[code.length-1-right]) right++;
+  const {left,right}=changedPart(prev,code,selection);
+  if (prev && !left && !right)
+    return {...doc,code,marks:[],hidden:[],masks:[],highlights:[],steps:[]};
   const delta = code.length-prev.length;
-  const masks = doc.masks.flatMap(([a,b])=>{
-    if (b<=left) return [[a,b]];
-    if (a>=prev.length-right) return [[a+delta,b+delta]];
+  function move([a,b,...rest]) {
+    if (b<=left) return [[a,b,...rest]];
+    if (a>=prev.length-right) return [[a+delta,b+delta,...rest]];
     const x = Math.min(left,a), y = Math.max(code.length-right,b+delta);
-    return y>x ? [[x,y]] : [];
+    return y>x ? [[x,y,...rest]] : [];
+  }
+  const masks=doc.masks.flatMap(move);
+  const highlights=doc.highlights.flatMap(span=>{
+    const [a,b,color]=span;
+    // Якщо заміна охопила кілька кольорів, не фарбуємо новий текст двічі.
+    if (left<a || prev.length-right>b) {
+      if (left<b && prev.length-right>a) {
+        if (a<left) return [[a,left,color]];
+        if (b>prev.length-right) return [[code.length-right,b+delta,color]];
+        return [];
+      }
+    }
+    return move(span);
   });
   const before = prev.split('\n'), after = code.split('\n');
   let first = 0, tail = 0;
   while (first<before.length && before[first]===after[first]) first++;
   while (tail<Math.min(before.length,after.length)-first && before.at(-1-tail)===after.at(-1-tail)) tail++;
   const map = list=>list.map(i=>i>=before.length-tail ? i+after.length-before.length : i<after.length-tail ? i : -1).filter(i=>i>=0);
-  return {...doc,code,marks:map(doc.marks),hidden:map(doc.hidden),masks,
+  return {...doc,code,marks:map(doc.marks),hidden:map(doc.hidden),masks,highlights,
     steps:doc.steps.map(s=>({...s,lines:map(s.lines)})).filter(s=>s.lines.length)};
 }
 

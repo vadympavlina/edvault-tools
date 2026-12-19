@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>CodeSnap · Зображення коду · Edvault</title>
 <meta name="description" content="Перетворіть код на зображення. Кольорові теми, нумерація, пояснення й покроковий показ. Копіюйте або завантажуйте PNG та SVG.">
 <meta name="theme-color" content="#f5f6fb">
@@ -51,21 +51,37 @@
 </header>
 <main>
   <section class="workspace" aria-label="Полотно">
-    <nav class="toolbar panel" aria-label="Робота з кодом">
-      <button id="edit" data-icon="code" title="Редагувати код (Enter)">Редагувати код</button>
+    <nav class="toolbar panel" id="tools" aria-label="Робота з кодом">
+      <button id="edit" data-icon="code" title="Виділити весь код (Ctrl + A)">Виділити все</button>
       <i class="divider"></i>
       <label class="language"><span id="badge"></span><span id="langName"></span><b data-icon="down"></b>
         <select data-key="language" aria-label="Мова програмування"></select>
       </label>
       <i class="divider"></i>
       <button id="paste" data-icon="paste" title="Вставити код або фото з буфера (Ctrl + V)"></button>
+      <button id="copyText" data-icon="copy" title="Копіювати вихідний код"></button>
       <button data-action="open" data-icon="folder" title="Відкрити файл коду або проєкт"></button>
+      <button id="clear" data-icon="trash" title="Очистити код"></button>
     </nav>
-    <div id="board" tabindex="0" aria-label="Перегляд зображення. Enter відкриває редактор коду.">
-      <div id="art"></div>
+    <nav id="selectionTools" class="toolbar panel" aria-label="Дії з виділеним кодом" hidden>
+      <label id="ink" title="Колір маркера"><input id="markerColor" type="color" aria-label="Колір маркера" value="#ffcd48"></label>
+      <button id="highlight" data-icon="pen" title="Виділити кольором (Ctrl + M)"><span>Маркер</span></button>
+      <button id="erase" data-icon="clear" title="Зняти маркер з фрагмента"></button>
+      <i class="divider"></i>
+      <button id="markText" data-icon="lines" title="Виділити цілі рядки"><span>Рядки</span></button>
+      <button id="mask" data-icon="hide" title="Приховати фрагмент"><span>Приховати</span></button>
+      <button id="copyPart" data-icon="copy" title="Копіювати виділений код"></button>
+      <button id="dismiss" data-icon="x" title="Зняти виділення (Esc)"></button>
+    </nav>
+    <div id="board" tabindex="0" aria-label="Зображення коду. Натисніть на код або Enter, щоб редагувати.">
+      <div id="art">
+        <div id="paper" aria-hidden="true"></div>
+        <div id="selection" aria-hidden="true"></div>
+        <textarea id="source" aria-label="Код на зображенні" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" disabled></textarea>
+      </div>
     </div>
     <footer>
-      <span id="hint"><b data-icon="pointer"></b>Натисніть номер, щоб виділити рядок</span>
+      <span id="hint"><b data-icon="pointer"></b>Виділіть текст, щоб додати маркер</span>
       <nav class="zoom panel" aria-label="Масштаб перегляду">
         <button id="out" title="Зменшити" data-icon="minus"></button>
         <button id="actual" title="Масштаб 100%">100%</button>
@@ -147,21 +163,27 @@
     <div class="settings" id="lesson" hidden>
       <section>
         <h2>Рядки</h2>
-        <p>Натискайте рядки на зображенні або введіть номери через кому. Shift виділяє діапазон.</p>
+        <p>Натискайте номери рядків або введіть їх через кому. Shift виділяє діапазон.</p>
         <div class="row"><input id="lines" type="text" placeholder="Наприклад, 2, 4–6" aria-label="Рядки для виділення"><button class="soft" id="mark">Виділити</button></div>
         <label class="row">Колір виділення<input type="color" data-key="accent"></label>
         <label class="row">Затемнити решту<input type="checkbox" data-key="dim"></label>
         <button class="outline full" id="unmark" data-icon="clear">Зняти виділення</button>
       </section>
       <section>
+        <h2>Фрагменти</h2>
+        <p>Виділіть частину коду на зображенні та виберіть «Маркер» або «Приховати» на панелі вгорі.</p>
+        <button class="outline full" id="clearHighlights" data-icon="clear">Зняти всі маркери</button>
+      </section>
+      <section>
         <h2>Завдання</h2>
         <button id="hide" data-icon="hide" class="full soft">Приховати виділені рядки</button>
         <button id="reveal" class="full" data-icon="eye">Показати все</button>
-        <p>Щоб приховати частину рядка, виділіть текст у редакторі коду. Відповіді зберігаються у проєкті. Учням надішліть PNG або SVG.</p>
+        <p>Відповіді зберігаються у проєкті. Учням надішліть PNG або SVG.</p>
       </section>
       <section>
         <h2>Пояснення та кроки</h2>
-        <p>Виділіть рядки й додайте крок. Щоб спрямувати стрілку, натисніть на потрібний символ останнього рядка.</p>
+        <p>Виділіть рядки й додайте крок. Стрілка з’явиться під останнім рядком.</p>
+        <button id="point" aria-pressed="false" class="full soft" data-icon="pointer">Указати місце стрілки</button>
         <label class="row">Стрілка до стовпця<input type="number" id="arrow" min="0" max="50000" value="0" title="0 — без стрілки"></label>
         <input id="note" type="text" maxlength="160" placeholder="Пояснення (необов’язково)" aria-label="Пояснення до кроку">
         <button class="full soft" id="addStep" data-icon="plus">Додати крок</button>
@@ -200,27 +222,6 @@
   <input id="filename" type="text" maxlength="80" required placeholder="example.js" aria-label="Назва файлу">
   <button class="primary full">Застосувати</button>
 </form></dialog>
-<dialog id="editor" aria-labelledby="editorTitle">
-  <div class="heading"><h2 id="editorTitle">Редагувати код</h2>
-    <select id="draftLang" aria-label="Мова коду"></select>
-    <button id="clear" data-icon="trash" title="Очистити код"></button>
-    <button data-close data-icon="x" title="Скасувати редагування"></button>
-  </div>
-  <div id="editorBody">
-    <div id="inputBox">
-      <pre id="numbering" aria-hidden="true"></pre>
-      <div id="mirror" aria-hidden="true"><pre></pre></div>
-      <textarea id="source" aria-label="Код" wrap="off" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="Вставте або напишіть код"></textarea>
-    </div>
-    <div id="live" class="checker"></div>
-  </div>
-  <div class="actions">
-    <button id="markText" data-icon="pen" class="soft">Виділити рядки</button>
-    <button id="mask" data-icon="hide" class="soft">Приховати фрагмент</button>
-    <button id="copyText" data-icon="copy" title="Копіювати вихідний код"></button>
-    <div class="grow"></div><button id="apply" class="primary" title="Застосувати (Ctrl + Enter)">Готово</button>
-  </div>
-</dialog>
 <dialog id="show" aria-label="Покроковий показ">
   <div id="screen" tabindex="-1"></div>
   <nav>

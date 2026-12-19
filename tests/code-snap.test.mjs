@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,parseLines,formatLines,validate,presentation,updateCode} from '../code-snap-app/model.js';
-import {tokenize,layout,svg,codeRows} from '../code-snap-app/render.js';
+import {defaults,parseLines,formatLines,validate,presentation,updateCode,highlightRange} from '../code-snap-app/model.js';
+import {tokenize,layout,svg,codeRows,columnAt,offsetAt} from '../code-snap-app/render.js';
+import {pendingTokens} from '../code-snap-app/syntax.js';
 import {fits} from '../code-snap-app/export.js';
 
 test('CodeSnap · діапазони, зміщення номерів та неправильні значення',()=>{
@@ -51,4 +52,47 @@ test('CodeSnap · кроки за рядками та обмеження роз�
   assert.ok(fits({w:1200,h:630},4));
   assert.ok(!fits({w:16000,h:9000},1));
   assert.ok(!fits({w:5000,h:50},4));
+});
+
+test('CodeSnap · часткове стирання, перекриття та переміщення маркерів',()=>{
+  const amber='#ffaa00',blue='#0000ff';
+  const mark=[[2,9,amber]];
+  const two=highlightRange(mark,4,7,blue);
+  assert.deepEqual(two,[[2,4,amber],[4,7,blue],[7,9,amber]]);
+  assert.deepEqual(highlightRange(two,4,7,amber),mark);
+  assert.deepEqual(highlightRange(mark,3,5,null),[[2,3,amber],[5,9,amber]]);
+  const doc={...defaults,code:'a greeting()',highlights:mark};
+  assert.deepEqual(updateCode(doc,'// a greeting()').highlights,[[5,12,amber]]);
+  assert.deepEqual(updateCode(doc,'a greating()').highlights,mark);
+  assert.deepEqual(updateCode(doc,'a ()').highlights,[]);
+  const {highlights,...old}=doc;
+  assert.deepEqual(validate(old).highlights,[]);
+  assert.deepEqual(validate(doc).highlights,mark);
+  for (const spans of [[[1,2,'url(x)']],[[4,9,amber],[8,12,blue]],[[0,14,amber]],[[2,2,blue]]])
+    assert.throws(()=>validate({...doc,highlights:spans}));
+});
+
+test('CodeSnap · позиції курсора і часткове виділення через перенесення та примітки',()=>{
+  const code='\tA😀bc\nabc';
+  const doc={...defaults,code,tab:4,columns:7,highlights:[[1,6,'#fbd631']],steps:[{lines:[0],note:'Тест',arrow:1}]};
+  const scene=layout(doc,tokenize(code),'plaintext'), [first,second,third]=scene.rows;
+  assert.equal(offsetAt(first,.8),0);
+  assert.equal(offsetAt(first,3.8),1);
+  assert.equal(columnAt(first,1),4);
+  assert.equal(columnAt(first,4),7);
+  assert.equal(offsetAt(first,6.8),4);
+  assert.equal(second.from,4);
+  assert.equal(third.from,7);
+  assert.ok(third.y>second.y+scene.lh);
+  assert.equal(svg(scene).match(/data-marker/g).length,2);
+  assert.equal(svg(scene).includes('textarea'),false);
+});
+
+test('CodeSnap · швидкий набір зберігає кольори незмінених токенів',()=>{
+  const prev='const a = 1;', next='const amount = 1;';
+  const tokens=[{text:'const',role:'keyword'},{text:' a = ',role:'fg'},{text:'1;',role:'number'}];
+  const result=pendingTokens(prev,next,tokens);
+  assert.equal(result.map(t=>t.text).join(''),next);
+  assert.equal(result[0].role,'keyword');
+  assert.equal(result.at(-1).role,'number');
 });

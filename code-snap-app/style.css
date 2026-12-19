@@ -50,7 +50,7 @@ header { display:flex; align-items:center; gap:6px; padding:12px 18px; padding-t
 main { min-height:0; flex:1; display:flex; background:radial-gradient(circle,var(--dot) 1px,transparent 1.25px) center/18px 18px }
 .workspace { flex:1; min-width:0; display:flex; flex-direction:column; padding:18px 0 16px }
 .toolbar,.zoom { display:flex; align-self:center; align-items:center; padding:4px; border-radius:15px }
-#edit { color:var(--a) }
+#edit,#highlight { color:var(--a) }
 .language { position:relative; height:38px; padding:0 9px; border-radius:9px; white-space:nowrap; max-width:200px }
 .language select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
 .language b svg { width:14px }
@@ -58,8 +58,9 @@ main { min-height:0; flex:1; display:flex; background:radial-gradient(circle,var
 #langName { font-weight:550 }
 #board { display:flex; min-height:0; flex:1; overflow:auto; padding:24px clamp(18px,3vw,60px); margin:5px; outline-offset:-3px; border-radius:14px }
 #art { flex:none; margin:auto; position:relative; box-shadow:0 10px 34px #1619440e; overflow:hidden; border-radius:10px }
-#art svg { display:block; user-select:none }
-#art svg [data-hit] { cursor:pointer }
+#paper,#selection { position:absolute; inset:0; pointer-events:none }
+#paper svg { display:block; width:100%; height:100%; user-select:none }
+#art svg [data-hit] { cursor:pointer; pointer-events:all }
 #art svg [data-hit]:hover { fill:var(--hover,#8389cf12) }
 footer { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; padding:0 22px }
 #hint,#size { color:var(--muted); font-size:12.5px; font-weight:470 }
@@ -96,7 +97,7 @@ p { font-size:13px; margin:9px 0; line-height:1.5; color:var(--muted); font-weig
 #presets button[aria-pressed=true]:after { content:""; width:5px; height:10px; border:solid white; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); filter:drop-shadow(0 1px 2px #24304788) }
 #custom { min-height:30px; font-size:13px; padding:0 3px; color:var(--muted); gap:6px }
 #custom svg { width:16px }
-.row,.range,.actions,.heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px }
+.row,.range,.heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px }
 .row strong { font-size:15px; font-weight:660 }
 .row label { display:flex; align-items:center; gap:9px }
 input,select { padding:7px 10px; background:var(--panel); border:1px solid var(--border); border-radius:9px; height:36px; min-width:0 }
@@ -124,23 +125,9 @@ dialog::backdrop { background:#0e112566 }
 .heading h2 { margin:0; font-size:19px }
 #menu>button { width:100%; justify-content:flex-start }
 .mobileHistory { display:none }
-#mini,#live { display:grid; place-items:center; border-radius:10px; overflow:hidden; margin-bottom:15px }
+#mini { display:grid; place-items:center; border-radius:10px; overflow:hidden; margin-bottom:15px }
 #mini svg { width:100%; height:auto; max-height:28vh }
 #quality { min-height:40px }
-#editor[open] { display:flex; flex-direction:column; width:min(1320px,96vw); height:min(760px,92dvh); overflow:auto }
-#editor .heading h2 { flex:1 }
-#editorBody { display:flex; flex:1; gap:16px; min-height:140px }
-#live { flex:1; margin:0; min-width:0; grid-template-columns:100%; grid-template-rows:100% }
-#live svg { width:100%; height:100% }
-#inputBox { position:relative; overflow:hidden; border-radius:12px; flex:1.15; min-width:0; border:1px solid var(--border) }
-#inputBox pre,#source { margin:0; padding:16px 12px; white-space:pre; font:500 16px/26px 'JetBrains Mono',monospace; font-variant-ligatures:none; tab-size:var(--tab); letter-spacing:0 }
-#source,#mirror { position:absolute; inset:0 0 0 var(--gutter); width:calc(100% - var(--gutter)); height:100%; border:0; border-radius:0 }
-#mirror { overflow:hidden; pointer-events:none }
-#numbering { position:absolute; text-align:right; width:var(--gutter); opacity:.72 }
-#source { overflow:auto; resize:none; background:none; color:transparent; outline-offset:-2px }
-#source::selection { color:transparent; background:#8295ff54 }
-#source::placeholder { color:var(--muted) }
-.actions { margin-top:14px; flex-wrap:wrap }
 #show[open] { display:flex; flex-direction:column; width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; background:#12131b; border:0; border-radius:0 }
 #screen { flex:1; overflow:auto; display:flex }
 #screen svg { flex:none; margin:auto; width:100%; height:auto; max-height:100%; display:block }
@@ -184,16 +171,11 @@ dialog::backdrop { background:#0e112566 }
   #tabs,.settings section { max-width:650px; width:100%; margin-inline:auto }
   #tabs { width:calc(100% - 20px) }
   #presets button { aspect-ratio:auto; height:44px }
-  #editor[open] { height:96dvh; padding:12px }
-  #live { display:none }
   input,select { font-size:16px }
   .heading { gap:4px; margin-bottom:10px }
-  .actions { gap:4px; margin-top:10px }
-  .actions button { font-size:13px; padding:0 8px }
 }
 @media (max-width:630px) {
-  header button span,#edit svg,#editor .heading h2 { display:none }
-  #draftLang { margin-right:auto; max-width:60% }
+  header button span,#edit svg { display:none }
   header button,#copy,#export { padding:0; margin-left:0 }
   .brand { gap:6px; font-size:17px; margin:0 }
   .brand img { width:32px }
@@ -201,15 +183,6 @@ dialog::backdrop { background:#0e112566 }
   #edit { font-size:13px }
   .toolbar button { flex:none }
   .language { padding-inline:3px; font-size:12px; gap:4px; min-width:0 }
-  .actions { display:grid; grid-template-columns:1fr 1fr }
-  .actions button { white-space:normal }
-  .actions .grow { display:none }
-  .actions button svg { display:none }
-  .actions #copyText { background:var(--soft) }
-  .actions #copyText:after { content:"Копіювати код" }
-  .actions #copyText svg { display:block }
-  #apply { min-width:80px }
-  #inputBox pre,#source { padding:10px 6px }
 }
 @media (max-width:370px) {
   #langName,#size { display:none }
@@ -220,7 +193,6 @@ dialog::backdrop { background:#0e112566 }
   .brand img { width:28px }
   .brand { font-size:16px }
   .segments button { font-size:12px }
-  .actions button { font-size:12px; line-height:1.16; padding:0 3px }
 }
 @media (max-height:500px) and (max-width:930px) {
   main { flex-direction:row }
@@ -230,4 +202,42 @@ dialog::backdrop { background:#0e112566 }
   .settings { padding-inline:10px }
   #presets { gap:5px }
   #presets button { height:35px }
+}
+
+/* Текст і позиції символів відтворює SVG. Поле вводу лишається у DOM між кадрами. */
+#source {
+  position:absolute; transform-origin:top left; resize:none; overflow:hidden; border:0; outline:0;
+  margin:0; padding:0; border-radius:0; min-height:0; background:transparent; cursor:text;
+  color:transparent; -webkit-text-fill-color:transparent; caret-color:transparent;
+  font-family:'JetBrains Mono',monospace; font-variant-ligatures:none; word-break:break-all;
+  white-space:break-spaces; letter-spacing:0; text-align:left; direction:ltr;
+}
+#source[wrap=off] { white-space:pre }
+#source::selection { color:transparent; background:transparent }
+#selection i { position:absolute; border-radius:2px }
+#selection span { position:absolute; color:var(--muted); font-family:'JetBrains Mono',monospace; white-space:pre }
+#selection .selected { background:#76a4ff55; box-shadow:inset 0 -1px #809eff80 }
+#selection .caret { background:linear-gradient(transparent 8%,var(--caret) 8% 92%,transparent 92%); animation:blink 1s steps(1) infinite }
+@keyframes blink { 50% { opacity:0 } }
+@media (prefers-reduced-motion:reduce) { #selection .caret { animation:none } }
+#art.pointing #source { pointer-events:none }
+#art.pointing [data-hit] { cursor:crosshair }
+#point[aria-pressed=true] { background:var(--a); color:var(--on) }
+#ink { position:relative; display:grid; place-items:center; width:38px; height:38px; cursor:pointer }
+#ink:before { content:""; width:22px; height:22px; background:var(--marker,#ffcd48); border-radius:7px; box-shadow:inset 0 0 0 1px #2223 }
+#markerColor { position:absolute; inset:0; padding:0; opacity:0; width:100%; height:100% }
+#ink:focus-within { outline:2px solid var(--a); outline-offset:-1px; border-radius:8px }
+@media (max-width:930px) {
+  #selectionTools button span { display:none }
+  #selectionTools button { padding:0 }
+  #ink { width:44px; height:44px }
+}
+@media (max-width:480px), (max-height:500px) and (max-width:930px) {
+  #tools #edit { font-size:0; gap:0; padding:0 }
+  #tools #edit svg { display:block }
+  #tools .language { max-width:130px }
+}
+@media (max-width:345px) {
+  #selectionTools button { min-width:42px }
+  #selectionTools .divider { display:none }
 }

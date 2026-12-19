@@ -1,8 +1,8 @@
 import {defaults, ranges, themes, gradients, languages, extensions, filename, validate, checkCode, ordered,
   parseLines, formatLines, presentation} from './model.js';
-import {layout, svg} from './render.js';
+import {layout, svg, wordMarkup} from './render.js';
 import {renderImage, download, fits, photoData} from './export.js';
-import {syntax} from './syntax.js';
+import {syntax, pendingTokens} from './syntax.js';
 import {setupIcons,icon} from './icons.js';
 import {createEditor} from './editor.js';
 
@@ -103,6 +103,7 @@ function commit(next,key='') {
 function change(next) {
   if (next.code!==doc.code) anchor=undefined;
   doc=next;
+  editor.sync(doc);
   sync();
   repaint();
   if (!blocked) {
@@ -121,7 +122,7 @@ function patch(fields,key) { commit({...doc,...fields},key); }
 bind('#undo,[data-action=undo]',()=>travel(past,future));
 bind('#redo,[data-action=redo]',()=>travel(future,past));
 
-for (const el of all('[data-key=language],#draftLang')) {
+for (const el of all('[data-key=language]')) {
   for (const [key,name] of Object.entries(languages)) el.add(new Option(name,key));
 }
 for (const [i,t] of themes.entries()) {
@@ -142,6 +143,7 @@ for (const [i,[name,...colors]] of gradients.entries()) {
   $('presets').append(b);
 }
 function setTab(id) {
+  setPointing(false);
   tab=id;
   all('[data-tab]').forEach(b=>{
     pressed(b,b.dataset.tab===tab);
@@ -206,23 +208,45 @@ function sync() {
   $('lines').value=formatLines(doc.marks,doc.start);
   $('unmark').disabled=!doc.marks.length;
   $('reveal').disabled=!doc.masks.length&&!doc.hidden.length;
-  $('hint').hidden=!doc.numbers;
+  $('clearHighlights').disabled=!doc.highlights.length;
   renderSteps();
   if ($('exporter').open) syncExport();
 }
+
+let editingScale=0, textLayer, visibleTop=0, visibleBottom=0, viewScale=1;
+// У довгому документі перерисовуємо текст поблизу видимої частини.
+// Експорт і показ завжди використовують повний макет.
+function paintVisible(force=false) {
+  if (!textLayer) return;
+  const board=$('board'), height=board.clientHeight/viewScale;
+  const top=board.scrollTop/viewScale;
+  if (!force && top>=visibleTop && top+height<=visibleBottom) return;
+  const partial=scene.words.length>500 && height*2<scene.h;
+  visibleTop=partial ? top-height*.5 : -Infinity;
+  visibleBottom=partial ? top+height*1.5 : Infinity;
+  const words=partial ? scene.words.filter(w=>w.y>=visibleTop && w.y<=visibleBottom) : scene.words;
+  textLayer.innerHTML=wordMarkup(words);
+}
+$('board').addEventListener('scroll',()=>paintVisible());
 
 function fit(target=zoom) {
   if (!scene) return;
   const board=$('board'), style=getComputedStyle(board);
   const available=Math.min((board.clientWidth-2*parseFloat(style.paddingLeft))/scene.w,
     (board.clientHeight-2*parseFloat(style.paddingTop))/scene.h,1.55);
-  const factor=target || Math.max(.0001,available);
+  // Новий рядок не повинен зменшувати кегль під час набору.
+  if (!editor.focused() && $('selectionTools').hidden) editingScale=0;
+  else editingScale ||= Math.max(available,Math.min(.8,14/doc.fontSize));
+  const factor=target || editingScale || Math.max(.0001,available);
   $('art').style.width=scene.w*factor+'px';
   $('art').style.height=scene.h*factor+'px';
   $('actual').textContent=Math.round(factor*100)+'%';
   $('out').disabled=factor<=.1;
   $('in').disabled=factor>=3;
-  if (!target) { board.scrollLeft=0; board.scrollTop=0; }
+  if (!target && !editingScale) { board.scrollLeft=0; board.scrollTop=0; }
+  editor.place(scene,factor);
+  viewScale=factor;
+  paintVisible(true);
 }
 new ResizeObserver(()=>fit()).observe($('board'));
 function adjustZoom(delta) {
@@ -244,37 +268,55 @@ function describe(lang) {
   $('langName').textContent=languages[lang];
   $('langName').parentElement.title=doc.language==='auto'?'Визначено автоматично. Змінити мову':'Змінити мову';
 }
-let renderId=0, drawn;
+let renderId=0, drawn, pendingFrame;
 async function repaint() {
   const id=++renderId;
+  cancelAnimationFrame(pendingFrame);
+  if (drawn && drawn.code!==doc.code) {
+    pendingFrame=requestAnimationFrame(()=>{
+      if (id===renderId) paint(pendingTokens(drawn.code,doc.code,lastSyntax.tokens),lastSyntax.lang);
+    });
+  }
   const result=await syntax(doc);
   if (!result || id!==renderId) return;
+  cancelAnimationFrame(pendingFrame);
   if (result.failed && lastSyntax!==result) notify('Показуємо простий текст. Спробуйте вибрати мову вручну.',true);
   lastSyntax=result;
-  scene=layout(doc,result.tokens,result.lang);
   drawn=doc;
   describe(result.lang);
   $('rename').querySelector('span').textContent=filename(doc,result.lang);
+  paint(result.tokens,result.lang);
+}
+function paint(tokens,lang) {
+  const next=layout(doc,tokens,lang);
+  if (scene?.content!==next.content) {
+    $('paper').innerHTML=svg(next,1,'',false);
+    textLayer=$('paper').firstElementChild.lastElementChild;
+  }
+  scene=next;
   $('art').classList.toggle('checker',doc.background==='none');
-  $('art').innerHTML=svg(scene);
-  const picture=$('art').firstElementChild;
-  picture.style.width=picture.style.height='100%';
   $('size').textContent=sizeLabel();
   fit();
 }
 
-const edit=createEditor(commit,notify);
-$('edit').onclick=()=>edit(doc);
+const editor=createEditor({read:()=>doc,commit,notify,refit:fit});
+function setPointing(value) {
+  $('art').classList.toggle('pointing',value);
+  pressed($('point'),value);
+  $('point').lastChild.textContent=value?'Натисніть на символ':'Указати місце стрілки';
+}
+$('point').onclick=()=>setPointing(!$('art').classList.contains('pointing'));
+$('clearHighlights').onclick=()=>patch({highlights:[]});
 $('art').onclick=e=>{
   const hit=e.target.closest('[data-hit]');
   const line=hit ? +hit.dataset.hit : undefined;
   const x=(e.clientX-$('art').getBoundingClientRect().left)*scene.w/$('art').getBoundingClientRect().width;
   if (line===undefined) return;
-  if (tab!=='lesson' && !(doc.numbers && x<scene.gutter)) return edit(doc,line);
-  let marks=new Set(doc.marks);
-  const point=tab==='lesson' && x>=scene.gutter;
+  const marks=new Set(doc.marks);
+  const point=$('art').classList.contains('pointing');
   if (point) {
-    $('arrow').value=Math.floor((x-scene.gutter)/(doc.fontSize*.6))+1;
+    $('arrow').value=Math.max(1,Math.min(scene.cols,Math.floor((x-scene.gutter)/scene.cw)+1));
+    setPointing(false);
   }
   if (e.shiftKey && anchor!=null) {
     for (let i=Math.min(anchor,line);i<=Math.max(anchor,line);i++) marks.add(i);
@@ -469,9 +511,9 @@ function loadText(code,name='') {
   const text=checkCode(code.replace(/\r\n?/g,'\n'));
   const ext=name.split('.').at(-1)?.toLowerCase();
   const language=Object.hasOwn(extensions,ext)?extensions[ext]:Object.hasOwn(languages,ext)?ext:'auto';
-  replace({...doc,code:text,language,name:name.slice(0,80),marks:[],hidden:[],masks:[],steps:[],dim:false});
+  replace({...doc,code:text,language,name:name.slice(0,80),marks:[],hidden:[],masks:[],highlights:[],steps:[],dim:false});
 }
-$('new').onclick=()=>{loadText(''); edit(doc);};
+$('new').onclick=()=>{loadText(''); editor.focus();};
 $('example').onclick=()=>replace(defaults);
 bind('[data-action=open]',()=>{ $('menu').close(); $('file').click(); });
 
@@ -526,19 +568,24 @@ $('paste').onclick=async()=>{
     } else loadText(await navigator.clipboard.readText());
   } catch(e) {
     if (e.name==='Error') return report(e);
-    edit(doc);
+    editor.focus(true);
     notify('Вставте код у виділене поле (Ctrl + V).');
   }
 };
 document.addEventListener('keydown',e=>{
-  if (activeDialog() || e.target.matches('input,textarea,select')) return;
+  if (activeDialog() || e.isComposing || e.target.matches('input,select')) return;
+  if (e.key==='Escape') setPointing(false);
   const ctrl=e.ctrlKey||e.metaKey;
   if (ctrl && ['KeyZ','KeyY','KeyS'].includes(e.code)) {
     e.preventDefault();
     if (e.code==='KeyS') $('saveProject').click();
     else $(e.shiftKey||e.code==='KeyY'?'redo':'undo').click();
   }
-  if (e.key==='Enter' && (e.target===document.body||e.target===$('board'))) edit(doc);
+  if (e.key==='Enter' && (e.target===document.body||e.target===$('board'))) {
+    e.preventDefault();
+    editor.focus();
+  }
 });
+editor.sync(doc);
 sync();
 repaint();
