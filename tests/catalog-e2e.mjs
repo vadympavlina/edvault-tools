@@ -1,7 +1,7 @@
 import { startServer, launch, newPage, step } from './_harness.mjs';
 import assert from 'node:assert/strict';
 const browser = await launch(), server = await startServer(), errors = [];
-const count = 15;
+const count = 16;
 try {
   for (const width of [1366,390,320,360,430,768,844]) {
     const touch = width < 1000;
