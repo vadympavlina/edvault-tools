@@ -85,6 +85,7 @@ function sheet(t) {
   if (t && compact.matches) document.body.dataset.sheet = t;
   else delete document.body.dataset.sheet;
   sync();
+  offsetSheet();
   sizePage();
 }
 function msg(text) {

@@ -56,7 +56,7 @@ function validate(data) {
   let bytes = 0;
   for (let a of images) {
     check(
-      ['scene', 'actor'].includes(a.use) &&
+      ['scene', 'actor', 'thing'].includes(a.use) &&
         string(a.name, 40) &&
         string(a.data, 12e6) &&
         /^data:image\/(webp|png|jpeg);base64,[a-z0-9+/=]+$/i.test(a.data),
@@ -139,6 +139,8 @@ function install({ book: b, title: name }, images) {
   clipboard = null;
   historyList = [];
   future = [];
+  propQuery = '';
+  propScroll = 0;
   tab = 'heroes';
   category = '';
   modal.close();
@@ -147,6 +149,7 @@ function install({ book: b, title: name }, images) {
 }
 async function unpack(data) {
   validate(data);
+  await prepareProps(data.book);
   let images = [],
     pixels = 0;
   for (let a of data.photos) {
@@ -215,13 +218,15 @@ $('#file').onchange = async (e) => {
         photos.reduce((n, x) => n + x.data.length, a.data.length) <= 48e6 &&
         photos.reduce((n, x) => n + x.img.width * x.img.height, c.width * c.height) <= 42000000,
     );
-    if (book !== original || (use === 'actor' && F().parts.length >= MAX_PARTS))
+    if (book !== original || (use !== 'scene' && F().parts.length >= MAX_PARTS))
       return msg('Оберіть інший кадр для фото.');
     let n = photos.push(a) - 1;
     if (use === 'scene') setBg({ photo: n });
-    else put(actor(n, 0.5, 0.55, 250, 'photo'));
+    else put(actor(n, 0.5, 0.55, use === 'thing' ? 152 : 250, 'photo'));
     dirty();
-    category = '';
+    category = use === 'thing' ? 'Мої' : '';
+    propQuery = '';
+    propScroll = 0;
     library();
   } catch {
     msg('Виберіть менший PNG, JPG чи WebP або перевірте розмір бібліотеки.');

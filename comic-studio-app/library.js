@@ -13,7 +13,7 @@ function entries() {
     photos.forEach((a, i) => {
       if (a.use === 'actor') tile(a.name, 'Мої', actor(i, 0.5, 0.5, 255, 'photo'));
     });
-  } else if (tab === 'things') items.forEach((a, i) => tile(a.name, '', actor(i, 0.5, 0.5, 152, 'prop')));
+  } else if (tab === 'things') return propEntries();
   else if (tab === 'scenes') {
     book.backgrounds.forEach((bg, i) => list.push({ name: 'Мій фон ' + (i + 1), group: 'Мої', bg }));
     photos.forEach((a, i) => {
@@ -97,7 +97,9 @@ function drawChoices() {
   });
 }
 function library() {
+  releaseProps();
   choices = entries();
+  if (tab === 'things') return propLibrary();
   let groups = [...new Set(choices.map((a) => a.group).filter(Boolean))];
   if (!groups.includes(category)) category = '';
   let html = '<div class="bar"><h2>' + tools[tab] + '</h2>' + closeBtn() + '</div>';
@@ -157,7 +159,11 @@ function chooseTab(k) {
     props.scrollTop = 0;
     return;
   }
-  if (k !== tab) category = '';
+  if (k !== tab) {
+    category = '';
+    propQuery = '';
+    propScroll = 0;
+  }
   tab = k;
   library();
   sheet('lib');
@@ -169,6 +175,22 @@ function chooseTab(k) {
 }
 function insert(i) {
   const e = choices[i];
+  if (tab === 'things') {
+    const b = lib.querySelector('[data-add="' + i + '"]');
+    if (!picture(e.o).img) {
+      const target = F();
+      b.disabled = true;
+      loadTile(b).then(() => {
+        b.disabled = false;
+        if (!b.isConnected || F() !== target || (compact.matches && document.body.dataset.sheet !== 'lib'))
+          return;
+        if (picture(e.o).img) addProp(e.o);
+        else msg('Не вдалося завантажити річ. Торкніться її ще раз.');
+      });
+      return;
+    }
+    return addProp(e.o);
+  }
   if (e.o) put(copy(e.o));
   else if (e.layout !== undefined) {
     layout(e.layout);

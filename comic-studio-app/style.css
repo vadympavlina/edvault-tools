@@ -1424,3 +1424,215 @@ input[type='color'] {
     position: static;
   }
 }
+
+/* Props share the library drawer. Keep the filters above the scrolling grid. */
+#lib.prop-library {
+  padding-block: 0 18px;
+  scroll-padding-top: 165px;
+}
+.prop-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel-bg);
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.prop-head .bar > div,
+.prop-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prop-head .search {
+  margin: 8px 0;
+}
+#resultCount {
+  font-size: 12px;
+  color: var(--v);
+  border-radius: 12px;
+  background: var(--t);
+  padding: 3px 8px;
+}
+.prop-head button {
+  width: 39px;
+  padding: 0;
+}
+.prop-controls select {
+  flex: 1;
+  max-width: none;
+  width: auto;
+  padding: 0 6px;
+  font-size: 13px;
+}
+#onlyFavorites {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  height: 40px;
+  color: var(--muted);
+}
+#onlyFavorites[aria-pressed='true'] {
+  color: var(--v);
+  background: var(--t);
+  border-color: var(--v);
+}
+.prop-library [aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.prop-list h3 {
+  font-size: 14px;
+  margin: 17px 0 10px;
+  letter-spacing: -0.1px;
+}
+.prop-list .grid {
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.prop-card {
+  position: relative;
+  min-width: 0;
+}
+.prop-card .tile {
+  width: 100%;
+  font-size: 12px;
+}
+.prop-card .tile canvas {
+  background: var(--tile);
+  aspect-ratio: 1;
+  object-fit: contain;
+  cursor: grab;
+}
+.prop-card .tile:not(.loaded) canvas {
+  opacity: 0.6;
+  cursor: progress;
+}
+.prop-card .tile.failed:after {
+  content: 'Повторити';
+  position: absolute;
+  top: 33%;
+  color: #633eae;
+  font-size: 12px;
+}
+.prop-card .tile span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.prop-card .star {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  width: 33px;
+  min-height: 33px;
+  background: transparent;
+  color: #585979;
+}
+.prop-card .star .ic {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  padding: 4px;
+  background: #ffffffed;
+  box-shadow: 0 1px 3px #19153912;
+}
+.prop-card .star[aria-pressed='true'] {
+  color: #6740d8;
+}
+.prop-card .star:hover svg {
+  color: #6740d8;
+}
+.prop-empty {
+  display: grid;
+  gap: 12px;
+}
+@media (max-width: 980px) {
+  .prop-head {
+    padding-top: 6px;
+  }
+  .prop-card .star {
+    width: 38px;
+    min-height: 38px;
+  }
+  .prop-card .star .ic {
+    width: 27px;
+    height: 27px;
+    padding: 5px;
+  }
+  .prop-head button {
+    width: 42px;
+    min-height: 42px;
+  }
+  .prop-head .search {
+    margin-block: 5px;
+  }
+  .prop-controls select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 720px) {
+  #lib.prop-library {
+    max-height: min(59%, 510px);
+    scroll-padding-top: 122px;
+  }
+  .prop-head {
+    display: grid;
+    grid-template-columns: 1fr 1.24fr;
+    gap: 5px;
+    padding-bottom: 8px;
+  }
+  .prop-head .bar {
+    grid-column: 1/-1;
+  }
+  .prop-head .search,
+  .prop-head .prop-controls {
+    margin: 0;
+    min-width: 0;
+  }
+  .prop-list .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prop-list h3 {
+    margin: 10px 0 8px;
+  }
+  .prop-controls select {
+    font-size: 14px;
+  }
+}
+@media (min-width: 460px) and (max-width: 720px) {
+  .prop-list .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-height: 530px) {
+  .prop-head {
+    position: static;
+  }
+}
+
+.prop-controls select {
+  appearance: none;
+  height: 40px;
+  padding-inline: 10px 22px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    right 13px center,
+    right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+@media (max-width: 720px) {
+  .prop-head {
+    grid-template-columns: minmax(0, 1fr) minmax(158px, 1.3fr);
+  }
+  .prop-controls select {
+    font-size: 13px;
+    padding-inline: 6px 16px;
+  }
+  .prop-head .search {
+    padding: 0 7px;
+    gap: 4px;
+  }
+}

@@ -106,6 +106,46 @@ try {
     await p.waitForFunction(() => document.getElementById('msg').textContent.includes('Не вдалося'));
     assert.deepEqual(await p.evaluate(() => packageBook()), JSON.parse(saved));
   });
+  await step('Бібліотека речей, пошук, обране й перенесення між кадрами', async () => {
+    await tool('things');
+    assert.equal(await p.locator('[data-star]').count(), 156);
+    assert.equal(await p.evaluate(() => items[0].name + ' ' + items[11].name), 'Скарб Ноутбук');
+    await p.selectOption('#group', 'Транспорт');
+    assert.equal(await p.locator('[data-star]').count(), 16);
+    await p.fill('#search', 'машина');
+    const car = p.locator('.prop-card:has([title="Авто"])');
+    await car.locator('.loaded').waitFor();
+    await car.locator('.star').click();
+    await p.click('#onlyFavorites');
+    assert.equal(await p.locator('[data-star]').count(), 1);
+    const r = await p.locator('#page').boundingBox();
+    await car
+      .locator('.loaded')
+      .dragTo(p.locator('#page'), { targetPosition: { x: r.width * 0.76, y: r.height * 0.73 } });
+    assert.deepEqual(await p.evaluate(() => [frame, byKind(O())]), [2, 'Авто']);
+    await act('undo');
+    await act('redo');
+    await p.click('#onlyFavorites');
+    await p.fill('#search', 'компютер');
+    await p.click('.prop-card .loaded[title="Комп’ютер"]');
+    assert.equal(await p.evaluate(() => byKind(O())), 'Комп’ютер');
+    const upload = p.waitForEvent('filechooser');
+    await act('addThing');
+    await (await upload).setFiles(ROOT + '/icons/comic-studio-180.png');
+    await p.waitForFunction(() => photos.at(-1)?.use === 'thing');
+    const exported = await file('save');
+    await p.reload();
+    await wait();
+    await p.setInputFiles('#open', { name: 'props.edcomic', mimeType: 'application/json', buffer: exported });
+    await p.waitForFunction(() => photos.at(-1)?.use === 'thing' && F().parts.length > 0);
+    assert.deepEqual(await p.evaluate(() => packageBook()), JSON.parse(exported));
+    await tool('things');
+    await p.click('#onlyFavorites');
+    assert.equal(await p.locator('[data-star]').count(), 1);
+    await p.selectOption('#group', 'Мої');
+    await p.locator('.prop-card .loaded').first().waitFor();
+  });
+
   await step('PNG та всі сторінки PDF', async () => {
     const png = await file('png');
     assert.equal(png.readUInt32BE(16), 2000);
@@ -116,7 +156,7 @@ try {
   });
   await step('Макети, усі герої та ефекти', async () => {
     assert.ok(
-      await p.evaluate(() => {
+      await p.evaluate(async () => {
         const original = copy(P());
         for (let i = 0; i < layouts.length; i++) {
           layout(i);
@@ -141,6 +181,7 @@ try {
           chooseTab(k);
           for (let item of choices) {
             if (item.o) {
+              if (item.o.kind === 'prop') await loadProp(item.o.n);
               put(copy(item.o));
               validate(packageBook());
               editPart('delete');

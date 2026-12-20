@@ -241,6 +241,9 @@ function act(k) {
     case 'shuffle':
       shuffle();
       break;
+    case 'addThing':
+      upload('thing');
+      break;
     case 'addScene':
     case 'addImage':
       upload(k === 'addScene' ? 'scene' : 'actor');
@@ -338,12 +341,21 @@ $('#name').oninput = (e) => {
   dirty();
 };
 compact.addEventListener('change', () => sheet());
-new ResizeObserver(sizePage).observe(well);
+
 function offsetSheet() {
   let t = document.body.dataset.sheet;
   $('#desk').style.paddingBottom = phone.matches && t ? $('#' + t).offsetHeight + 'px' : '';
 }
-let observer = new ResizeObserver(offsetSheet);
+// Wait until both the sheet and canvas finish their current layout pass.
+let resizeRequest;
+let observer = new ResizeObserver(() => {
+  cancelAnimationFrame(resizeRequest);
+  resizeRequest = requestAnimationFrame(() => {
+    offsetSheet();
+    sizePage();
+  });
+});
+observer.observe(well);
 observer.observe(lib);
 observer.observe(props);
 phone.addEventListener('change', offsetSheet);
